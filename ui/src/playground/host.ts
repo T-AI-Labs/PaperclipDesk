@@ -251,6 +251,7 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   github_access: () => 'cli',
   set_github_token: () => null,
   search_templates: () => wait(600).then(() => []),
+  search_skills: () => wait(600).then(() => []),
   assistant_available: () => true,
   ask_assistant: () => Promise.reject(new Error('Im Playground antwortet kein KI-Assistent.')),
   preview_company_template: () => wait(600).then(() => ({ name: null, description: null, agents: [], skills: [], inputs: [], warnings: [], errors: [] })),
