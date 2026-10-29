@@ -43,6 +43,7 @@ const DEFAULT_SETTINGS: Settings = {
   shortcuts: { 'view.fullscreen': 'F11', 'view.menu_bar': 'F10' },
   language: 'System',
   server_version: null,
+  assistant: 'off',
 }
 
 function storedSettings(): Settings {
@@ -247,6 +248,15 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
     { type: 'process', models: [] },
   ],
   github_cli_signed_in: () => true,
+  github_access: () => 'cli',
+  set_github_token: () => null,
+  search_templates: () => wait(600).then(() => []),
+  assistant_available: () => true,
+  ask_assistant: () => Promise.reject(new Error('Im Playground antwortet kein KI-Assistent.')),
+  preview_company_template: () => wait(600).then(() => ({ name: null, description: null, agents: [], skills: [], inputs: [], warnings: [], errors: [] })),
+  company_template_files: () => ({}),
+  github_files: () => ({}),
+  github_branch: () => ({ commit: '0000000', date: '2026-10-29', files: [] }),
   import_company_template: () => wait(1500).then(() => show('paperclip')),
 }
 

@@ -31,6 +31,7 @@ const current: MenuVariant = {
       page('companies', 'Firmen verwalten …'),
       page('company/settings', 'Firmeneinstellungen'),
       separator,
+      item('shell.wizard', text('Neue Firma …')),
       item('shell.templates', text('Neue Firma aus Vorlage …')),
     ]
     const create: MenuEntry[] = [item('paperclip.new_issue', text('Neue Aufgabe …'), connected), page('agents/new', 'Neuer Agent …'), separator, item('paperclip.search', text('Suchen …'), connected)]
