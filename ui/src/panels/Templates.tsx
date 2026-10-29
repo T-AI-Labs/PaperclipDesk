@@ -465,6 +465,18 @@ function GithubSearch({ query, searching, searched, onSearch, onStored }: { quer
   )
 }
 
+// GitHub allows ten code searches a minute; a search made once in this run is not made again, also not when the page opens again.
+const searches = new Map<string, Promise<unknown>>()
+
+function once<T>(key: string, search: () => Promise<T>): Promise<T> {
+  const known = searches.get(key) as Promise<T> | undefined
+  if (known) return known
+  const started = search()
+  searches.set(key, started)
+  started.catch(() => searches.delete(key))
+  return started
+}
+
 function Catalog({ onPick, onOpen }: { onPick: (row: Row, picked: Picked) => void; onOpen: (picked: Picked) => void }) {
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState<Kind | 'all'>('all')
@@ -474,9 +486,9 @@ function Catalog({ onPick, onOpen }: { onPick: (row: Row, picked: Picked) => voi
   const [opening, setOpening] = useState<string | null>(null)
 
   // GitHub allows few code searches a minute, so the skills follow the packages instead of running beside them.
-  const search = (words: string) => searchTemplates(words).then((packages) => {
+  const search = (words: string) => once(`templates:${words.trim()}`, () => searchTemplates(words)).then((packages) => {
     setFound(packages)
-    return searchSkills(words).then(setFoundSkills)
+    return once(`skills:${words.trim()}`, () => searchSkills(words)).then(setFoundSkills)
   })
 
   const searchGithub = (words = query) => {

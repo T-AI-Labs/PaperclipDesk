@@ -20,8 +20,9 @@ const CATALOG_REPOSITORY: &str = "paperclipai/companies";
 const BATCH: usize = 15;
 /// Agents whose `AGENTS.md` one GraphQL query reads.
 const AGENT_BATCH: usize = 100;
-/// GitHub's code search hands out at most ten pages of a hundred.
-const PAGES: usize = 10;
+/// Pages of a hundred a search reads; GitHub allows ten code searches a minute, and packages and skills together leave room for another search.
+const PACKAGE_PAGES: usize = 5;
+const SKILL_PAGES: usize = 1;
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 /// A company package somewhere on GitHub, found by its `COMPANY.md`.
@@ -396,8 +397,8 @@ pub fn search_page(query: &str) -> String {
     url::Url::parse_with_params("https://github.com/search", [("q", q.trim()), ("type", "code")]).map(String::from).unwrap_or_default()
 }
 
-/// The files GitHub's code search finds for `q`, as many pages as it hands out.
-fn code_search(agent: &ureq::Agent, token: &str, q: &str) -> Result<Vec<CodeItem>, String> {
+/// The files GitHub's code search finds for `q`, up to `pages` pages.
+fn code_search(agent: &ureq::Agent, token: &str, q: &str, pages: usize) -> Result<Vec<CodeItem>, String> {
     let page = |page: usize| -> Result<Vec<CodeItem>, String> {
         let results: CodeResults = agent
             .get(format!("{API}/search/code"))
@@ -417,7 +418,7 @@ fn code_search(agent: &ureq::Agent, token: &str, q: &str) -> Result<Vec<CodeItem
     let mut items = page(1)?;
     // A later page GitHub refuses, mostly for its limit of searches per minute, leaves the pages read so far.
     let mut last = items.len();
-    for number in 2..=PAGES {
+    for number in 2..=pages {
         if last < 100 {
             break;
         }
@@ -431,7 +432,7 @@ fn code_search(agent: &ureq::Agent, token: &str, q: &str) -> Result<Vec<CodeItem
 /// Searches GitHub for company packages; `query` narrows the search, empty finds them all as far as GitHub's code search goes.
 pub fn search(token: &str, query: &str) -> Result<Vec<Found>, String> {
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(30))).build().into();
-    let items = code_search(&agent, token, &format!("filename:COMPANY.md \"agentcompanies/v1\" {}", words(query)))?;
+    let items = code_search(&agent, token, &format!("filename:COMPANY.md \"agentcompanies/v1\" {}", words(query)), PACKAGE_PAGES)?;
 
     let mut packages = BTreeMap::new();
     for item in items {
@@ -526,7 +527,7 @@ struct License {
 pub fn search_skills(token: &str, query: &str) -> Result<Vec<FoundSkills>, String> {
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(30))).build().into();
     let mut counts = BTreeMap::<String, usize>::new();
-    for item in code_search(&agent, token, &format!("filename:SKILL.md {}", words(query)))? {
+    for item in code_search(&agent, token, &format!("filename:SKILL.md {}", words(query)), SKILL_PAGES)? {
         if item.path.ends_with("/SKILL.md") {
             *counts.entry(item.repository.full_name).or_default() += 1;
         }
