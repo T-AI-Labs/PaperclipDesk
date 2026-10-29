@@ -2179,7 +2179,7 @@ license Type:MIT
 
 
 ####################################################################################################
-npm packages (build and runtime) (426)
+npm packages (build and runtime) (427)
 ####################################################################################################
 Package:@babel/code-frame
 Version:7.29.7
@@ -3011,6 +3011,13 @@ Package:@ts-morph/common
 Version:0.27.0
 project URL:https://github.com/dsherret/ts-morph
 Description:Common functionality for ts-morph packages.
+license Type:MIT
+
+####################################################################################################
+Package:@types/js-yaml
+Version:4.0.9
+project URL:https://github.com/DefinitelyTyped/DefinitelyTyped
+Description:TypeScript definitions for js-yaml
 license Type:MIT
 
 ####################################################################################################

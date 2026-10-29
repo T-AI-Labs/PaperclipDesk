@@ -10,11 +10,12 @@ import { type FoundSkills, type FoundTemplate, type ProjectLink, type Snapshot, 
 import { toast } from '@/lib/notifications'
 import { cn } from '@/lib/utils'
 import { t } from '@/i18n'
-import { CATALOG_DATE, CLIPMART_CATEGORIES, TEMPLATES, TEMPLATE_CATEGORIES, type TemplateCategory } from './catalog'
+import { CATALOG_DATE, CLIPMART_CATEGORIES, TEMPLATES, TEMPLATE_CATEGORIES, type Template, type TemplateCategory } from './catalog'
 import { CLIPMART_DATE, CLIPMART_TEMPLATES } from './clipmart'
 import { type Collection, COLLECTIONS_DATE, openSkillRepository, useCollections } from './collections'
 import { levels } from './hierarchy'
 import { CLIPMART_ICON, ownerIcon } from './icons'
+import { OWN_TEMPLATES, type OwnTemplate } from './own'
 import TemplateDetails, { type Picked } from './TemplateDetails'
 
 /// What a row offers: a whole company, or agents and skills to put one together from.
@@ -46,6 +47,20 @@ interface Row {
 
 const CATALOG_REPOSITORY = 'paperclipai/companies'
 const CLIPMART_SITE = 'clipmart.ai'
+const OWN_SOURCE = 'PaperclipDesk'
+
+/// What the search looks into for a company whose agents, teams and skills are known with their descriptions.
+const companyText = (template: Template | OwnTemplate) =>
+  [
+    template.name,
+    template.description,
+    ...template.goals,
+    ...template.agents.flatMap((agent) => [agent.name, agent.title ?? '']),
+    ...template.teams.flatMap((team) => [team.name, team.description ?? '']),
+    ...template.skills.flatMap((skill) => [skill.name, skill.description ?? '']),
+  ]
+    .join('\n')
+    .toLocaleLowerCase()
 
 const CATALOG_ROWS: Row[] = TEMPLATES.map((template) => ({
   key: `catalog:${template.id}`,
@@ -62,16 +77,7 @@ const CATALOG_ROWS: Row[] = TEMPLATES.map((template) => ({
   skills: template.skills.length,
   teams: template.teams.length,
   levels: levels(template.agents),
-  text: [
-    template.name,
-    template.description,
-    ...template.goals,
-    ...template.agents.flatMap((agent) => [agent.name, agent.title ?? '']),
-    ...template.teams.flatMap((team) => [team.name, team.description ?? '']),
-    ...template.skills.flatMap((skill) => [skill.name, skill.description ?? '']),
-  ]
-    .join('\n')
-    .toLocaleLowerCase(),
+  text: companyText(template),
 }))
 
 const CLIPMART_ROWS: Row[] = CLIPMART_TEMPLATES.map((template) => ({
@@ -90,6 +96,24 @@ const CLIPMART_ROWS: Row[] = CLIPMART_TEMPLATES.map((template) => ({
   teams: 0,
   levels: levels(template.agents),
   text: [template.name, template.tagline ?? '', template.description, template.author, ...template.tags, ...template.goals, ...template.agents.flatMap((agent) => [agent.name, ...agent.responsibilities]), ...template.skills].join('\n').toLocaleLowerCase(),
+}))
+
+const OWN_ROWS: Row[] = OWN_TEMPLATES.map((template) => ({
+  key: `own:${template.id}`,
+  picked: { kind: 'own', template },
+  kinds: ['company'],
+  name: template.name,
+  description: template.description,
+  icon: '/favicon.svg',
+  source: OWN_SOURCE,
+  category: template.category,
+  stars: null,
+  updated: '',
+  agents: template.agents.length,
+  skills: template.skills.length,
+  teams: template.teams.length,
+  levels: levels(template.agents),
+  text: companyText(template),
 }))
 
 const collectionRow = (collection: Collection): Row => ({
@@ -274,6 +298,7 @@ function filters(collections: Collection[]): Filter<Row>[] {
       options: [
         { id: 'paperclip', label: CATALOG_REPOSITORY, test: (row) => row.picked.kind === 'catalog' },
         { id: 'clipmart', label: CLIPMART_SITE, test: (row) => row.picked.kind === 'clipmart' },
+        { id: 'own', label: OWN_SOURCE, test: (row) => row.picked.kind === 'own' },
         ...collections.map((collection) => ({ id: collection.id, label: collection.id, test: (row: Row) => row.picked.kind === 'collection' && row.picked.collection.id === collection.id })),
         { id: 'github', label: t('Andere Repos auf GitHub'), test: (row) => row.picked.kind === 'github' || row.picked.kind === 'skills' },
       ],
@@ -487,6 +512,7 @@ function Catalog({ onPick, onOpen }: { onPick: (row: Row, picked: Picked) => voi
   const collectionRows = useMemo(() => collections.map(collectionRow), [collections])
   const known = new Set(collections.map((collection) => collection.id.toLowerCase()))
   const rows = [
+    ...OWN_ROWS,
     ...CATALOG_ROWS,
     ...CLIPMART_ROWS,
     ...collectionRows,

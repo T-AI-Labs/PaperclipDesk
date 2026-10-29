@@ -18,21 +18,23 @@ import { type AgentModels, choiceLabel, useAgentModels } from './agent-models'
 import AgentModelTable from './AgentModels'
 import NeedsPaperclip from './NeedsPaperclip'
 import OrgChart from './OrgChart'
+import type { OwnTemplate } from './own'
 
-/// A template the user opened: one of the catalog or of Clipmart, a package the GitHub search found, one read from a file
-/// or folder, or a collection of agents and skills, which is no company of its own.
+/// A template the user opened: one of the catalog, of Clipmart or of the app's own, a package the GitHub search found, one read
+/// from a file or folder, or a collection of agents and skills, which is no company of its own.
 export type Picked =
   | { kind: 'catalog'; template: Template }
   | { kind: 'clipmart'; template: ClipmartTemplate }
+  | { kind: 'own'; template: OwnTemplate }
   | { kind: 'github'; found: FoundTemplate }
   | { kind: 'package'; name: string; files: Record<string, PackageFile> }
   | { kind: 'collection'; collection: Collection }
 
-type Known = Extract<Picked, { kind: 'catalog' | 'clipmart' | 'collection' }>
+type Known = Extract<Picked, { kind: 'catalog' | 'clipmart' | 'own' | 'collection' }>
 type Importable = Exclude<Picked, { kind: 'collection' }>
 
 /// Whether the app knows what the template holds without asking Paperclip.
-const inSnapshot = (picked: Picked): picked is Known => picked.kind === 'catalog' || picked.kind === 'clipmart' || picked.kind === 'collection'
+const inSnapshot = (picked: Picked): picked is Known => picked.kind === 'catalog' || picked.kind === 'clipmart' || picked.kind === 'own' || picked.kind === 'collection'
 
 /// What the details show, the same for both kinds once a found package was read.
 interface Contents {
@@ -53,6 +55,7 @@ const GITHUB_TOKENS = ['GH_TOKEN', 'GITHUB_TOKEN']
 function sourceOf(picked: Importable): TemplateSource {
   if (picked.kind === 'catalog') return { catalog: picked.template.id }
   if (picked.kind === 'clipmart') return { inline: clipmartPackage(picked.template) }
+  if (picked.kind === 'own') return { inline: picked.template.files }
   return picked.kind === 'github' ? { github: picked.found.url } : { inline: picked.files }
 }
 
@@ -75,7 +78,7 @@ function useContents(picked: Picked, connected: boolean): { contents: Contents |
       current = false
     }
   }, [picked, connected])
-  if (picked.kind === 'catalog') {
+  if (picked.kind === 'catalog' || picked.kind === 'own') {
     const { template } = picked
     return { contents: { name: template.name, description: template.description, goals: template.goals, agents: template.agents, skills: template.skills, teams: template.teams, inputs: template.inputs, errors: [] }, error: null }
   }
@@ -458,7 +461,7 @@ export default function TemplateDetails({ picked, snapshot, icon, summary, onBac
               <>
                 <span className="font-heading text-sm font-medium">{t('Als neue Firma importieren')}</span>
                 <NeedsPaperclip snapshot={snapshot}>
-                  <ImportForm key={picked.kind === 'catalog' || picked.kind === 'clipmart' ? `${picked.kind}:${picked.template.id}` : picked.kind === 'github' ? picked.found.url : picked.name} picked={picked} contents={contents} models={models} onModels={() => setTab('models')} onDone={onDone} />
+                  <ImportForm key={picked.kind === 'catalog' || picked.kind === 'clipmart' || picked.kind === 'own' ? `${picked.kind}:${picked.template.id}` : picked.kind === 'github' ? picked.found.url : picked.name} picked={picked} contents={contents} models={models} onModels={() => setTab('models')} onDone={onDone} />
                 </NeedsPaperclip>
               </>
             )}
