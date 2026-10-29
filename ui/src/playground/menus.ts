@@ -26,6 +26,7 @@ const current: MenuVariant = {
   menus: ({ language, connected, companies }) => {
     const text = (german: string) => hostText(language, german)
     const page = (path: string, label: string) => item(`paperclip.page.${path}`, text(label), connected)
+    const inFront = companies.find((known) => known.current)
     const company: MenuEntry[] = [
       ...(companies.length > 0 ? [...companies.map((known) => check(`company.${known.id}`, known.name, known.current)), separator] : []),
       page('companies', 'Firmen verwalten …'),
@@ -33,8 +34,16 @@ const current: MenuVariant = {
       separator,
       item('shell.wizard', text('Neue Firma …')),
       item('shell.templates', text('Neue Firma aus Vorlage …')),
+      item('shell.merge', inFront ? hostText(language, 'Vorlage in {} übernehmen …', inFront.name) : text('Vorlage in diese Firma übernehmen …'), inFront !== undefined),
     ]
-    const create: MenuEntry[] = [item('paperclip.new_issue', text('Neue Aufgabe …'), connected), page('agents/new', 'Neuer Agent …'), separator, item('paperclip.search', text('Suchen …'), connected)]
+    const create: MenuEntry[] = [
+      item('paperclip.new_issue', text('Neue Aufgabe …'), connected),
+      page('agents/new', 'Neuer Agent …'),
+      item('shell.add_agents', text('Agent aus dem Katalog …'), inFront !== undefined),
+      item('shell.add_skills', text('Skills hinzufügen …'), inFront !== undefined),
+      separator,
+      item('paperclip.search', text('Suchen …'), connected),
+    ]
     const go: MenuEntry[] = [
       { kind: 'label', label: text('Arbeit') },
       page('dashboard', 'Dashboard'),

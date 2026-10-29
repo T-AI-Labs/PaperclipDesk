@@ -24,6 +24,8 @@ fn main() {
         "set_menu_open",
         "record_shortcut",
         "import_company_template",
+        "add_to_company",
+        "company_in_front",
         "github_cli_signed_in",
         "preview_company_template",
         "company_template_files",

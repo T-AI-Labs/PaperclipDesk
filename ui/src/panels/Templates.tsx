@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Bot, Building2, ExternalLink, FileArchive, FolderGit2, FolderOpen, LoaderCircle, Package, Search, Sparkles, Star } from 'lucide-react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { Bot, Building2, CircleAlert, ExternalLink, FileArchive, FolderGit2, FolderOpen, LoaderCircle, Package, Search, Sparkles, Star } from 'lucide-react'
 
 import DataTable, { type Column, type Filter } from '@/components/data-table'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { type FoundSkills, type FoundTemplate, type ProjectLink, type Snapshot, errorMessage, githubAccess, openProjectLink, readCompanyPackage, searchSkills, searchTemplates, setGithubToken } from '@/lib/client'
+import { type FoundSkills, type FoundTemplate, type ProjectLink, type Snapshot, type Team, companyInFront, errorMessage, githubAccess, openProjectLink, readCompanyPackage, searchSkills, searchTemplates, setGithubToken } from '@/lib/client'
 import { toast } from '@/lib/notifications'
 import { cn } from '@/lib/utils'
 import { t } from '@/i18n'
@@ -477,19 +477,25 @@ function once<T>(key: string, search: () => Promise<T>): Promise<T> {
   return started
 }
 
-function Catalog({ onPick, onOpen }: { onPick: (row: Row, picked: Picked) => void; onOpen: (picked: Picked) => void }) {
+/// What the page is for: a new company from a template, a template taken into the company Paperclip shows, or agents or skills for it.
+export type Mode = 'templates' | 'merge' | 'add-agents' | 'add-skills'
+
+function Catalog({ mode, onPick, onOpen }: { mode: Mode; onPick: (row: Row, picked: Picked) => void; onOpen: (picked: Picked) => void }) {
   const [query, setQuery] = useState('')
-  const [kind, setKind] = useState<Kind | 'all'>('all')
-  const [found, setFound] = useState<FoundTemplate[] | null>(null)
+  const [found, setFound] = useState<FoundTemplate[]>([])
   const [foundSkills, setFoundSkills] = useState<FoundSkills[]>([])
+  const [searched, setSearched] = useState(false)
   const [searching, setSearching] = useState(false)
   const [opening, setOpening] = useState<string | null>(null)
+  const companies = mode === 'templates' || mode === 'merge'
+  const searchable = mode !== 'add-agents'
 
-  // GitHub allows few code searches a minute, so the skills follow the packages instead of running beside them.
-  const search = (words: string) => once(`templates:${words.trim()}`, () => searchTemplates(words)).then((packages) => {
-    setFound(packages)
-    return once(`skills:${words.trim()}`, () => searchSkills(words)).then(setFoundSkills)
-  })
+  const search = async (words: string) => {
+    if (!searchable) return
+    if (companies) setFound(await once(`templates:${words.trim()}`, () => searchTemplates(words)))
+    else setFoundSkills(await once(`skills:${words.trim()}`, () => searchSkills(words)))
+    setSearched(true)
+  }
 
   const searchGithub = (words = query) => {
     setSearching(true)
@@ -508,8 +514,8 @@ function Catalog({ onPick, onOpen }: { onPick: (row: Row, picked: Picked) => voi
       .finally(() => setOpening(null))
   }
 
-  // With a token at hand, GitHub's packages join the table right away instead of waiting for a search.
-  useEffect(() => {
+  // With a token at hand, what GitHub finds joins the table right away instead of waiting for a search.
+  const searchOnOpen = useEffectEvent(() => {
     githubAccess()
       .then((access) => {
         if (!access) return
@@ -518,51 +524,33 @@ function Catalog({ onPick, onOpen }: { onPick: (row: Row, picked: Picked) => voi
       })
       .catch((e: unknown) => toast.error(errorMessage(e)))
       .finally(() => setSearching(false))
-  }, [])
+  })
+  useEffect(() => searchOnOpen(), [])
 
   const collections = useCollections()
   const collectionRows = useMemo(() => collections.map(collectionRow), [collections])
   const known = new Set(collections.map((collection) => collection.id.toLowerCase()))
-  const rows = [
-    ...OWN_ROWS,
-    ...CATALOG_ROWS,
-    ...CLIPMART_ROWS,
-    ...collectionRows,
-    ...(found ?? []).filter((hit) => !CATALOG_SLUGS.has(hit.slug)).map(foundRow),
-    ...foundSkills.filter((hit) => !known.has(hit.repository.toLowerCase())).map(foundSkillsRow),
-  ]
-  const count = (wanted: Kind) => rows.filter((row) => row.kinds.includes(wanted)).length
-  const kinds: { id: Kind | 'all'; label: string; count: number }[] = [
-    { id: 'all', label: t('Alle'), count: rows.length },
-    { id: 'company', label: t('Firmen'), count: count('company') },
-    { id: 'agents', label: t('Agenten'), count: count('agents') },
-    { id: 'skills', label: t('Skills'), count: count('skills') },
-  ]
+  const rows = companies
+    ? [...OWN_ROWS, ...CATALOG_ROWS, ...CLIPMART_ROWS, ...found.filter((hit) => !CATALOG_SLUGS.has(hit.slug)).map(foundRow)]
+    : mode === 'add-agents'
+      ? collectionRows.filter((row) => row.kinds.includes('agents'))
+      : [...collectionRows.filter((row) => row.kinds.includes('skills')), ...foundSkills.filter((hit) => !known.has(hit.repository.toLowerCase())).map(foundSkillsRow)]
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <ToggleGroup type="single" variant="outline" size="sm" value={kind} onValueChange={(next) => next && setKind(next as Kind | 'all')} aria-label={t('Art')}>
-          {kinds.map((option) => (
-            <ToggleGroupItem key={option.id} value={option.id} className="gap-1.5 px-3">
-              {option.label}
-              <span className="text-xs text-muted-foreground tabular-nums">{option.count}</span>
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-        {kind !== 'company' && kind !== 'all' && <span className="text-xs text-muted-foreground">{t('Einzelne Agenten und Skills ohne eigene Firma, zum Zusammenstellen einer neuen.')}</span>}
         {opening && (
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <LoaderCircle aria-hidden className="size-3 animate-spin" /> {t('Liest {template} …', { template: opening })}
           </span>
         )}
         <div className="ml-auto flex items-center gap-2">
-          <OwnPackage onOpen={onOpen} />
-          <GithubSearch query={query} searching={searching} searched={found !== null} onSearch={() => searchGithub()} onStored={() => searchGithub('')} />
+          {companies && <OwnPackage onOpen={onOpen} />}
+          {searchable && <GithubSearch query={query} searching={searching} searched={searched} onSearch={() => searchGithub()} onStored={() => searchGithub('')} />}
         </div>
       </div>
       <DataTable
-        rows={kind === 'all' ? rows : rows.filter((row) => row.kinds.includes(kind))}
+        rows={rows}
         rowKey={(row) => row.key}
         columns={columns()}
         filters={filters(collections)}
@@ -571,41 +559,72 @@ function Catalog({ onPick, onOpen }: { onPick: (row: Row, picked: Picked) => voi
         initialSort={{ column: 'stars', desc: true }}
         query={query}
         onQueryChange={setQuery}
-        onSubmitQuery={() => found !== null && searchGithub()}
+        onSubmitQuery={() => searchable && searched && searchGithub()}
         onRowClick={pick}
         className="min-h-[24rem] flex-1"
       />
       <p className="text-xs text-muted-foreground">
-        {t('Aus dem Katalog github.com/paperclipai/companies, MIT-Lizenz.')} {t('Sterne und Daten von GitHub, Stand {date}.', { date: day(CATALOG_DATE) })}{' '}
-        {t('Dazu die kostenlosen Vorlagen von clipmart.ai, Stand {date}; Kosten und Umsätze schätzt die Seite.', { date: day(CLIPMART_DATE) })}{' '}
-        {t('Sammlungen von Agenten und Skills auf GitHub unter ihrer eigenen Lizenz, Stand {date}.', { date: day(COLLECTIONS_DATE) })}
-        {found !== null && ` ${t('Treffer auf GitHub stammen von ihren Autoren; vor dem Import ansehen.')}`}
+        {companies ? (
+          <>
+            {t('Aus dem Katalog github.com/paperclipai/companies, MIT-Lizenz.')} {t('Sterne und Daten von GitHub, Stand {date}.', { date: day(CATALOG_DATE) })}{' '}
+            {t('Dazu die kostenlosen Vorlagen von clipmart.ai, Stand {date}; Kosten und Umsätze schätzt die Seite.', { date: day(CLIPMART_DATE) })}
+          </>
+        ) : (
+          t('Sammlungen von Agenten und Skills auf GitHub unter ihrer eigenen Lizenz, Stand {date}.', { date: day(COLLECTIONS_DATE) })
+        )}
+        {searched && ` ${t('Treffer auf GitHub stammen von ihren Autoren; vor dem Import ansehen.')}`}
       </p>
     </div>
   )
 }
 
-/// Ready-made companies of the catalog, Clipmart and GitHub, and collections of agents and skills; picking one shows it in full
-/// and imports it, or, for a collection, leads to the wizard.
-export default function Templates({ snapshot, onDone, onCompose }: { snapshot: Snapshot; onDone: () => void; onCompose: () => void }) {
+/// Reads the company Paperclip shows, which every mode but a new company adds to.
+function useTeam(mode: Mode): { team: Team | null; error: string | null } {
+  const [read, setRead] = useState<{ team: Team | null; error: string | null }>({ team: null, error: null })
+  useEffect(() => {
+    if (mode === 'templates') return
+    let current = true
+    companyInFront()
+      .then((team) => current && setRead({ team, error: team ? null : t('Paperclip zeigt gerade keine Firma.') }))
+      .catch((e: unknown) => current && setRead({ team: null, error: errorMessage(e) }))
+    return () => {
+      current = false
+    }
+  }, [mode])
+  return read
+}
+
+/// Ready-made companies of the catalog, Clipmart and GitHub, or collections of agents and skills; picking one shows it in
+/// full, with what the mode does with it beside it.
+export default function Templates({ mode, snapshot, onDone }: { mode: Mode; snapshot: Snapshot; onDone: () => void }) {
   // A package of the user's own has no row: what it holds is known only once Paperclip read it.
   const [picked, setPicked] = useState<{ picked: Picked; row: Row | null; key: string } | null>(null)
+  const { team, error } = useTeam(mode)
+  if (error !== null) {
+    return (
+      <Alert variant="destructive" className="max-w-xl">
+        <CircleAlert />
+        <AlertDescription>{error}</AlertDescription>
+      </Alert>
+    )
+  }
   return (
     <>
       {/* The table stays mounted behind the details, so its filters and what GitHub found are still there on the way back. */}
       <div className={cn('flex min-h-0 flex-1 flex-col', picked !== null && 'hidden')}>
-        <Catalog onPick={(row, chosen) => setPicked({ picked: chosen, row, key: row.key })} onOpen={(own) => setPicked({ picked: own, row: null, key: `package:${Date.now()}` })} />
+        <Catalog mode={mode} onPick={(row, chosen) => setPicked({ picked: chosen, row, key: row.key })} onOpen={(own) => setPicked({ picked: own, row: null, key: `package:${Date.now()}` })} />
       </div>
       {picked && (
         <TemplateDetails
           key={picked.key}
+          mode={mode}
+          team={team}
           picked={picked.picked}
           snapshot={snapshot}
           icon={picked.row && <SourceIcon icon={picked.row.icon} kinds={picked.row.kinds} className="size-10" />}
           summary={picked.row && <Summary row={picked.row} />}
           onBack={() => setPicked(null)}
           onDone={onDone}
-          onCompose={onCompose}
         />
       )}
     </>

@@ -141,4 +141,9 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "Paperclip を表示",
     "設定 …",
     "GitHub CLI からトークンを取得できませんでした。「gh auth login」でサインインしてください。",
+    "この会社は Paperclip にありません。",
+    "この会社にテンプレートを追加 …",
+    "{} にテンプレートを追加 …",
+    "カタログからエージェント …",
+    "スキルを追加 …",
 ];

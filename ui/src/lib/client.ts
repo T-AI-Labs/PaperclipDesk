@@ -334,6 +334,33 @@ export interface AdapterOverride {
 /// Imports a template as a new company in the Paperclip in front and switches to it; `adapters` go by agent slug, `githubCli` names the secrets the GitHub CLI's token fills.
 export const importCompanyTemplate = (source: TemplateSource, name: string, secrets: Record<string, string>, githubCli: string[], adapters: Record<string, AdapterOverride>) =>
   call<void>('import_company_template', { source, name, secrets, githubCli, adapters })
+/// What goes into a company that exists: some agents of a package with their skills, or with no agents only its skills.
+export interface Addition {
+  company: string
+  agents: string[]
+  /// The taken agents whose boss stays behind in the package; they report to `boss` instead.
+  tops: string[]
+  boss: string | null
+  /// Agents of the company that get every skill the package brings.
+  skillHolders: string[]
+}
+/// Imports into a company that exists and shows its agents or skills in Paperclip afterwards.
+export const addToCompany = (source: TemplateSource, addition: Addition, secrets: Record<string, string>, githubCli: string[], adapters: Record<string, AdapterOverride>) =>
+  call<void>('add_to_company', { source, addition, secrets, githubCli, adapters })
+export interface TeamAgent {
+  id: string
+  name: string
+  title: string | null
+  reportsTo: string | null
+}
+/// A company with its agents.
+export interface Team {
+  id: string
+  name: string
+  agents: TeamAgent[]
+}
+/// The company Paperclip shows; null while it shows none.
+export const companyInFront = () => call<Team | null>('company_in_front')
 export const githubCliSignedIn = () => call<boolean>('github_cli_signed_in')
 export const adapterOptions = () => call<AdapterOption[]>('adapter_options')
 /// Asks for a `.zip` or a folder with a company package; null when the user cancelled.

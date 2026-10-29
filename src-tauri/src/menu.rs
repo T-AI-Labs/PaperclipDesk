@@ -17,6 +17,9 @@ const COMPANY_PREFIX: &str = "company.";
 const SHELL_CONNECTIONS: &str = "shell.connections";
 const SHELL_TEMPLATES: &str = "shell.templates";
 const SHELL_WIZARD: &str = "shell.wizard";
+const SHELL_MERGE: &str = "shell.merge";
+const SHELL_ADD_AGENTS: &str = "shell.add_agents";
+const SHELL_ADD_SKILLS: &str = "shell.add_skills";
 pub const RECENT_CONNECTIONS: usize = 5;
 const ZOOM_STEP: f64 = 0.1;
 const DOCS_URL: &str = "https://docs.paperclip.ing/";
@@ -111,6 +114,7 @@ pub fn build(client: &Client) -> Vec<Menu> {
 
     let known = client.known_companies();
     let current = known.as_ref().and_then(|known| known.current_company());
+    let into_current = |id: &str, label: String| Entry::Item { id: id.to_owned(), label, enabled: current.is_some(), checked: None };
     let mut company = match known.as_ref().and_then(|known| known.companies.as_ref()).filter(|companies| !companies.is_empty()) {
         Some(companies) => companies.iter().map(|company| check(format!("{COMPANY_PREFIX}{}", company.id), company.name.clone(), Some(company) == current)).chain([Entry::Separator]).collect(),
         None => vec![],
@@ -123,9 +127,17 @@ pub fn build(client: &Client) -> Vec<Menu> {
         // Both work before a connection is open: the catalog is in the app, and the shell starts the local server once it needs one.
         item(SHELL_WIZARD, i18n::t("Neue Firma …")),
         item(SHELL_TEMPLATES, i18n::t("Neue Firma aus Vorlage …")),
+        into_current(SHELL_MERGE, current.map_or_else(|| i18n::t("Vorlage in diese Firma übernehmen …").to_owned(), |company| i18n::f("Vorlage in {} übernehmen …", &[&company.name]))),
     ]);
 
-    let new = vec![action("paperclip.new_issue".into(), i18n::t("Neue Aufgabe …")), page("agents/new", i18n::t("Neuer Agent …")), Entry::Separator, action("paperclip.search".into(), i18n::t("Suchen …"))];
+    let new = vec![
+        action("paperclip.new_issue".into(), i18n::t("Neue Aufgabe …")),
+        page("agents/new", i18n::t("Neuer Agent …")),
+        into_current(SHELL_ADD_AGENTS, i18n::t("Agent aus dem Katalog …").to_owned()),
+        into_current(SHELL_ADD_SKILLS, i18n::t("Skills hinzufügen …").to_owned()),
+        Entry::Separator,
+        action("paperclip.search".into(), i18n::t("Suchen …")),
+    ];
 
     let go = vec![
         label(i18n::t("Arbeit")),

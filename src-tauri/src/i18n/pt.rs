@@ -141,4 +141,9 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "Mostrar Paperclip",
     "Configurações …",
     "A GitHub CLI não devolveu nenhum token. Inicie sessão com “gh auth login”.",
+    "Esta empresa não existe no Paperclip.",
+    "Adicionar modelo a esta empresa …",
+    "Adicionar modelo a {} …",
+    "Agente do catálogo …",
+    "Adicionar skills …",
 ];

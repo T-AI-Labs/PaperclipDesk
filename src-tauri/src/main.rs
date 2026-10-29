@@ -126,14 +126,45 @@ async fn import_company_template(
 ) -> Result<(), String> {
     let client = Arc::clone(&client);
     tauri::async_runtime::spawn_blocking(move || {
-        if !github_cli.is_empty() {
-            let token = companies::github_cli_token().ok_or_else(|| i18n::t("Die GitHub CLI hat kein Token geliefert. Melde dich mit „gh auth login“ an.").to_owned())?;
-            secrets.extend(github_cli.into_iter().map(|key| (key, token.clone())));
-        }
+        fill_from_github_cli(&mut secrets, github_cli)?;
         client.import_template(&source, name.as_deref(), &secrets, &adapters)
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+fn fill_from_github_cli(secrets: &mut HashMap<String, String>, keys: Vec<String>) -> Result<(), String> {
+    if !keys.is_empty() {
+        let token = companies::github_cli_token().ok_or_else(|| i18n::t("Die GitHub CLI hat kein Token geliefert. Melde dich mit „gh auth login“ an.").to_owned())?;
+        secrets.extend(keys.into_iter().map(|key| (key, token.clone())));
+    }
+    Ok(())
+}
+
+/// Imports agents or skills of a package into a company that exists; `github_cli` as for a new company.
+#[tauri::command]
+async fn add_to_company(
+    client: Shared<'_>,
+    source: companies::TemplateSource,
+    addition: companies::Addition,
+    mut secrets: HashMap<String, String>,
+    github_cli: Vec<String>,
+    adapters: HashMap<String, companies::AdapterOverride>,
+) -> Result<(), String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || {
+        fill_from_github_cli(&mut secrets, github_cli)?;
+        client.add_to_company(&source, &addition, &secrets, &adapters)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// The company Paperclip shows with its agents, for adding to it; `None` while it shows none.
+#[tauri::command]
+async fn company_in_front(client: Shared<'_>) -> Result<Option<companies::Team>, String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.company_in_front()).await.map_err(|e| e.to_string())?
 }
 
 /// Whether the GitHub CLI is installed and signed in, so a template's GitHub token can come from it.
@@ -633,6 +664,8 @@ fn main() -> anyhow::Result<()> {
             set_menu_open,
             record_shortcut,
             import_company_template,
+            add_to_company,
+            company_in_front,
             github_cli_signed_in,
             preview_company_template,
             company_template_files,

@@ -22,7 +22,9 @@ const TEMPLATES: &str = "https://github.com/paperclipai/companies/tree/main";
 const LIST: &str = "fetch('/api/companies?scope=accessible').then(r => r.ok ? r.text() : 'null')";
 const SELECTED: &str = "localStorage.getItem('paperclip.selectedCompanyId')";
 /// Starts the import as a job and waits for it in the page: Paperclip accepts changes only with the page's session and origin.
-const IMPORT: &str = "async body => { const failed = (answer, response) => JSON.stringify({ error: answer.error ?? answer.message ?? `HTTP ${response.status}` }); const started = await fetch('/api/companies/import?async=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const accepted = await started.json().catch(() => ({})); if (!started.ok) return failed(accepted, started); for (;;) { await new Promise(done => setTimeout(done, accepted.retryAfterMs ?? 1000)); const polled = await fetch(accepted.statusUrl); const state = await polled.json().catch(() => ({})); if (!polled.ok) return failed(state, polled); if (state.job.status === 'succeeded') return JSON.stringify({ companyId: state.job.result.companyId }); if (state.job.status === 'failed') return failed(state.job.error ?? {}, polled); } }";
+const IMPORT: &str = "async body => { const failed = (answer, response) => JSON.stringify({ error: answer.error ?? answer.message ?? `HTTP ${response.status}` }); const started = await fetch('/api/companies/import?async=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const accepted = await started.json().catch(() => ({})); if (!started.ok) return failed(accepted, started); for (;;) { await new Promise(done => setTimeout(done, accepted.retryAfterMs ?? 1000)); const polled = await fetch(accepted.statusUrl); const state = await polled.json().catch(() => ({})); if (!polled.ok) return failed(state, polled); if (state.job.status === 'succeeded') return JSON.stringify({ result: state.job.importResult ?? { company: { id: state.job.result.companyId } } }); if (state.job.status === 'failed') return failed(state.job.error ?? {}, polled); } }";
+/// One call of Paperclip's API with the page's session; the answer comes back as `{ answer }` or `{ error }`.
+const REQUEST: &str = "async (method, path, body) => { const response = await fetch(path, body === null ? { method } : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const answer = await response.json().catch(() => null); return JSON.stringify(response.ok ? { answer } : { error: answer?.error ?? answer?.message ?? `HTTP ${response.status}` }); }";
 /// Paperclip selects the company by the first segment of its routes and remembers the last path of each company.
 /// Closes Paperclip's open dialogs the way Escape does, one layer at a time; a dialog left open would cover the page the
 /// menu goes to. The wait lets each layer close before the next Escape, so it never reaches the page below.
@@ -95,9 +97,9 @@ pub fn switch(webview: &Webview, company: &Company) -> bool {
     evaluate(webview, &expression, ANSWER_TIMEOUT).is_some()
 }
 
-/// Loads the page anew on the company's dashboard: Paperclip keeps the list of companies it started with, so one made since needs a fresh page.
-pub fn reopen(webview: &Webview, company: &Company) {
-    let _ = webview.eval(format!("location.assign({})", serde_json::Value::from(format!("/{}/dashboard", company.issue_prefix))));
+/// Loads the page anew on one of the company's pages: Paperclip keeps the lists it started with, so what an import made needs a fresh page.
+pub fn reopen(webview: &Webview, company: &Company, page: &str) {
+    let _ = webview.eval(format!("location.assign({})", serde_json::Value::from(format!("/{}/{page}", company.issue_prefix))));
 }
 
 /// Where a template comes from: a folder of Paperclip's catalog, a package the GitHub search found, or the files of a
@@ -214,6 +216,39 @@ pub struct AdapterOverride {
     adapter_config: serde_json::Map<String, serde_json::Value>,
 }
 
+/// What Paperclip's import made, as far as the app goes on from it.
+#[derive(Deserialize)]
+struct Imported {
+    company: ImportedCompany,
+    #[serde(default)]
+    agents: Vec<ImportedAgent>,
+    #[serde(default)]
+    skills: Vec<ImportedSkill>,
+}
+
+#[derive(Deserialize)]
+struct ImportedCompany {
+    id: String,
+}
+
+#[derive(Deserialize)]
+struct ImportedAgent {
+    slug: String,
+    id: Option<String>,
+    action: String,
+}
+
+/// A skill of the package as the company has it now; one it had already keeps its own key.
+#[derive(Deserialize)]
+struct ImportedSkill {
+    key: String,
+}
+
+fn run_import(webview: &Webview, body: &serde_json::Value) -> Result<Imported, String> {
+    let answer = evaluate(webview, &format!("({IMPORT})({body})"), IMPORT_TIMEOUT).ok_or_else(|| i18n::t("Paperclip hat nicht rechtzeitig geantwortet.").to_owned())?;
+    imported(&answer)
+}
+
 /// Imports a template as a new company and returns its id. `secrets` fills the template's environment inputs;
 /// Paperclip stores them as secrets, the app keeps nothing of them.
 pub fn import(webview: &Webview, source: &TemplateSource, name: Option<&str>, secrets: &HashMap<String, String>, adapters: &HashMap<String, AdapterOverride>) -> Result<String, String> {
@@ -223,8 +258,106 @@ pub fn import(webview: &Webview, source: &TemplateSource, name: Option<&str>, se
         "secretValues": secrets,
         "adapterOverrides": adapters,
     });
-    let answer = evaluate(webview, &format!("({IMPORT})({body})"), IMPORT_TIMEOUT).ok_or_else(|| i18n::t("Paperclip hat nicht rechtzeitig geantwortet.").to_owned())?;
-    imported(&answer)
+    Ok(run_import(webview, &body)?.company.id)
+}
+
+/// What goes into a company that exists: some agents of a package with their skills, or only its skills.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Addition {
+    company: String,
+    /// The agents of the package to take; none takes only its skills.
+    agents: Vec<String>,
+    /// The taken agents whose boss stays behind in the package; they report to `boss` instead.
+    tops: Vec<String>,
+    boss: Option<String>,
+    /// Agents of the company that get every skill the package brings.
+    skill_holders: Vec<String>,
+}
+
+impl Addition {
+    pub fn company(&self) -> &str {
+        &self.company
+    }
+
+    pub fn skills_only(&self) -> bool {
+        self.agents.is_empty()
+    }
+}
+
+/// Paperclip's ids go into the paths of its API.
+fn plain_id(id: &str) -> bool {
+    !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+}
+
+fn request(webview: &Webview, method: &str, path: &str, body: serde_json::Value) -> Result<serde_json::Value, String> {
+    let expression = format!("({REQUEST})({}, {}, {body})", serde_json::Value::from(method), serde_json::Value::from(path));
+    let answer = evaluate(webview, &expression, PREVIEW_TIMEOUT).ok_or_else(|| i18n::t("Paperclip hat nicht rechtzeitig geantwortet.").to_owned())?;
+    let mut answer: serde_json::Value = serde_json::from_str(&answer).map_err(|e| e.to_string())?;
+    match answer["error"].as_str() {
+        Some(error) => Err(error.to_owned()),
+        None => Ok(answer["answer"].take()),
+    }
+}
+
+/// Imports a package into a company that exists. A name taken there already gets a new one, a skill it has already is
+/// kept; the top of what was taken reports to `boss`, and the skill holders get the package's skills.
+pub fn add(webview: &Webview, source: &TemplateSource, addition: &Addition, secrets: &HashMap<String, String>, adapters: &HashMap<String, AdapterOverride>) -> Result<(), String> {
+    let ids = [&addition.company].into_iter().chain(&addition.boss).chain(&addition.skill_holders);
+    if !ids.into_iter().all(|id| plain_id(id)) {
+        return Err(i18n::t("Diese Firma gibt es in Paperclip nicht.").to_owned());
+    }
+    let skills_only = addition.skills_only();
+    let body = serde_json::json!({
+        "source": source.body()?,
+        "target": { "mode": "existing_company", "companyId": addition.company },
+        "include": { "company": false, "agents": !skills_only, "skills": true, "projects": false, "issues": false },
+        "agents": if skills_only { serde_json::json!("all") } else { serde_json::json!(addition.agents) },
+        "collisionStrategy": if skills_only { "skip" } else { "rename" },
+        "secretValues": secrets,
+        "adapterOverrides": adapters,
+    });
+    let imported = run_import(webview, &body)?;
+    if let Some(boss) = &addition.boss {
+        for agent in imported.agents.iter().filter(|agent| agent.action != "skipped" && addition.tops.contains(&agent.slug)) {
+            let Some(id) = agent.id.as_deref().filter(|id| plain_id(id)) else { continue };
+            request(webview, "PATCH", &format!("/api/agents/{id}"), serde_json::json!({ "reportsTo": boss }))?;
+        }
+    }
+    let keys = imported.skills.iter().map(|skill| skill.key.as_str()).collect::<Vec<_>>();
+    if !keys.is_empty() {
+        for holder in &addition.skill_holders {
+            request(webview, "POST", &format!("/api/agents/{holder}/skills/sync"), serde_json::json!({ "mode": "add", "desiredSkills": keys }))?;
+        }
+    }
+    Ok(())
+}
+
+/// A company with its agents, for choosing whom new agents report to and who gets new skills.
+#[derive(Serialize)]
+pub struct Team {
+    id: String,
+    name: String,
+    agents: Vec<TeamAgent>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TeamAgent {
+    id: String,
+    name: String,
+    title: Option<String>,
+    reports_to: Option<String>,
+    #[serde(default, skip_serializing)]
+    status: String,
+}
+
+pub fn team(webview: &Webview, company: &Company) -> Result<Team, String> {
+    if !plain_id(&company.id) {
+        return Err(i18n::t("Diese Firma gibt es in Paperclip nicht.").to_owned());
+    }
+    let agents: Vec<TeamAgent> = serde_json::from_value(request(webview, "GET", &format!("/api/companies/{}/agents", company.id), serde_json::Value::Null)?).map_err(|e| e.to_string())?;
+    Ok(Team { id: company.id.clone(), name: company.name.clone(), agents: agents.into_iter().filter(|agent| agent.status != "terminated").collect() })
 }
 
 /// The token of the account the GitHub CLI is signed in with; `gh` reads it from its own store without going online.
@@ -371,12 +504,12 @@ pub fn template_url(template: &str) -> Result<String, String> {
     Ok(format!("{TEMPLATES}/{template}"))
 }
 
-fn imported(answer: &str) -> Result<String, String> {
-    let answer: serde_json::Value = serde_json::from_str(answer).map_err(|e| e.to_string())?;
+fn imported(answer: &str) -> Result<Imported, String> {
+    let mut answer: serde_json::Value = serde_json::from_str(answer).map_err(|e| e.to_string())?;
     if let Some(error) = answer["error"].as_str() {
         return Err(error.to_owned());
     }
-    answer["companyId"].as_str().map(str::to_owned).ok_or_else(|| i18n::t("Paperclip hat nicht rechtzeitig geantwortet.").to_owned())
+    serde_json::from_value(answer["result"].take()).map_err(|e| e.to_string())
 }
 
 fn parse(json: &str) -> Option<Vec<Company>> {
@@ -442,8 +575,10 @@ mod tests {
 
     #[test]
     fn an_import_answers_with_the_new_company_or_paperclips_error() {
-        assert_eq!(imported(r#"{"companyId":"c-1"}"#), Ok("c-1".to_owned()));
-        assert_eq!(imported(r#"{"error":"Required environment values are missing: GH_TOKEN"}"#), Err("Required environment values are missing: GH_TOKEN".to_owned()));
+        let full = imported(r#"{"result":{"company":{"id":"c-1"},"agents":[{"slug":"cto","id":"a-1","action":"created"}],"skills":[{"key":"acme/review","slug":"review"}]}}"#).unwrap();
+        assert_eq!((full.company.id.as_str(), full.agents[0].slug.as_str(), full.agents[0].id.as_deref(), full.skills[0].key.as_str()), ("c-1", "cto", Some("a-1"), "acme/review"));
+        assert_eq!(imported(r#"{"result":{"company":{"id":"c-2"}}}"#).map(|result| result.company.id), Ok("c-2".to_owned()));
+        assert_eq!(imported(r#"{"error":"Required environment values are missing: GH_TOKEN"}"#).err(), Some("Required environment values are missing: GH_TOKEN".to_owned()));
     }
 
     #[test]

@@ -820,10 +820,27 @@ impl Client {
         let company = known.companies.iter().flatten().find(|company| company.id == id).cloned();
         *self.companies.lock().unwrap() = Some(known);
         if let Some(company) = company {
-            companies::reopen(&webview, &company);
+            companies::reopen(&webview, &company, "dashboard");
             self.mark_current_company(company.issue_prefix);
         }
         Ok(())
+    }
+
+    /// Imports agents or skills of a package into a company that exists and shows them there.
+    pub fn add_to_company(&self, source: &companies::TemplateSource, addition: &companies::Addition, secrets: &HashMap<String, String>, adapters: &HashMap<String, companies::AdapterOverride>) -> Result<(), String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::add(&webview, source, addition, secrets, adapters)?;
+        if let Some(company) = self.known_companies().and_then(|known| known.companies?.into_iter().find(|company| company.id == addition.company())) {
+            companies::reopen(&webview, &company, if addition.skills_only() { "skills" } else { "agents" });
+        }
+        Ok(())
+    }
+
+    /// The company in front with its agents; `None` while Paperclip shows none.
+    pub fn company_in_front(&self) -> Result<Option<companies::Team>, String> {
+        let Some(webview) = self.paperclip_webview() else { return Ok(None) };
+        let Some(company) = self.known_companies().and_then(|known| known.current_company().cloned()) else { return Ok(None) };
+        companies::team(&webview, &company).map(Some)
     }
 
     /// What a template brings, read by the Paperclip in front.

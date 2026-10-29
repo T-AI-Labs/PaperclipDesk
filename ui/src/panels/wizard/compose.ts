@@ -174,6 +174,12 @@ export function agentSettings(yaml: string): Map<string, string[]> {
   return settings
 }
 
+/// The `COMPANY.md` every package needs, also one that only carries agents or skills into a company that exists.
+export function companyFile(name: string, description: string, goals: readonly string[]): string {
+  const slug = slugify(name) === 'agent' ? 'company' : slugify(name)
+  return setFrontMatter(`${description}\n`, { name, description: description || null, slug, schema: 'agentcompanies/v1', version: '1.0.0', goals: goals.length ? [...goals] : null })
+}
+
 /// Puts the draft together as a company package: the agents and skills come with their files from the templates they were
 /// taken from, under their new slugs, and the package refers to each source for its licence.
 export function compose(draft: Draft, files: Record<string, Files>, templates: readonly Template[], collections: readonly Collection[]): Files {
@@ -226,8 +232,7 @@ export function compose(draft: Draft, files: Record<string, Files>, templates: r
   }
   out['.paperclip.yaml'] = `schema: paperclip/v1\n${agentYaml.length ? `agents:\n${agentYaml.join('\n')}\n` : ''}`
 
-  const companySlug = slugify(draft.name) === 'agent' ? 'company' : slugify(draft.name)
-  out['COMPANY.md'] = setFrontMatter(`${draft.description}\n`, { name: draft.name, description: draft.description || null, slug: companySlug, schema: 'agentcompanies/v1', version: '1.0.0', goals: draft.goals.length ? draft.goals : null })
+  out['COMPANY.md'] = companyFile(draft.name, draft.description, draft.goals)
   const used = usedTemplates(draft)
   const sources = used.map((id) => templates.find((template) => template.id === id)).filter((template) => template !== undefined)
   const taken = used.map((id) => collections.find((collection) => collection.id === id)).filter((collection) => collection !== undefined)

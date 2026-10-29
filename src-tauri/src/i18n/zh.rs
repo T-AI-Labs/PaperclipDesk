@@ -141,4 +141,9 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "显示 Paperclip",
     "设置 …",
     "GitHub CLI 未返回令牌。请使用“gh auth login”登录。",
+    "Paperclip 中没有这家公司。",
+    "将模板加入此公司 …",
+    "将模板加入 {} …",
+    "从目录添加代理 …",
+    "添加技能 …",
 ];

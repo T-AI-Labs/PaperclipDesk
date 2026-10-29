@@ -259,6 +259,15 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   github_files: () => ({}),
   github_branch: () => ({ commit: '0000000', date: '2026-10-29', files: [] }),
   import_company_template: () => wait(1500).then(() => show('paperclip')),
+  add_to_company: () => wait(1500).then(() => show('paperclip')),
+  company_in_front: () => ({
+    id: 'aeon',
+    name: 'Aeon Intelligence',
+    agents: [
+      { id: 'ceo', name: 'Ada', title: 'CEO', reportsTo: null },
+      { id: 'cto', name: 'Linus', title: 'CTO', reportsTo: 'ceo' },
+    ],
+  }),
 }
 
 /// Answers the shell's commands in place of the Rust host; events go between the two through the same mock.

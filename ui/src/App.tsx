@@ -29,10 +29,21 @@ import Updates from './panels/Updates'
 const Templates = lazy(() => import('./panels/Templates'))
 const Wizard = lazy(() => import('./panels/Wizard'))
 
-const PANEL_TITLES: Record<Panel, Message> = { server: 'Paperclip-Server', remotes: 'Verbindungen', updates: 'Updates', templates: 'Firma aus Vorlage', wizard: 'Neue Firma', shortcuts: 'Tastenkürzel' }
+const PANEL_TITLES: Record<Panel, Message> = {
+  server: 'Paperclip-Server',
+  remotes: 'Verbindungen',
+  updates: 'Updates',
+  templates: 'Firma aus Vorlage',
+  merge: 'Vorlage übernehmen',
+  'add-agents': 'Agent aus dem Katalog',
+  'add-skills': 'Skills hinzufügen',
+  wizard: 'Neue Firma',
+  shortcuts: 'Tastenkürzel',
+}
 
 /// Panels with tables wide enough to need the whole window below the menu bar.
-const FULL_VIEW: Panel[] = ['templates', 'wizard']
+const FULL_VIEW = ['templates', 'merge', 'add-agents', 'add-skills', 'wizard'] as const satisfies readonly Panel[]
+const isFullView = (panel: Panel | null): panel is (typeof FULL_VIEW)[number] => FULL_VIEW.some((full) => full === panel)
 
 type Loaded ={ snapshot: Snapshot; settings: Settings } | { error: string }
 
@@ -109,7 +120,7 @@ export default function App() {
     void holdOverlay('panel', false)
   }
 
-  const fullPanel = panel !== null && FULL_VIEW.includes(panel) ? panel : null
+  const fullPanel = isFullView(panel) ? panel : null
 
   // A page that fills the window has no overlay of its own to close it with Escape, unlike the sheet.
   useEffect(() => {
@@ -211,7 +222,7 @@ export default function App() {
           </header>
           <div className="flex min-h-0 flex-1 flex-col gap-4 px-6 py-4">
             <Suspense fallback={<LoaderCircle className="size-4 animate-spin text-muted-foreground" />}>
-              {fullPanel === 'templates' ? <Templates snapshot={snapshot} onDone={closePanel} onCompose={() => openPanel('wizard')} /> : <Wizard snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} />}
+              {fullPanel === 'wizard' ? <Wizard snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} /> : <Templates key={fullPanel} mode={fullPanel} snapshot={snapshot} onDone={closePanel} />}
             </Suspense>
           </div>
         </section>
