@@ -1510,7 +1510,10 @@ impl Client {
     pub fn shutdown(&self) {
         tracing::info!("exiting");
         self.quitting.store(true, Ordering::SeqCst);
-        self.kill_server();
+        self.stop_monitor();
+        self.server_pid.lock().unwrap().take();
+        server::end_server_job();
+        server::write_pid_file(&self.paths.user_data, None);
         if self.settings.lock().unwrap().clear_logs_on_exit {
             crate::logs::clear_all(&self.paths);
         }
