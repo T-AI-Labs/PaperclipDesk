@@ -94,6 +94,7 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
 | `ui/src/lib/client.ts` | Every command and type the shell shares with the host |
 | `ui/playground.html`, `ui/src/playground` | The design playground: the real shell in the browser, a fake host answering its commands, states to switch between and menu variants to compare |
 | `scripts` | Staging and packing the server, the local install script |
+| `templates` | Company packages of PaperclipDesk's own, e.g. `youtube-channel`; the template page opens one with **Own package → Folder** |
 | `release-notes` | One file per app version; the release workflow publishes it |
 
 ## Hard rules

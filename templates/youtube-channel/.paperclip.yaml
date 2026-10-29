@@ -1,0 +1,34 @@
+schema: paperclip/v1
+agents:
+  showrunner:
+    adapter:
+      type: claude_local
+  research-lead:
+    adapter:
+      type: claude_local
+  trend-scout:
+    adapter:
+      type: claude_local
+    inputs:
+      env:
+        GH_TOKEN:
+          kind: secret
+          requirement: optional
+  test-lab-engineer:
+    adapter:
+      type: claude_local
+  scriptwriter:
+    adapter:
+      type: claude_local
+  standards-editor:
+    adapter:
+      type: claude_local
+  head-of-production:
+    adapter:
+      type: claude_local
+  growth-lead:
+    adapter:
+      type: claude_local
+  packaging-designer:
+    adapter:
+      type: claude_local
