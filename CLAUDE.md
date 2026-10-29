@@ -6,7 +6,7 @@ or connects to a remote one, and shows Paperclip's own web UI in a native window
 ## The goal
 
 PaperclipDesk exists to **create AI companies quickly and to run them professionally**. A feature belongs here when it
-serves one of the two: setting a company up (templates) or running it day to day
+serves one of the two: setting a company up (templates, the wizard, the assistant) or running it day to day
 (connections, the server, oversight, automation). An integration of another tool passes the same test, and Paperclip
 stays the one place where companies, agents and tasks live; other tools connect to it instead of keeping a second copy.
 
@@ -61,7 +61,7 @@ npm run prepare-server-ui   # build Paperclip's web UI into the staged server
 npm run pack-server         # pack the staged server into the archive a release build downloads
 npm run server-catalog      # sign and publish the list of server packages the app may install; needs gh and SERVER_CATALOG_SIGNING_KEY
 npm run licenses            # rewrite THIRD_PARTY_LICENSES.txt; needs cargo-license
-npm run catalog             # read Paperclip's template catalog into ui/src/panels/templates.json and the avatars of its sources into icons.json; needs a GitHub token or gh
+npm run catalog             # read Paperclip's template catalog into ui/src/panels/templates.json and Clipmart's free templates into clipmart.json, the collections of agents and skills into collections.json and the icons of all of them into icons.json; needs a GitHub token or gh
 ```
 
 `prepare-server` and `prepare-server-ui` are needed once before the first `npm run dev`, and again after the pinned
@@ -77,10 +77,13 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
 | `src-tauri/src/client.rs` | The state of the window, the layout of the webviews, starting and stopping connections |
 | `src-tauri/src/main.rs` | The commands the shell may call |
 | `src-tauri/src/menu.rs` | What is in the menu bar and what its entries do; `ui/src/shell/MenuBar.tsx` draws it, `SettingsMenu.tsx` is the gear |
-| `src-tauri/src/companies.rs` | The companies of the Paperclip in front, read through its page so its session stays there; template import |
-| `ui/src/panels/Templates.tsx`, `TemplateDetails.tsx`, `templates.json`, `icons.json` | The template page and the snapshots `npm run catalog` writes: Paperclip's catalog and the avatars of its sources; the page fills the window and runs before a connection, `NeedsPaperclip.tsx` starts the local server once the import needs it |
-| `ui/src/components/data-table.tsx` | The table with search, filters and sorting the template page uses |
+| `src-tauri/src/companies.rs` | The companies of the Paperclip in front, read through its page so its session stays there; template preview and import |
+| `src-tauri/src/assistant.rs` | The AI assistant: the user's Claude Code CLI, run without tools, settings or project |
+| `src-tauri/src/github.rs` | The search for company packages on GitHub and its token in the Windows credential store |
+| `ui/src/panels/Templates.tsx`, `templates.json`, `clipmart.ts`, `clipmart.json`, `collections.ts`, `collections.json`, `icons.json` | The template page and the snapshots `npm run catalog` writes: Paperclip's catalog, Clipmart's templates, collections of single agents and skills on GitHub, and the icons of their sources; `clipmart.ts` builds the package of a Clipmart template the way its download does, so the app never loads anything from clipmart.ai; `collections.ts` fetches the files of a collection's agents and skills for the wizard, pinned to the snapshot's commit and SHA-256, and reads a `live` collection from its default branch once per run, so it always offers the newest agents there, and a repository with skills the GitHub search found when it is picked; `collection-agent.ts` turns an agent file into its entry for both the snapshot and the live read; it and the wizard fill the window and run before a connection, `NeedsPaperclip.tsx` starts the local server once they need it |
+| `ui/src/components/data-table.tsx` | The table with search, filters and sorting the template page and the wizard use |
 | `ui/src/shell/NotificationBell.tsx`, `ui/src/lib/notifications.ts` | The bell: Paperclip's inbox of the company in front, and every toast the app showed; import `toast` from `notifications.ts`, not from sonner |
+| `ui/src/panels/Wizard.tsx`, `wizard/` | The company wizard; `wizard/compose.ts` puts the draft together as a company package, `wizard/assistant.ts` writes the assistant's prompt and reads its proposal |
 | `src-tauri/src/alerts.rs` | Errors and warnings of the app's own log and errors of the server's output, sent to the shell for the bell and, for errors, a toast the user can turn off |
 | `src-tauri/src/tray.rs` | The icon in the notification area and its menu, switched by `show_tray` |
 | `src-tauri/src/shortcuts.rs` | The keys of the actions, caught in every webview before its page sees them |
@@ -103,7 +106,9 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
 3. **The Paperclip webview stays on its origin.** Navigation elsewhere and new windows open in the system browser.
 4. **Nothing is downloaded without a checksum.** A release build fetches the server package for its pinned version and
    checks it against the SHA-256 compiled into the app; a newer version the user picks it checks against the SHA-256 in
-   `server-versions.json`, a list it accepts only with a signature of the key in `server-catalog.pub`.
+   `server-versions.json`, a list it accepts only with a signature of the key in `server-catalog.pub`. A collection's files are checked against the snapshot's SHA-256,
+   or for a `live` collection and a repository with skills the search found against the Git blob SHA its branch named
+   when the app read it.
 5. **The local server must not outlive the app**, and neither may its PostgreSQL. A worker left behind holds the
    database's shared memory and the next start fails; `kill_stale_postgres` ends what belongs to this app's own server.
 6. **User data is never deleted silently.** A reset asks first and offers a backup. Uninstalling removes all of the app's
@@ -111,8 +116,14 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
    with `/UPDATE` and keeps everything.
 7. **Third-party licenses ship with the app.** `THIRD_PARTY_LICENSES.txt` is committed, goes into the installer and
    opens from the About box in the Help menu. Run `npm run licenses` after a dependency was added, removed or updated.
-8. **No telemetry.** The app talks to the Paperclip it is connected to and to GitHub for updates, the server package and
-   the list of newer server versions while the updates panel is open.
+8. **No telemetry.** The app talks to the Paperclip it is connected to and to GitHub for updates, the server package, the list of newer
+   server versions while the updates panel is open, and,
+   with the user's token or that of their GitHub CLI, the template search, the search for repositories with a `SKILL.md`,
+   and the avatars of what it found; a found repository with skills it reads from its default branch once the user picks it. When the wizard creates a company
+   with agents or skills of a collection, it fetches their files from raw.githubusercontent.com, at the snapshot's commit and checked
+   against the snapshot's SHA-256. A `live` collection it reads from api.github.com once per run when the template page or the
+   wizard opens: the head of its default branch, and the agent files changed since the snapshot. Only when the user turns the AI assistant on does it ask Claude, through
+   the user's own Claude Code CLI, and then only with what the user wrote in the wizard and the template catalog.
 
 ## The Paperclip server version
 

@@ -13,7 +13,6 @@
 
 <p align="center">
   <a href="#what-paperclip-does">What Paperclip does</a> ·
-  <a href="#ai-companies">AI companies</a> ·
   <a href="#install"><strong>Install</strong></a> ·
 </p>
 
@@ -46,21 +45,22 @@ PaperclipDesk is there to set up AI companies quickly and to run them well. Pape
 
 **New company from template …** in the **Company** menu, or **Company from template** on the welcome page, opens the ready-made companies of [Paperclip's catalog](https://github.com/paperclipai/companies) over the whole window, before any server runs. The templates are a table that searches down to their agents and skills, sorts by any column (the stars of the project each one was made from, recent update, name, number of agents, skills, teams or levels) and filters by category, size and contents. Each template shows its goals, agents, hierarchy, teams and skills before the import. A template that asks for a GitHub token (`GH_TOKEN`) takes it from the [GitHub CLI](https://cli.github.com/) when `gh` is signed in: the app asks `gh auth token` for it only at the import and hands it to Paperclip, which stores it as a secret.
 
+Above the table, **All · Companies · Agents · Skills** switches between ready-made companies and collections of single agents and skills on GitHub, chosen by their stars; a collection's agents and skills are offered in the wizard. The free templates of [Clipmart](https://www.clipmart.ai/) are in the same table, with Clipmart's estimate of their monthly AI costs and an evaluation of what their packages hold; the app builds such a package itself and imports it like any other. A package of your own, a ZIP or a folder, opens from **Own package** above the table. With a GitHub token or a signed-in GitHub CLI, the **GitHub** button searches GitHub for company packages outside the catalog and for any repository with skills.
+
 Before the company is created, you choose which AI its agents work with: a standard for all, e.g. Claude Code with your subscription and a Sonnet model, and any agent set apart; an agent whose template names no adapter would otherwise come in as a plain command without AI. Only then does the app start the local server, and Paperclip creates the company and switches to it.
 
 <p align="center"><img src="assets/templates.png" alt="The template page with the table of ready-made companies, their category, agents, skills, teams, levels, stars and last update" width="100%"></p>
 
 <p align="center"><img src="assets/template-details.png" alt="A template opened with its goals, its agents as a table and the import with the name of the new company and the AI of its agents" width="100%"></p>
 
-### Coming next: the company wizard
+### The company wizard
 
-A wizard puts a new company together instead of taking a template whole. It starts from a name, a purpose and goals, takes agents of any template or of your own, sets whom each one reports to with the org chart beside it, and adds or removes skills; Paperclip checks the result before it creates the company. An optional AI assistant proposes the whole company from a description and asks back when something essential is missing. It runs through your own Claude Code and its subscription and gets only what you wrote and the template catalog. The wizard is in development and not part of a release yet.
+**New company …** in the **Company** menu opens a wizard that puts a new company together instead of taking a template whole. It starts from a name, a purpose and goals, takes agents of any template or of your own, sets whom each one reports to with the org chart beside it, and adds or removes skills; Paperclip checks the result before it creates the company. An optional AI assistant proposes the whole company from a description and asks back when something essential is missing. It runs through your own Claude Code and its subscription and gets only what you wrote and the template catalog.
 
 ## TL;DR
 
 - **No terminal, no browser tab.** PaperclipDesk downloads the [Paperclip](https://docs.paperclip.ing/) server, starts it with its database and ends it when you close the window.
 - **Local or remote, several at once.** Run Paperclip on this PC, connect to one that already runs on another machine, or keep several remotes open side by side and switch between them with the connection button at the right of the menu bar. Each connection keeps its own login.
-- **An AI company in minutes.** Pick a ready-made company of Paperclip's catalog, look at its agents, hierarchy and skills, choose the AI they work with and create it. A wizard that puts a company together, with an AI assistant, is coming next.
 - **Paperclip's actions in a real menu bar.** Switch companies, create issues and agents, and jump to the inbox, approvals or costs from the menu bar.
 - **Settings without leaving Paperclip.** The gear at the right of the menu bar holds the view, the appearance and the app's options, and opens panels over Paperclip for the local server and your remotes.
 - **You stay in control of the server.** See its version, edit its configuration, restart or reinstall it, or reset it with a backup of the old data.
@@ -101,7 +101,7 @@ The menus at the left are about the Paperclip in front; Paperclip's own pages op
 
 | Menu | Entries |
 | --- | --- |
-| **Company** | Your companies with a tick at the one in front, **Manage companies …**, **Company settings** and **New company from template …**, see [A company from a template](#a-company-from-a-template) |
+| **Company** | Your companies with a tick at the one in front, **Manage companies …**, **Company settings**, **New company …**, see [The company wizard](#the-company-wizard), and **New company from template …**, see [A company from a template](#a-company-from-a-template) |
 | **New** | **New issue …**, **New agent …**, **Search …** |
 | **Go to** | **Dashboard**, **Inbox**, **Issues**, **Goals**, **Agents**, **Approvals**, **Costs** |
 | **Help** | **Paperclip documentation**, **Report a problem …**, **Troubleshooting** with **Log**, **Open data folder** and **Developer tools**, **About PaperclipDesk** with the project page and the third-party licenses |
@@ -116,7 +116,7 @@ The gear opens the settings as a menu, with a search field on top.
 | --- | --- |
 | **View** | Zoom in steps of 10 % from 30 % to 300 %, **Reload**, **Full screen**, **Show menu bar** |
 | **Appearance** | The colour scheme (system, light or dark), which Paperclip follows too, an accent colour and 32 designs, WinUI 3 by default |
-| **App** | The language, **Clear logs on exit**, **Welcome page at every start**, **Show errors as notifications**, **Icon in the system tray**, and **Back up settings** to export or import them |
+| **App** | The language, **Clear logs on exit**, **Welcome page at every start**, **Show errors as notifications**, **Icon in the system tray**, the **AI assistant** for the wizard (off, or Claude through your own Claude Code), and **Back up settings** to export or import them |
 | | **Updates …** opens the updates of the app and of the local server, **Local server …** the panel for the local server, **Keyboard shortcuts …** the list of keys; **Quit** ends the app |
 
 The icon in the system tray, on by default, brings the window forward with a click. Its menu has **Show Paperclip**, the **Company**, **New** and **Go to** menus of the menu bar, **Settings …**, which opens the gear, and **Quit**.
