@@ -29,7 +29,8 @@ const REQUEST: &str = "async (method, path, body) => { const response = await fe
 /// Closes Paperclip's open dialogs the way Escape does, one layer at a time; a dialog left open would cover the page the
 /// menu goes to. The wait lets each layer close before the next Escape, so it never reaches the page below.
 pub const CLOSE_DIALOGS: &str = "async () => { for (let left = 5; left > 0 && document.querySelector('[role=dialog][data-state=open], [role=alertdialog][data-state=open]'); left--) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); await new Promise(done => setTimeout(done, 80)); } }";
-const SWITCH: &str ="(id, prefix) => { let path = '/dashboard'; try { path = JSON.parse(localStorage.getItem('paperclip.companyPaths') ?? '{}')[id] ?? path; } catch {} const first = path.split('/').filter(Boolean)[0] ?? ''; const target = first.toLowerCase() === prefix.toLowerCase() ? path : `/${prefix}${path.startsWith('/') ? '' : '/'}${path}`; history.pushState(null, '', target); dispatchEvent(new PopStateEvent('popstate')); }";
+// Paperclip's onboarding wizard survives a route change and offers no way to close it, so only a fresh page leaves it.
+const SWITCH: &str ="(id, prefix) => { let path = '/dashboard'; try { path = JSON.parse(localStorage.getItem('paperclip.companyPaths') ?? '{}')[id] ?? path; } catch {} const first = path.split('/').filter(Boolean)[0] ?? ''; const target = first.toLowerCase() === prefix.toLowerCase() ? path : `/${prefix}${path.startsWith('/') ? '' : '/'}${path}`; if (document.querySelector('[data-testid=onboarding-wizard]')) { setTimeout(() => location.assign(target)); return; } history.pushState(null, '', target); dispatchEvent(new PopStateEvent('popstate')); }";
 
 #[derive(Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
