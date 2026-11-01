@@ -193,6 +193,12 @@ async fn set_agent_model(client: Shared<'_>, agent: String, model: String) -> Re
 }
 
 #[tauri::command]
+async fn set_agent_skill(client: Shared<'_>, agent: String, skill: String, on: bool) -> Result<Vec<String>, String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.set_agent_skill(&agent, &skill, on)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 async fn adapter_options(client: Shared<'_>) -> Result<Vec<companies::AdapterOption>, String> {
     let client = Arc::clone(&client);
     tauri::async_runtime::spawn_blocking(move || client.adapter_options()).await.map_err(|e| e.to_string())?
@@ -695,6 +701,7 @@ fn main() -> anyhow::Result<()> {
             team_overview,
             agent_instruction_file,
             set_agent_model,
+            set_agent_skill,
             read_company_package,
             open_paperclip_path,
             assistant_available,

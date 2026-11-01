@@ -18,6 +18,7 @@ const COMPANY_PREFIX: &str = "company.";
 const SHELL_CONNECTIONS: &str = "shell.connections";
 const SHELL_TEMPLATES: &str = "shell.templates";
 const SHELL_TEAM: &str = "shell.team";
+const SHELL_SKILL_MATRIX: &str = "shell.skill_matrix";
 const SHELL_WIZARD: &str = "shell.wizard";
 const SHELL_MERGE: &str = "shell.merge";
 const SHELL_ADD_AGENTS: &str = "shell.add_agents";
@@ -132,6 +133,7 @@ pub fn build(client: &Client) -> Vec<Menu> {
         item(SHELL_TEMPLATES, i18n::t("Neue Firma aus Vorlage …")),
         label(i18n::t("Firma im Blick")),
         into_current(SHELL_TEAM, i18n::t("Team-Übersicht").to_owned()),
+        into_current(SHELL_SKILL_MATRIX, i18n::t("Skill-Matrix").to_owned()),
         label(i18n::t("In diese Firma laden")),
         into_current(SHELL_MERGE, i18n::t("Vorlage …").to_owned()),
         into_current(SHELL_ADD_AGENTS, i18n::t("Agent aus dem Katalog …").to_owned()),
@@ -208,7 +210,7 @@ pub struct Pin {
 
 pub fn pins(client: &Client) -> Vec<Pin> {
     let company = client.known_companies().is_some_and(|known| known.current_company().is_some());
-    vec![Pin { id: SHELL_TEAM.to_owned(), label: i18n::t("Team").to_owned(), enabled: company }]
+    vec![Pin { id: SHELL_TEAM.to_owned(), label: i18n::t("Team").to_owned(), enabled: company }, Pin { id: SHELL_SKILL_MATRIX.to_owned(), label: i18n::t("Skill-Matrix").to_owned(), enabled: company }]
 }
 
 /// A company of the Paperclip in front; its id goes after `company.` to switch to it.

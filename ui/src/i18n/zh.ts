@@ -531,4 +531,13 @@ export const zh: Catalogue = [
   '刷新',
   '{agent} 的模型',
   '出错',
+  '技能矩阵',
+  '列表',
+  '搜索技能',
+  '{agent} 的 {skill}',
+  '切换到 {company}',
+  '命令',
+  '这家公司还没有技能。',
+  '此适配器不管理技能。',
+  'Paperclip 自行决定 {agent} 的此技能。',
 ]

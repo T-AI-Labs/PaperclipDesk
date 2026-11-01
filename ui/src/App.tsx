@@ -40,11 +40,12 @@ const PANEL_TITLES: Record<Panel, Message> = {
   'add-skills': 'Skills hinzufügen',
   wizard: 'Neue Firma',
   team: 'Team-Übersicht',
+  'skill-matrix': 'Skill-Matrix',
   shortcuts: 'Tastenkürzel',
 }
 
 /// Panels with tables wide enough to need the whole window below the menu bar.
-const FULL_VIEW = ['templates', 'merge', 'add-agents', 'add-skills', 'wizard', 'team'] as const satisfies readonly Panel[]
+const FULL_VIEW = ['templates', 'merge', 'add-agents', 'add-skills', 'wizard', 'team', 'skill-matrix'] as const satisfies readonly Panel[]
 const isFullView = (panel: Panel | null): panel is (typeof FULL_VIEW)[number] => FULL_VIEW.some((full) => full === panel)
 
 type Loaded ={ snapshot: Snapshot; settings: Settings } | { error: string }
@@ -202,7 +203,7 @@ export default function App() {
         <MenuBar
           menus={snapshot.menu}
           pins={snapshot.menuPins}
-          company={snapshot.companies.find((known) => known.current)?.id ?? null}
+          companies={snapshot.companies}
           connectionMenu={snapshot.connectionMenu}
           connectionName={snapshot.currentConnectionName}
           zoomPercent={snapshot.zoomPercent}
@@ -226,7 +227,7 @@ export default function App() {
           </header>
           <div className="flex min-h-0 flex-1 flex-col gap-4 px-6 py-4">
             <Suspense fallback={<LoaderCircle className="size-4 animate-spin text-muted-foreground" />}>
-              {fullPanel === 'wizard' ? <Wizard snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} /> : fullPanel === 'team' ? <Team snapshot={snapshot} onDone={closePanel} /> : <Templates key={fullPanel} mode={fullPanel} snapshot={snapshot} onDone={closePanel} />}
+              {fullPanel === 'wizard' ? <Wizard snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} /> : fullPanel === 'team' || fullPanel === 'skill-matrix' ? <Team snapshot={snapshot} view={fullPanel} onView={openPanel} onDone={closePanel} /> : <Templates key={fullPanel} mode={fullPanel} snapshot={snapshot} onDone={closePanel} />}
             </Suspense>
           </div>
         </section>

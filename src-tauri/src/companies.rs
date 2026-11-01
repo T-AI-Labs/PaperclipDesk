@@ -395,13 +395,27 @@ pub fn team(webview: &Webview, company: &Company) -> Result<Team, String> {
 
 /// The agents of a company with what the team overview shows. Skills and instructions are asked for per agent; a failed
 /// answer leaves that agent without them, as Paperclip refuses both to some roles.
-const ROSTER: &str = "async company => { const read = async path => { const response = await fetch(path).catch(() => null); return response?.ok ? response.json().catch(() => null) : null; }; const listed = await fetch(`/api/companies/${company}/agents`); const agents = await listed.json().catch(() => ({})); if (!listed.ok) return JSON.stringify({ error: agents.error ?? agents.message ?? `HTTP ${listed.status}` }); const answer = await Promise.all(agents.filter(agent => agent.status !== 'terminated').map(async agent => { const [skills, bundle] = await Promise.all([read(`/api/agents/${agent.id}/skills`), read(`/api/agents/${agent.id}/instructions-bundle`)]); return { id: agent.id, name: agent.name, urlKey: agent.urlKey, title: agent.title ?? null, role: agent.role ?? null, status: agent.status, adapterType: agent.adapterType, model: typeof agent.adapterConfig?.model === 'string' ? agent.adapterConfig.model : '', capabilities: agent.capabilities ?? null, lastHeartbeatAt: agent.lastHeartbeatAt ?? null, spentMonthlyCents: agent.spentMonthlyCents ?? 0, skills: skills?.desiredSkills ?? null, instructions: bundle ? bundle.files.map(file => file.path) : null, entryFile: bundle?.entryFile ?? null }; })); return JSON.stringify({ answer }); }";
+const ROSTER: &str = "async company => { const read = async path => { const response = await fetch(path).catch(() => null); return response?.ok ? response.json().catch(() => null) : null; }; const listed = await fetch(`/api/companies/${company}/agents`); const agents = await listed.json().catch(() => ({})); if (!listed.ok) return JSON.stringify({ error: agents.error ?? agents.message ?? `HTTP ${listed.status}` }); const skills = (await read(`/api/companies/${company}/skills`)) ?? []; const roster = await Promise.all(agents.filter(agent => agent.status !== 'terminated').map(async agent => { const [own, bundle] = await Promise.all([read(`/api/agents/${agent.id}/skills`), read(`/api/agents/${agent.id}/instructions-bundle`)]); return { id: agent.id, name: agent.name, urlKey: agent.urlKey, title: agent.title ?? null, role: agent.role ?? null, status: agent.status, adapterType: agent.adapterType, model: typeof agent.adapterConfig?.model === 'string' ? agent.adapterConfig.model : '', capabilities: agent.capabilities ?? null, lastHeartbeatAt: agent.lastHeartbeatAt ?? null, spentMonthlyCents: agent.spentMonthlyCents ?? 0, skills: own?.desiredSkills ?? null, skillsSupported: own?.supported === true, lockedSkills: (own?.entries ?? []).filter(entry => entry.readOnly).map(entry => entry.key), instructions: bundle ? bundle.files.map(file => file.path) : null, entryFile: bundle?.entryFile ?? null }; })); return JSON.stringify({ answer: { agents: roster, skills: skills.map(skill => ({ key: skill.key, name: skill.name ?? skill.slug ?? skill.key })) } }); }";
 
 /// The agents of the company in front as the team overview shows them.
 #[derive(Deserialize, Serialize)]
 pub struct Roster {
     company: String,
     agents: Vec<RosterAgent>,
+    skills: Vec<RosterSkill>,
+}
+
+/// A skill of the company an agent can be given.
+#[derive(Deserialize, Serialize)]
+struct RosterSkill {
+    key: String,
+    name: String,
+}
+
+#[derive(Deserialize)]
+struct RosterAnswer {
+    agents: Vec<RosterAgent>,
+    skills: Vec<RosterSkill>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -420,6 +434,10 @@ struct RosterAgent {
     spent_monthly_cents: u64,
     /// `None` when Paperclip did not say, as opposed to none at all.
     skills: Option<Vec<String>>,
+    /// Whether the agent's adapter lets Paperclip manage its skills.
+    skills_supported: bool,
+    /// Skills Paperclip decides on itself, e.g. those a connector brings.
+    locked_skills: Vec<String>,
     instructions: Option<Vec<String>>,
     entry_file: Option<String>,
 }
@@ -428,8 +446,9 @@ pub fn roster(webview: &Webview, company: &Company) -> Result<Roster, String> {
     if !plain_id(&company.id) {
         return Err(i18n::t("Diese Firma gibt es in Paperclip nicht.").to_owned());
     }
-    let agents = answer_of(webview, &format!("({ROSTER})({})", serde_json::Value::from(company.id.as_str())))?;
-    Ok(Roster { company: company.id.clone(), agents: serde_json::from_value(agents).map_err(|e| e.to_string())? })
+    let answer = answer_of(webview, &format!("({ROSTER})({})", serde_json::Value::from(company.id.as_str())))?;
+    let RosterAnswer { agents, skills } = serde_json::from_value(answer).map_err(|e| e.to_string())?;
+    Ok(Roster { company: company.id.clone(), agents, skills })
 }
 
 /// One file of an agent's instructions.
@@ -448,6 +467,15 @@ pub fn set_agent_model(webview: &Webview, agent: &str, model: &str) -> Result<()
         return Err(i18n::t("Diesen Agenten gibt es in Paperclip nicht.").to_owned());
     }
     request(webview, "PATCH", &format!("/api/agents/{agent}"), serde_json::json!({ "adapterConfig": { "model": model } })).map(|_| ())
+}
+
+/// Gives a skill to an agent or takes it away and answers with the skills the agent has now, which is what Paperclip says, not what was asked for.
+pub fn set_agent_skill(webview: &Webview, agent: &str, skill: &str, on: bool) -> Result<Vec<String>, String> {
+    if !plain_id(agent) {
+        return Err(i18n::t("Diesen Agenten gibt es in Paperclip nicht.").to_owned());
+    }
+    let mut answer = request(webview, "POST", &format!("/api/agents/{agent}/skills/sync"), serde_json::json!({ "mode": if on { "add" } else { "remove" }, "desiredSkills": [skill] }))?;
+    serde_json::from_value(answer["desiredSkills"].take()).map_err(|e| e.to_string())
 }
 
 /// The token of the account the GitHub CLI is signed in with; `gh` reads it from its own store without going online.

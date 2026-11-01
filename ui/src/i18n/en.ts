@@ -531,4 +531,13 @@ export const en: Catalogue = [
   'Refresh',
   'Model of {agent}',
   'Error',
+  'Skill matrix',
+  'List',
+  'Search skills',
+  '{skill} for {agent}',
+  'Switch to {company}',
+  'Commands',
+  'This company has no skills yet.',
+  'This adapter does not manage skills.',
+  'Paperclip decides on this skill for {agent} itself.',
 ]

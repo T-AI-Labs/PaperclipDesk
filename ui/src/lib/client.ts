@@ -395,19 +395,31 @@ export interface RosterAgent {
   spentMonthlyCents: number
   /// Null when Paperclip did not say, as opposed to none at all.
   skills: string[] | null
+  /// Whether the agent's adapter lets Paperclip manage its skills.
+  skillsSupported: boolean
+  /// Skills Paperclip decides on itself, e.g. those a connector brings.
+  lockedSkills: string[]
   instructions: string[] | null
   entryFile: string | null
+}
+
+export interface RosterSkill {
+  key: string
+  name: string
 }
 
 export interface Roster {
   company: string
   agents: RosterAgent[]
+  skills: RosterSkill[]
 }
 
 /// The agents of the company in front for the team overview; null while Paperclip shows no company.
 export const teamOverview = () => call<Roster | null>('team_overview')
 export const agentInstructionFile = (agent: string, path: string) => call<string>('agent_instruction_file', { agent, path })
 export const setAgentModel = (agent: string, model: string) => call<void>('set_agent_model', { agent, model })
+/// Answers with the skills the agent has now.
+export const setAgentSkill = (agent: string, skill: string, on: boolean) => call<string[]>('set_agent_skill', { agent, skill, on })
 /// Asks for a `.zip` or a folder with a company package; null when the user cancelled.
 export const readCompanyPackage = (archive: boolean) => call<Record<string, PackageFile> | null>('read_company_package', { archive })
 export const previewCompanyTemplate = (source: TemplateSource) => call<TemplatePreview>('preview_company_template', { source })

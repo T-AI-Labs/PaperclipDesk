@@ -162,4 +162,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "تحميل إلى هذه الشركة",
     "قالب …",
     "لا يوجد هذا الوكيل في Paperclip.",
+    "مصفوفة المهارات",
 ];

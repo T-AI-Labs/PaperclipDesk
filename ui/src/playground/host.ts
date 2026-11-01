@@ -37,7 +37,7 @@ const DEFAULT_SETTINGS: Settings = {
   check_updates_on_start: true,
   show_welcome: false,
   show_menu_bar: true,
-  show_address_bar: false,
+  show_address_bar: true,
   error_popups: true,
   show_tray: true,
   shortcuts: { 'view.fullscreen': 'F11', 'view.menu_bar': 'F10' },
@@ -82,10 +82,10 @@ const AGENTS = [
 ]
 
 const ROSTER: RosterAgent[] = [
-  { id: 'a-ceo', name: 'CEO', urlKey: 'ceo', title: 'Chief Executive', role: 'ceo', status: 'running', adapterType: 'claude_local', model: 'claude-opus-5-5', capabilities: 'Plans the work, hires agents and reports to the board.', lastHeartbeatAt: new Date(Date.now() - 240000).toISOString(), spentMonthlyCents: 3840, skills: ['paperclipai/paperclip/paperclip', 'local/planning', 'local/hiring', 'local/reporting'], instructions: ['AGENTS.md', 'HEARTBEAT.md', 'SOUL.md', 'TOOLS.md'], entryFile: 'AGENTS.md' },
-  { id: 'a-research', name: 'Research Lead', urlKey: 'research-lead', title: null, role: 'researcher', status: 'idle', adapterType: 'claude_local', model: '', capabilities: null, lastHeartbeatAt: new Date(Date.now() - 7200000).toISOString(), spentMonthlyCents: 920, skills: ['local/research'], instructions: ['AGENTS.md'], entryFile: 'AGENTS.md' },
-  { id: 'a-engineer', name: 'Engineer', urlKey: 'engineer', title: 'Engineer', role: 'engineer', status: 'error', adapterType: 'codex_local', model: '', capabilities: null, lastHeartbeatAt: null, spentMonthlyCents: 0, skills: null, instructions: null, entryFile: null },
-  { id: 'a-script', name: 'Nightly script', urlKey: 'nightly-script', title: null, role: 'general', status: 'paused', adapterType: 'process', model: '', capabilities: null, lastHeartbeatAt: null, spentMonthlyCents: 0, skills: [], instructions: [], entryFile: null },
+  { id: 'a-ceo', name: 'CEO', urlKey: 'ceo', title: 'Chief Executive', role: 'ceo', status: 'running', adapterType: 'claude_local', model: 'claude-opus-5-5', capabilities: 'Plans the work, hires agents and reports to the board.', lastHeartbeatAt: new Date(Date.now() - 240000).toISOString(), spentMonthlyCents: 3840, skills: ['paperclipai/paperclip/paperclip', 'local/planning', 'local/hiring', 'local/reporting'], skillsSupported: true, lockedSkills: [], instructions: ['AGENTS.md', 'HEARTBEAT.md', 'SOUL.md', 'TOOLS.md'], entryFile: 'AGENTS.md' },
+  { id: 'a-research', name: 'Research Lead', urlKey: 'research-lead', title: null, role: 'researcher', status: 'idle', adapterType: 'claude_local', model: '', capabilities: null, lastHeartbeatAt: new Date(Date.now() - 7200000).toISOString(), spentMonthlyCents: 920, skills: ['local/research'], skillsSupported: true, lockedSkills: [], instructions: ['AGENTS.md'], entryFile: 'AGENTS.md' },
+  { id: 'a-engineer', name: 'Engineer', urlKey: 'engineer', title: 'Engineer', role: 'engineer', status: 'error', adapterType: 'codex_local', model: '', capabilities: null, lastHeartbeatAt: null, spentMonthlyCents: 0, skills: null, skillsSupported: false, lockedSkills: [], instructions: null, entryFile: null },
+  { id: 'a-script', name: 'Nightly script', urlKey: 'nightly-script', title: null, role: 'general', status: 'paused', adapterType: 'process', model: '', capabilities: null, lastHeartbeatAt: null, spentMonthlyCents: 0, skills: [], skillsSupported: false, lockedSkills: [], instructions: [], entryFile: null },
 ]
 
 const scene: Record<Scenario, { page: LauncherPage; view: LauncherView; connected: boolean }> = {
@@ -263,12 +263,18 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   open_paperclip_path: () => show('paperclip'),
   team_overview: () => {
     const company = COMPANIES.find((known) => known.current)
-    return state.connected && company ? wait(300).then(() => ({ company: company.id, agents: ROSTER })) : null
+    return state.connected && company ? wait(300).then(() => ({ company: company.id, agents: ROSTER, skills: [...new Set(ROSTER.flatMap((agent) => agent.skills ?? []))].sort().map((key) => ({ key, name: key.split('/').pop() ?? key })) })) : null
   },
   agent_instruction_file: ({ agent, path }) => `# ${String(path)}\n\nThe instructions of ${String(agent)} appear here in the app.`,
   set_agent_model: ({ agent, model }) => {
     ROSTER.filter((known) => known.id === agent).forEach((known) => (known.model = String(model)))
     return null
+  },
+  set_agent_skill: ({ agent, skill, on }) => {
+    const known = ROSTER.find((candidate) => candidate.id === agent)
+    if (!known) return []
+    known.skills = on ? [...(known.skills ?? []), String(skill)] : (known.skills ?? []).filter((key) => key !== skill)
+    return known.skills
   },
   adapter_options: () => [
     { type: 'claude_local', models: [{ id: 'claude-opus-5-5', label: 'Claude Opus 5.5' }, { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5' }, { id: 'claude-haiku-4-5', label: 'Claude Haiku 4.5' }] },

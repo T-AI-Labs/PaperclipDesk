@@ -36,6 +36,7 @@ fn main() {
         "team_overview",
         "agent_instruction_file",
         "set_agent_model",
+        "set_agent_skill",
         "read_company_package",
         "open_paperclip_path",
         "assistant_available",

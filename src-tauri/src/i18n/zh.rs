@@ -162,4 +162,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "载入此公司",
     "模板 …",
     "Paperclip 中没有此代理。",
+    "技能矩阵",
 ];

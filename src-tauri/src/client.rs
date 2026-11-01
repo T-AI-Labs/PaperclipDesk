@@ -868,6 +868,11 @@ impl Client {
         companies::set_agent_model(&webview, agent, model)
     }
 
+    pub fn set_agent_skill(&self, agent: &str, skill: &str, on: bool) -> Result<Vec<String>, String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::set_agent_skill(&webview, agent, skill, on)
+    }
+
     /// What a template brings, read by the Paperclip in front.
     pub fn preview_template(&self, source: &companies::TemplateSource) -> Result<companies::Preview, String> {
         let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;

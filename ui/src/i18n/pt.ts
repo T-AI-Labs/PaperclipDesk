@@ -531,4 +531,13 @@ export const pt: Catalogue = [
   'Atualizar',
   'Modelo de {agent}',
   'Com erro',
+  'Matriz de skills',
+  'Lista',
+  'Pesquisar skills',
+  '{skill} para {agent}',
+  'Mudar para {company}',
+  'Comandos',
+  'Esta empresa ainda não tem skills.',
+  'Este adaptador não gere skills.',
+  'O Paperclip decide esta skill de {agent} por conta própria.',
 ]

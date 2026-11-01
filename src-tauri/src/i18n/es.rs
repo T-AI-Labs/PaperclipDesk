@@ -162,4 +162,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "Cargar en esta empresa",
     "Plantilla …",
     "Este agente no existe en Paperclip.",
+    "Matriz de skills",
 ];

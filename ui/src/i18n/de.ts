@@ -530,6 +530,15 @@ export const de = [
   'Aktualisieren',
   'Modell von {agent}',
   'Fehlerhaft',
+  'Skill-Matrix',
+  'Liste',
+  'Skills durchsuchen',
+  '{skill} bei {agent}',
+  'Zu {company} wechseln',
+  'Befehle',
+  'Diese Firma hat noch keine Skills.',
+  'Dieser Adapter verwaltet keine Skills.',
+  'Paperclip legt diesen Skill bei {agent} selbst fest.',
 ] as const
 
 export type Message = (typeof de)[number]
