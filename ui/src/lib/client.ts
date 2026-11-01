@@ -73,6 +73,18 @@ export interface Menu {
   entries: MenuEntry[]
 }
 
+export interface MenuPin {
+  id: string
+  label: string
+  enabled: boolean
+}
+
+export interface CompanyChoice {
+  id: string
+  name: string
+  current: boolean
+}
+
 export type LauncherView = 'welcome' | 'chooser' | 'local-boot' | 'connecting' | 'error'
 export type LauncherPage = 'paperclip' | 'connect' | 'logs'
 export type BootStep = 'init' | 'database' | 'server' | 'ready'
@@ -100,6 +112,10 @@ export interface Snapshot {
   openConnections: OpenConnection[]
   /// The menus at the left of the menu bar, about the Paperclip in front.
   menu: Menu[]
+  /// One-click entries right of the menus.
+  menuPins: MenuPin[]
+  /// The companies of the Paperclip in front, for the pages of the app that work on one of them.
+  companies: CompanyChoice[]
   /// What the connection chip at the right of the menu bar offers.
   connectionMenu: MenuEntry[]
   zoomPercent: number
@@ -363,6 +379,35 @@ export interface Team {
 export const companyInFront = () => call<Team | null>('company_in_front')
 export const githubCliSignedIn = () => call<boolean>('github_cli_signed_in')
 export const adapterOptions = () => call<AdapterOption[]>('adapter_options')
+
+export interface RosterAgent {
+  id: string
+  name: string
+  urlKey: string
+  title: string | null
+  role: string | null
+  status: string
+  adapterType: string
+  /// Empty for the adapter's default.
+  model: string
+  capabilities: string | null
+  lastHeartbeatAt: string | null
+  spentMonthlyCents: number
+  /// Null when Paperclip did not say, as opposed to none at all.
+  skills: string[] | null
+  instructions: string[] | null
+  entryFile: string | null
+}
+
+export interface Roster {
+  company: string
+  agents: RosterAgent[]
+}
+
+/// The agents of the company in front for the team overview; null while Paperclip shows no company.
+export const teamOverview = () => call<Roster | null>('team_overview')
+export const agentInstructionFile = (agent: string, path: string) => call<string>('agent_instruction_file', { agent, path })
+export const setAgentModel = (agent: string, model: string) => call<void>('set_agent_model', { agent, model })
 /// Asks for a `.zip` or a folder with a company package; null when the user cancelled.
 export const readCompanyPackage = (archive: boolean) => call<Record<string, PackageFile> | null>('read_company_package', { archive })
 export const previewCompanyTemplate = (source: TemplateSource) => call<TemplatePreview>('preview_company_template', { source })

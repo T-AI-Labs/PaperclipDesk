@@ -23,8 +23,8 @@ stays the one place where companies, agents and tasks live; other tools connect 
 
 Several remotes can be open at once, next to the one local server. One connection is in front; the others stay open
 with their webviews hidden; the connection chip at the right of the menu bar switches between them. The shell draws the
-menu bar: Paperclip's menus at the left, the first of them the company menu, the connection, the bell and the gear at the
-right. While Paperclip is the main view, the shell is only that bar and the connection in front fills the window below
+menu bar: at the left the menus, Paperclip's pages and the app's own in Desk, and a pinned entry for the team overview; the connection, the bell and the gear at the
+right. No menu switches companies: Paperclip has its own switcher, and the app's pages that work on one company name it at their top. While Paperclip is the main view, the shell is only that bar and the connection in front fills the window below
 it; while a menu or a panel is open, the shell lies over Paperclip, see-through wherever it draws nothing. For the app's own pages the shell fills the
 window. The host owns all state, the entries of the menu bar included. It sends the shell a snapshot whenever something
 changes, and the shell renders what the snapshot says.
@@ -81,6 +81,7 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
 | `src-tauri/src/assistant.rs` | The AI assistant: the user's Claude Code CLI, run without tools, settings or project |
 | `src-tauri/src/github.rs` | The search for company packages on GitHub and its token in the Windows credential store |
 | `ui/src/panels/Templates.tsx`, `templates.json`, `clipmart.ts`, `clipmart.json`, `collections.ts`, `collections.json`, `icons.json` | The template page and the snapshots `npm run catalog` writes: Paperclip's catalog, Clipmart's templates, collections of single agents and skills on GitHub, and the icons of their sources; `clipmart.ts` builds the package of a Clipmart template the way its download does, so the app never loads anything from clipmart.ai; `collections.ts` fetches the files of a collection's agents and skills for the wizard, pinned to the snapshot's commit and SHA-256, and reads a `live` collection from its default branch once per run, so it always offers the newest agents there, and a repository with skills the GitHub search found when it is picked; `collection-agent.ts` turns an agent file into its entry for both the snapshot and the live read; it and the wizard fill the window and run before a connection, `NeedsPaperclip.tsx` starts the local server once they need it |
+| `ui/src/panels/Team.tsx` | The team overview: every agent of the company in front with its model, changeable in place, status, skills, instructions and cost, read through Paperclip's page by `team_overview` in `companies.rs` |
 | `ui/src/components/data-table.tsx` | The table with search, filters and sorting the template page and the wizard use |
 | `ui/src/shell/NotificationBell.tsx`, `ui/src/lib/notifications.ts` | The bell: Paperclip's inbox of the company in front, and every toast the app showed; import `toast` from `notifications.ts`, not from sonner |
 | `ui/src/panels/Wizard.tsx`, `wizard/` | The company wizard; `wizard/compose.ts` puts the draft together as a company package, `wizard/assistant.ts` writes the assistant's prompt and reads its proposal |

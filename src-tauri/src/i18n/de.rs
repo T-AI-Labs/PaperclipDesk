@@ -1,5 +1,5 @@
 /// The texts as they stand in the code. Every other language lists its translations in this order.
-pub const MESSAGES: [&str; 158] = [
+pub const MESSAGES: [&str; 163] = [
     "Paperclip-Server wird heruntergeladen … {} von {} MB",
     "Paperclip-Server wird heruntergeladen … {} MB",
     "Paperclip-Server wird entpackt …",
@@ -143,8 +143,6 @@ pub const MESSAGES: [&str; 158] = [
     "Einstellungen …",
     "Die GitHub CLI hat kein Token geliefert. Melde dich mit „gh auth login“ an.",
     "Diese Firma gibt es in Paperclip nicht.",
-    "Vorlage in diese Firma übernehmen …",
-    "Vorlage in {} übernehmen …",
     "Agent aus dem Katalog …",
     "Skills hinzufügen …",
     "Alle Agenten",
@@ -158,4 +156,11 @@ pub const MESSAGES: [&str; 158] = [
     "Rechte",
     "API-Schlüssel",
     "Versionen",
+    "Desk",
+    "Firma aufbauen",
+    "Firma im Blick",
+    "Team-Übersicht",
+    "In diese Firma laden",
+    "Vorlage …",
+    "Diesen Agenten gibt es in Paperclip nicht.",
 ];

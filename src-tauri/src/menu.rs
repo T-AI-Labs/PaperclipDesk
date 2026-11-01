@@ -12,10 +12,12 @@ use crate::connection::types::LOCAL_PROFILE_ID;
 const RECENT_PREFIX: &str = "connection.recent.";
 const OPEN_PREFIX: &str = "connection.open.";
 const PAGE_PREFIX: &str = "paperclip.page.";
+/// Switches to a company; no menu names it any more, the pages of the app that work on one company do.
 const COMPANY_PREFIX: &str = "company.";
 /// Entries with these ids open a panel of the shell; the shell handles them itself and never hands them to `handle`.
 const SHELL_CONNECTIONS: &str = "shell.connections";
 const SHELL_TEMPLATES: &str = "shell.templates";
+const SHELL_TEAM: &str = "shell.team";
 const SHELL_WIZARD: &str = "shell.wizard";
 const SHELL_MERGE: &str = "shell.merge";
 const SHELL_ADD_AGENTS: &str = "shell.add_agents";
@@ -115,28 +117,25 @@ pub fn build(client: &Client) -> Vec<Menu> {
     let known = client.known_companies();
     let current = known.as_ref().and_then(|known| known.current_company());
     let into_current = |id: &str, label: String| Entry::Item { id: id.to_owned(), label, enabled: current.is_some(), checked: None };
-    let mut company = match known.as_ref().and_then(|known| known.companies.as_ref()).filter(|companies| !companies.is_empty()) {
-        Some(companies) => companies.iter().map(|company| check(format!("{COMPANY_PREFIX}{}", company.id), company.name.clone(), Some(company) == current)).chain([Entry::Separator]).collect(),
-        None => vec![],
-    };
-    // Paperclip's overview of the companies is the only place that deletes one; without the list it also does the switching.
-    company.extend([
-        page("companies", i18n::t("Firmen verwalten …")),
-        page("company/settings", i18n::t("Firmeneinstellungen")),
-        Entry::Separator,
-        // Both work before a connection is open: the catalog is in the app, and the shell starts the local server once it needs one.
-        item(SHELL_WIZARD, i18n::t("Neue Firma …")),
-        item(SHELL_TEMPLATES, i18n::t("Neue Firma aus Vorlage …")),
-        into_current(SHELL_MERGE, current.map_or_else(|| i18n::t("Vorlage in diese Firma übernehmen …").to_owned(), |company| i18n::f("Vorlage in {} übernehmen …", &[&company.name]))),
-    ]);
-
     let new = vec![
         action("paperclip.new_issue".into(), i18n::t("Neue Aufgabe …")),
         page("agents/new", i18n::t("Neuer Agent …")),
-        into_current(SHELL_ADD_AGENTS, i18n::t("Agent aus dem Katalog …").to_owned()),
-        into_current(SHELL_ADD_SKILLS, i18n::t("Skills hinzufügen …").to_owned()),
         Entry::Separator,
         action("paperclip.search".into(), i18n::t("Suchen …")),
+    ];
+
+    // The app's own pages; Paperclip's menus around them lead to Paperclip's.
+    let desk = vec![
+        label(i18n::t("Firma aufbauen")),
+        // Both work before a connection is open: the catalog is in the app, and the shell starts the local server once it needs one.
+        item(SHELL_WIZARD, i18n::t("Neue Firma …")),
+        item(SHELL_TEMPLATES, i18n::t("Neue Firma aus Vorlage …")),
+        label(i18n::t("Firma im Blick")),
+        into_current(SHELL_TEAM, i18n::t("Team-Übersicht").to_owned()),
+        label(i18n::t("In diese Firma laden")),
+        into_current(SHELL_MERGE, i18n::t("Vorlage …").to_owned()),
+        into_current(SHELL_ADD_AGENTS, i18n::t("Agent aus dem Katalog …").to_owned()),
+        into_current(SHELL_ADD_SKILLS, i18n::t("Skills hinzufügen …").to_owned()),
     ];
 
     // Paperclip's page of an agent links only some of its sections, its instructions not at all.
@@ -176,6 +175,10 @@ pub fn build(client: &Client) -> Vec<Menu> {
         agents,
         page("approvals", i18n::t("Genehmigungen")),
         page("costs", i18n::t("Kosten")),
+        label(i18n::t("Firma")),
+        page("company/settings", i18n::t("Firmeneinstellungen")),
+        // Paperclip's overview of the companies is the only place that deletes one.
+        page("companies", i18n::t("Firmen verwalten …")),
     ];
 
     // Reading first, then everything for looking into a problem, then the app itself; the project page and the licenses are in its About box.
@@ -192,7 +195,34 @@ pub fn build(client: &Client) -> Vec<Menu> {
         item("help.about", i18n::t("Über PaperclipDesk")),
     ];
 
-    [(i18n::t("Firma"), company), (i18n::t("Neu"), new), (i18n::t("Gehe zu"), go), (i18n::t("Hilfe"), help)].into_iter().map(|(label, entries)| Menu { label: label.to_owned(), entries }).collect()
+    [(i18n::t("Gehe zu"), go), (i18n::t("Neu"), new), (i18n::t("Desk"), desk), (i18n::t("Hilfe"), help)].into_iter().map(|(label, entries)| Menu { label: label.to_owned(), entries }).collect()
+}
+
+/// A one-click entry right of the menus; `handle` or the shell gets its id like a menu entry's.
+#[derive(Serialize, Clone, Debug)]
+pub struct Pin {
+    id: String,
+    label: String,
+    enabled: bool,
+}
+
+pub fn pins(client: &Client) -> Vec<Pin> {
+    let company = client.known_companies().is_some_and(|known| known.current_company().is_some());
+    vec![Pin { id: SHELL_TEAM.to_owned(), label: i18n::t("Team").to_owned(), enabled: company }]
+}
+
+/// A company of the Paperclip in front; its id goes after `company.` to switch to it.
+#[derive(Serialize, Clone, Debug)]
+pub struct CompanyChoice {
+    id: String,
+    name: String,
+    current: bool,
+}
+
+pub fn company_choices(client: &Client) -> Vec<CompanyChoice> {
+    let Some(known) = client.known_companies() else { return vec![] };
+    let current = known.current_company().map(|company| company.id.clone());
+    known.companies.into_iter().flatten().map(|company| CompanyChoice { current: current.as_ref() == Some(&company.id), id: company.id, name: company.name }).collect()
 }
 
 /// The places to connect to, the open ones ticked: an entry opens its connection or brings it to the front. Editing and managing below.

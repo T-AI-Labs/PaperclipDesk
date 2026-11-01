@@ -321,8 +321,11 @@ fn plain_id(id: &str) -> bool {
 }
 
 fn request(webview: &Webview, method: &str, path: &str, body: serde_json::Value) -> Result<serde_json::Value, String> {
-    let expression = format!("({REQUEST})({}, {}, {body})", serde_json::Value::from(method), serde_json::Value::from(path));
-    let answer = evaluate(webview, &expression, PREVIEW_TIMEOUT).ok_or_else(|| i18n::t("Paperclip hat nicht rechtzeitig geantwortet.").to_owned())?;
+    answer_of(webview, &format!("({REQUEST})({}, {}, {body})", serde_json::Value::from(method), serde_json::Value::from(path)))
+}
+
+fn answer_of(webview: &Webview, expression: &str) -> Result<serde_json::Value, String> {
+    let answer = evaluate(webview, expression, PREVIEW_TIMEOUT).ok_or_else(|| i18n::t("Paperclip hat nicht rechtzeitig geantwortet.").to_owned())?;
     let mut answer: serde_json::Value = serde_json::from_str(&answer).map_err(|e| e.to_string())?;
     match answer["error"].as_str() {
         Some(error) => Err(error.to_owned()),
@@ -388,6 +391,63 @@ pub fn team(webview: &Webview, company: &Company) -> Result<Team, String> {
     }
     let agents: Vec<TeamAgent> = serde_json::from_value(request(webview, "GET", &format!("/api/companies/{}/agents", company.id), serde_json::Value::Null)?).map_err(|e| e.to_string())?;
     Ok(Team { id: company.id.clone(), name: company.name.clone(), agents: agents.into_iter().filter(|agent| agent.status != "terminated").collect() })
+}
+
+/// The agents of a company with what the team overview shows. Skills and instructions are asked for per agent; a failed
+/// answer leaves that agent without them, as Paperclip refuses both to some roles.
+const ROSTER: &str = "async company => { const read = async path => { const response = await fetch(path).catch(() => null); return response?.ok ? response.json().catch(() => null) : null; }; const listed = await fetch(`/api/companies/${company}/agents`); const agents = await listed.json().catch(() => ({})); if (!listed.ok) return JSON.stringify({ error: agents.error ?? agents.message ?? `HTTP ${listed.status}` }); const answer = await Promise.all(agents.filter(agent => agent.status !== 'terminated').map(async agent => { const [skills, bundle] = await Promise.all([read(`/api/agents/${agent.id}/skills`), read(`/api/agents/${agent.id}/instructions-bundle`)]); return { id: agent.id, name: agent.name, urlKey: agent.urlKey, title: agent.title ?? null, role: agent.role ?? null, status: agent.status, adapterType: agent.adapterType, model: typeof agent.adapterConfig?.model === 'string' ? agent.adapterConfig.model : '', capabilities: agent.capabilities ?? null, lastHeartbeatAt: agent.lastHeartbeatAt ?? null, spentMonthlyCents: agent.spentMonthlyCents ?? 0, skills: skills?.desiredSkills ?? null, instructions: bundle ? bundle.files.map(file => file.path) : null, entryFile: bundle?.entryFile ?? null }; })); return JSON.stringify({ answer }); }";
+
+/// The agents of the company in front as the team overview shows them.
+#[derive(Deserialize, Serialize)]
+pub struct Roster {
+    company: String,
+    agents: Vec<RosterAgent>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RosterAgent {
+    id: String,
+    name: String,
+    url_key: String,
+    title: Option<String>,
+    role: Option<String>,
+    status: String,
+    adapter_type: String,
+    model: String,
+    capabilities: Option<String>,
+    last_heartbeat_at: Option<String>,
+    spent_monthly_cents: u64,
+    /// `None` when Paperclip did not say, as opposed to none at all.
+    skills: Option<Vec<String>>,
+    instructions: Option<Vec<String>>,
+    entry_file: Option<String>,
+}
+
+pub fn roster(webview: &Webview, company: &Company) -> Result<Roster, String> {
+    if !plain_id(&company.id) {
+        return Err(i18n::t("Diese Firma gibt es in Paperclip nicht.").to_owned());
+    }
+    let agents = answer_of(webview, &format!("({ROSTER})({})", serde_json::Value::from(company.id.as_str())))?;
+    Ok(Roster { company: company.id.clone(), agents: serde_json::from_value(agents).map_err(|e| e.to_string())? })
+}
+
+/// One file of an agent's instructions.
+pub fn instruction_file(webview: &Webview, agent: &str, path: &str) -> Result<String, String> {
+    if !plain_id(agent) {
+        return Err(i18n::t("Diesen Agenten gibt es in Paperclip nicht.").to_owned());
+    }
+    let path: String = url::form_urlencoded::byte_serialize(path.as_bytes()).collect();
+    let answer = request(webview, "GET", &format!("/api/agents/{agent}/instructions-bundle/file?path={path}"), serde_json::Value::Null)?;
+    Ok(answer["content"].as_str().unwrap_or_default().to_owned())
+}
+
+/// Sets the model an agent runs with; Paperclip keeps the rest of its adapter's settings, and an empty model means the adapter's default.
+pub fn set_agent_model(webview: &Webview, agent: &str, model: &str) -> Result<(), String> {
+    if !plain_id(agent) {
+        return Err(i18n::t("Diesen Agenten gibt es in Paperclip nicht.").to_owned());
+    }
+    request(webview, "PATCH", &format!("/api/agents/{agent}"), serde_json::json!({ "adapterConfig": { "model": model } })).map(|_| ())
 }
 
 /// The token of the account the GitHub CLI is signed in with; `gh` reads it from its own store without going online.

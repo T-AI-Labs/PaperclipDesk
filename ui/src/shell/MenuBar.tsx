@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 
 import { Menubar, MenubarCheckboxItem, MenubarContent, MenubarItem, MenubarLabel, MenubarMenu, MenubarSeparator, MenubarSub, MenubarSubContent, MenubarSubTrigger, MenubarTrigger } from '@/components/ui/menubar'
 import { Input } from '@/components/ui/input'
-import { type Menu, type MenuEntry, type PageProps, errorMessage, holdOverlay, menuAction, onShortcut, openPaperclipPath, setMenuOpen } from '@/lib/client'
+import { type Menu, type MenuEntry, type MenuPin, type PageProps, errorMessage, holdOverlay, menuAction, onShortcut, openPaperclipPath, setMenuOpen } from '@/lib/client'
 import { toast } from '@/lib/notifications'
 import { SHELL_PANELS } from '@/shell/panels'
 import NotificationBell from '@/shell/NotificationBell'
@@ -120,6 +120,8 @@ function Entries({ entries, shortcuts, onPanel, onNavigate }: { entries: MenuEnt
 /// The menu bar at the top of the window: Paperclip's menus at the left, the connection and the app's settings at the right.
 export default function MenuBar({
   menus,
+  pins,
+  company,
   connectionMenu,
   connectionName,
   zoomPercent,
@@ -129,12 +131,8 @@ export default function MenuBar({
   onPanel,
   onNavigate,
   ...settings
-}: PageProps & { menus: Menu[]; connectionMenu: MenuEntry[]; connectionName: string | null; zoomPercent: number; connected: boolean; paperclipPath: string | null; update: string | null; onPanel: (panel: Panel) => void; onNavigate: () => void }) {
+}: PageProps & { menus: Menu[]; pins: MenuPin[]; company: string | null; connectionMenu: MenuEntry[]; connectionName: string | null; zoomPercent: number; connected: boolean; paperclipPath: string | null; update: string | null; onPanel: (panel: Panel) => void; onNavigate: () => void }) {
   const [open, setOpen] = useState('')
-  // The company menu checks the company in front; the bell reads that company's inbox.
-  const company = menus[0]?.entries.find((entry) => entry.kind === 'item' && entry.checked === true)
-  const companyId = company?.kind === 'item' ? company.id : null
-
   const change = useCallback(
     async (next: string) => {
       if (next !== '' && open === '') await makeRoom()
@@ -165,11 +163,29 @@ export default function MenuBar({
     <Menubar value={open} onValueChange={(next) => void change(next)} className="relative z-30 h-8 shrink-0 gap-0 rounded-none border-0 border-b border-sidebar-border bg-sidebar px-1.5 py-0 text-sidebar-foreground">
       {menus.map((menu, index) => (
         <MenubarMenu key={index} value={`menu-${index}`}>
-          <MenubarTrigger className={index === 0 ? `${TRIGGER} font-medium` : TRIGGER}>{menu.label}</MenubarTrigger>
+          <MenubarTrigger className={TRIGGER}>{menu.label}</MenubarTrigger>
           <MenubarContent sideOffset={5} alignOffset={0}>
             <Entries entries={menu.entries} shortcuts={settings.settings.shortcuts} onPanel={onPanel} onNavigate={onNavigate} />
           </MenubarContent>
         </MenubarMenu>
+      ))}
+
+      {pins.length > 0 && <div aria-hidden className="mx-1 h-4 w-px bg-sidebar-border" />}
+      {pins.map((pin) => (
+        <button
+          key={pin.id}
+          type="button"
+          disabled={!pin.enabled}
+          onClick={() => {
+            const panel = SHELL_PANELS[pin.id]
+            if (panel) return onPanel(panel)
+            onNavigate()
+            void menuAction(pin.id)
+          }}
+          className={`${TRIGGER} disabled:opacity-50`}
+        >
+          {pin.label}
+        </button>
       ))}
 
       {paperclipPath === null ? <div className="flex-1" /> : <AddressBar path={paperclipPath} onNavigate={onNavigate} />}
@@ -184,7 +200,7 @@ export default function MenuBar({
         </MenubarContent>
       </MenubarMenu>
 
-      <NotificationBell connected={connected} company={companyId} open={open === 'notifications'} onNavigate={onNavigate} />
+      <NotificationBell connected={connected} company={company} open={open === 'notifications'} onNavigate={onNavigate} />
       <SettingsMenu {...settings} zoomPercent={zoomPercent} connected={connected} update={update} onPanel={onPanel} />
     </Menubar>
   )

@@ -156,6 +156,10 @@ pub struct Snapshot {
     current_profile_id: Option<String>,
     open_connections: Vec<OpenConnection>,
     menu: Vec<crate::menu::Menu>,
+    /// One-click entries right of the menus.
+    menu_pins: Vec<crate::menu::Pin>,
+    /// The companies of the Paperclip in front, for the pages of the app that work on one of them.
+    companies: Vec<crate::menu::CompanyChoice>,
     /// What the connection chip at the right of the menu bar offers.
     connection_menu: Vec<crate::menu::Entry>,
     zoom_percent: u32,
@@ -351,6 +355,8 @@ impl Client {
     pub fn snapshot(&self) -> Snapshot {
         let menu = crate::menu::build(self);
         let connection_menu = crate::menu::connection_entries(self);
+        let menu_pins = crate::menu::pins(self);
+        let companies = crate::menu::company_choices(self);
         let paperclip_path = self.paperclip_webview().filter(|_| self.settings.lock().unwrap().show_address_bar).and_then(|webview| webview.url().ok()).map(|address| address[url::Position::BeforePath..].to_owned());
         let launcher = self.launcher.lock().unwrap();
         let store = self.store.lock().unwrap();
@@ -382,6 +388,8 @@ impl Client {
                 })
                 .collect(),
             menu,
+            menu_pins,
+            companies,
             connection_menu,
             zoom_percent: self.zoom_percent(),
             paperclip_path,
@@ -841,6 +849,23 @@ impl Client {
         let Some(webview) = self.paperclip_webview() else { return Ok(None) };
         let Some(company) = self.known_companies().and_then(|known| known.current_company().cloned()) else { return Ok(None) };
         companies::team(&webview, &company).map(Some)
+    }
+
+    /// The agents of the company in front for the team overview; `None` while Paperclip shows no company.
+    pub fn team_overview(&self) -> Result<Option<companies::Roster>, String> {
+        let Some(webview) = self.paperclip_webview() else { return Ok(None) };
+        let Some(company) = self.known_companies().and_then(|known| known.current_company().cloned()) else { return Ok(None) };
+        companies::roster(&webview, &company).map(Some)
+    }
+
+    pub fn agent_instruction_file(&self, agent: &str, path: &str) -> Result<String, String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::instruction_file(&webview, agent, path)
+    }
+
+    pub fn set_agent_model(&self, agent: &str, model: &str) -> Result<(), String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::set_agent_model(&webview, agent, model)
     }
 
     /// What a template brings, read by the Paperclip in front.

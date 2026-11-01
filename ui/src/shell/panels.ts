@@ -9,6 +9,7 @@ export const SHELL_PANELS: Record<string, Panel> = {
   'shell.add_agents': 'add-agents',
   'shell.add_skills': 'add-skills',
   'shell.wizard': 'wizard',
+  'shell.team': 'team',
   'shell.server': 'server',
   'shell.shortcuts': 'shortcuts',
 }

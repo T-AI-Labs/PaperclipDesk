@@ -173,6 +173,25 @@ async fn github_cli_signed_in() -> bool {
     tauri::async_runtime::spawn_blocking(|| companies::github_cli_token().is_some()).await.unwrap_or(false)
 }
 
+/// The agents of the company in front for the team overview; `None` while Paperclip shows no company.
+#[tauri::command]
+async fn team_overview(client: Shared<'_>) -> Result<Option<companies::Roster>, String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.team_overview()).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn agent_instruction_file(client: Shared<'_>, agent: String, path: String) -> Result<String, String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.agent_instruction_file(&agent, &path)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn set_agent_model(client: Shared<'_>, agent: String, model: String) -> Result<(), String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.set_agent_model(&agent, &model)).await.map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 async fn adapter_options(client: Shared<'_>) -> Result<Vec<companies::AdapterOption>, String> {
     let client = Arc::clone(&client);
@@ -673,6 +692,9 @@ fn main() -> anyhow::Result<()> {
             github_branch,
             company_attention,
             adapter_options,
+            team_overview,
+            agent_instruction_file,
+            set_agent_model,
             read_company_package,
             open_paperclip_path,
             assistant_available,

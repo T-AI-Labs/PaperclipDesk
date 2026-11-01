@@ -28,6 +28,7 @@ import Updates from './panels/Updates'
 // The catalog and its snapshot are large and only needed once the panel opens.
 const Templates = lazy(() => import('./panels/Templates'))
 const Wizard = lazy(() => import('./panels/Wizard'))
+const Team = lazy(() => import('./panels/Team'))
 
 const PANEL_TITLES: Record<Panel, Message> = {
   server: 'Paperclip-Server',
@@ -38,11 +39,12 @@ const PANEL_TITLES: Record<Panel, Message> = {
   'add-agents': 'Agent aus dem Katalog',
   'add-skills': 'Skills hinzufügen',
   wizard: 'Neue Firma',
+  team: 'Team-Übersicht',
   shortcuts: 'Tastenkürzel',
 }
 
 /// Panels with tables wide enough to need the whole window below the menu bar.
-const FULL_VIEW = ['templates', 'merge', 'add-agents', 'add-skills', 'wizard'] as const satisfies readonly Panel[]
+const FULL_VIEW = ['templates', 'merge', 'add-agents', 'add-skills', 'wizard', 'team'] as const satisfies readonly Panel[]
 const isFullView = (panel: Panel | null): panel is (typeof FULL_VIEW)[number] => FULL_VIEW.some((full) => full === panel)
 
 type Loaded ={ snapshot: Snapshot; settings: Settings } | { error: string }
@@ -199,6 +201,8 @@ export default function App() {
       {snapshot.menuBarShown && (
         <MenuBar
           menus={snapshot.menu}
+          pins={snapshot.menuPins}
+          company={snapshot.companies.find((known) => known.current)?.id ?? null}
           connectionMenu={snapshot.connectionMenu}
           connectionName={snapshot.currentConnectionName}
           zoomPercent={snapshot.zoomPercent}
@@ -222,7 +226,7 @@ export default function App() {
           </header>
           <div className="flex min-h-0 flex-1 flex-col gap-4 px-6 py-4">
             <Suspense fallback={<LoaderCircle className="size-4 animate-spin text-muted-foreground" />}>
-              {fullPanel === 'wizard' ? <Wizard snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} /> : <Templates key={fullPanel} mode={fullPanel} snapshot={snapshot} onDone={closePanel} />}
+              {fullPanel === 'wizard' ? <Wizard snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} /> : fullPanel === 'team' ? <Team snapshot={snapshot} onDone={closePanel} /> : <Templates key={fullPanel} mode={fullPanel} snapshot={snapshot} onDone={closePanel} />}
             </Suspense>
           </div>
         </section>

@@ -1,7 +1,7 @@
 import { emit } from '@tauri-apps/api/event'
 import { mockIPC } from '@tauri-apps/api/mocks'
 
-import type { Alert, ConnectionProfile, LauncherPage, LauncherView, Settings, Snapshot } from '@/lib/client'
+import type { Alert, ConnectionProfile, LauncherPage, LauncherView, RosterAgent, Settings, Snapshot } from '@/lib/client'
 import { LANGUAGES } from '@/i18n'
 import { MENU_VARIANTS } from './menus'
 
@@ -81,6 +81,13 @@ const AGENTS = [
   { name: 'Engineer', urlKey: 'engineer' },
 ]
 
+const ROSTER: RosterAgent[] = [
+  { id: 'a-ceo', name: 'CEO', urlKey: 'ceo', title: 'Chief Executive', role: 'ceo', status: 'running', adapterType: 'claude_local', model: 'claude-opus-5-5', capabilities: 'Plans the work, hires agents and reports to the board.', lastHeartbeatAt: new Date(Date.now() - 240000).toISOString(), spentMonthlyCents: 3840, skills: ['paperclipai/paperclip/paperclip', 'local/planning', 'local/hiring', 'local/reporting'], instructions: ['AGENTS.md', 'HEARTBEAT.md', 'SOUL.md', 'TOOLS.md'], entryFile: 'AGENTS.md' },
+  { id: 'a-research', name: 'Research Lead', urlKey: 'research-lead', title: null, role: 'researcher', status: 'idle', adapterType: 'claude_local', model: '', capabilities: null, lastHeartbeatAt: new Date(Date.now() - 7200000).toISOString(), spentMonthlyCents: 920, skills: ['local/research'], instructions: ['AGENTS.md'], entryFile: 'AGENTS.md' },
+  { id: 'a-engineer', name: 'Engineer', urlKey: 'engineer', title: 'Engineer', role: 'engineer', status: 'error', adapterType: 'codex_local', model: '', capabilities: null, lastHeartbeatAt: null, spentMonthlyCents: 0, skills: null, instructions: null, entryFile: null },
+  { id: 'a-script', name: 'Nightly script', urlKey: 'nightly-script', title: null, role: 'general', status: 'paused', adapterType: 'process', model: '', capabilities: null, lastHeartbeatAt: null, spentMonthlyCents: 0, skills: [], instructions: [], entryFile: null },
+]
+
 const scene: Record<Scenario, { page: LauncherPage; view: LauncherView; connected: boolean }> = {
   paperclip: { page: 'paperclip', view: 'welcome', connected: true },
   welcome: { page: 'connect', view: 'welcome', connected: false },
@@ -115,6 +122,8 @@ function snapshot(): Snapshot {
     currentProfileId: state.connected ? 'local_embedded' : null,
     openConnections: state.connected ? [{ key: 'local', profileId: 'local_embedded', name: 'Lokal', local: true, front: true }] : [],
     menu: variant.menus(context),
+    menuPins: variant.pins(context),
+    companies: context.companies,
     connectionMenu: variant.connection(context),
     zoomPercent: state.zoom,
     paperclipPath: onPaperclip && settings.show_address_bar ? '/AEO/dashboard' : null,
@@ -183,6 +192,10 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
     if (id === 'help.logs') return show('logs')
     if (id === 'connection.local') return void bootLocal()
     if (id === 'connection.chooser') return show('connect', 'chooser')
+    if (typeof id === 'string' && id.startsWith('company.')) {
+      COMPANIES.forEach((company) => (company.current = company.id === id.slice('company.'.length)))
+      return send()
+    }
     console.info(`[playground] menu entry ${String(id)} does nothing here`)
   },
   connect_local: () => void bootLocal(),
@@ -248,6 +261,15 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   open_data_folder: () => null,
   open_project_link: () => null,
   open_paperclip_path: () => show('paperclip'),
+  team_overview: () => {
+    const company = COMPANIES.find((known) => known.current)
+    return state.connected && company ? wait(300).then(() => ({ company: company.id, agents: ROSTER })) : null
+  },
+  agent_instruction_file: ({ agent, path }) => `# ${String(path)}\n\nThe instructions of ${String(agent)} appear here in the app.`,
+  set_agent_model: ({ agent, model }) => {
+    ROSTER.filter((known) => known.id === agent).forEach((known) => (known.model = String(model)))
+    return null
+  },
   adapter_options: () => [
     { type: 'claude_local', models: [{ id: 'claude-opus-5-5', label: 'Claude Opus 5.5' }, { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5' }, { id: 'claude-haiku-4-5', label: 'Claude Haiku 4.5' }] },
     { type: 'codex_local', models: [] },
