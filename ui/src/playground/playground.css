@@ -1,0 +1,13 @@
+/* The app's shell webview is only as tall as the menu bar above Paperclip, so the stand-in below takes the clicks. */
+html.playground-bar-only #playground-shell {
+    height: 2rem;
+    overflow: hidden;
+}
+
+html.playground-bar-only.playground-no-bar #playground-shell {
+    height: 0;
+}
+
+html.playground-no-bar .paperclip-stand-in {
+    top: 0;
+}

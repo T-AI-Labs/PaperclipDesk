@@ -184,7 +184,10 @@ A new text is appended to all eleven files, at the same position.
 `npm run playground` opens `playground.html` on port 1450, next to a running `npm run dev`: the real shell, with every design,
 colour scheme and language, against `ui/src/playground/host.ts`, which answers every command with sample data and sends
 snapshots like the host. Its panel switches between states (Paperclip open, welcome, boot, error, log), offers an app
-update and raises alerts; the URL keeps the choice. The menus come from `menus.ts` in the host's own texts, read from
+update and raises alerts; the URL keeps the choice. Behind the menu bar, `PaperclipStandIn.tsx` and `paperclip.ts` stand
+in for Paperclip: companies, issues, goals, agents, approvals and costs, clickable, so every path of the app can be
+followed to its end, an import from the wizard or the template page and the board's decision on an approval included.
+It sketches Paperclip; it is not Paperclip. The menus come from `menus.ts` in the host's own texts, read from
 `src-tauri/src/i18n`. To decide on a menu, add a variant to `MENU_VARIANTS` and compare it with `current`, which
 mirrors `menu.rs`; the chosen one then goes into `menu.rs`. The playground is never part of the app's build.
 
