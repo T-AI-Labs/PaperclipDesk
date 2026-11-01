@@ -139,6 +139,32 @@ pub fn build(client: &Client) -> Vec<Menu> {
         action("paperclip.search".into(), i18n::t("Suchen …")),
     ];
 
+    // Paperclip's page of an agent links only some of its sections, its instructions not at all.
+    let agent = |agent: &companies::Agent| {
+        let section = |section: &str, label: &str| page(&format!("agents/{}/{section}", agent.url_key), label);
+        Entry::Submenu {
+            label: agent.name.clone(),
+            entries: vec![
+                section("overview", i18n::t("Übersicht")),
+                section("instructions", i18n::t("Anweisungen")),
+                section("skills", i18n::t("Skills")),
+                Entry::Separator,
+                section("runtime", i18n::t("Laufzeit")),
+                section("secrets", i18n::t("Secrets")),
+                section("tools", i18n::t("Werkzeuge")),
+                section("channels", i18n::t("Kanäle")),
+                Entry::Separator,
+                section("permissions", i18n::t("Rechte")),
+                section("api-keys", i18n::t("API-Schlüssel")),
+                section("revisions", i18n::t("Versionen")),
+            ],
+        }
+    };
+    let agents = match known.as_ref().map(|known| &known.agents).filter(|agents| !agents.is_empty()) {
+        Some(agents) => Entry::Submenu { label: i18n::t("Agenten").to_owned(), entries: [page("agents", i18n::t("Alle Agenten")), Entry::Separator].into_iter().chain(agents.iter().map(agent)).collect() },
+        None => page("agents", i18n::t("Agenten")),
+    };
+
     let go = vec![
         label(i18n::t("Arbeit")),
         page("dashboard", i18n::t("Dashboard")),
@@ -147,7 +173,7 @@ pub fn build(client: &Client) -> Vec<Menu> {
         // Paperclip links its goals only behind an experimental setting; the page itself works without it.
         page("goals", i18n::t("Ziele")),
         label(i18n::t("Team")),
-        page("agents", i18n::t("Agenten")),
+        agents,
         page("approvals", i18n::t("Genehmigungen")),
         page("costs", i18n::t("Kosten")),
     ];

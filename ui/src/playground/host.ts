@@ -75,6 +75,12 @@ const COMPANIES = [
   { id: 'devshop', name: 'Superpowers Dev Shop', current: false },
 ]
 
+const AGENTS = [
+  { name: 'CEO', urlKey: 'ceo' },
+  { name: 'Research Lead', urlKey: 'research-lead' },
+  { name: 'Engineer', urlKey: 'engineer' },
+]
+
 const scene: Record<Scenario, { page: LauncherPage; view: LauncherView; connected: boolean }> = {
   paperclip: { page: 'paperclip', view: 'welcome', connected: true },
   welcome: { page: 'connect', view: 'welcome', connected: false },
@@ -94,7 +100,7 @@ function language() {
 
 function snapshot(): Snapshot {
   const variant = MENU_VARIANTS[options.menu]
-  const context = { language: language(), connected: state.connected, companies: state.connected ? COMPANIES : [], remotes: [{ id: REMOTE.id, name: REMOTE.name, host: 'paperclip.example.com', open: false }], localOpen: state.connected }
+  const context = { language: language(), connected: state.connected, companies: state.connected ? COMPANIES : [], agents: state.connected ? AGENTS : [], remotes: [{ id: REMOTE.id, name: REMOTE.name, host: 'paperclip.example.com', open: false }], localOpen: state.connected }
   const onPaperclip = state.page === 'paperclip'
   return {
     view: state.view,

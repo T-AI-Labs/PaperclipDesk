@@ -6,6 +6,8 @@ export interface MenuContext {
   language: string
   connected: boolean
   companies: { id: string; name: string; current: boolean }[]
+  /// The agents of the company in front.
+  agents: { name: string; urlKey: string }[]
   remotes: { id: string; name: string; host: string; open: boolean }[]
   localOpen: boolean
 }
@@ -23,7 +25,7 @@ const separator: MenuEntry = { kind: 'separator' }
 /// What src-tauri/src/menu.rs builds today; a variant to decide on gets a copy of it below and changes what it is about.
 const current: MenuVariant = {
   label: 'Aktuell (menu.rs)',
-  menus: ({ language, connected, companies }) => {
+  menus: ({ language, connected, companies, agents }) => {
     const text = (german: string) => hostText(language, german)
     const page = (path: string, label: string) => item(`paperclip.page.${path}`, text(label), connected)
     const inFront = companies.find((known) => known.current)
@@ -44,6 +46,27 @@ const current: MenuVariant = {
       separator,
       item('paperclip.search', text('Suchen …'), connected),
     ]
+    const agent = ({ name, urlKey }: MenuContext['agents'][number]): MenuEntry => {
+      const section = (path: string, label: string) => page(`agents/${urlKey}/${path}`, label)
+      return {
+        kind: 'submenu',
+        label: name,
+        entries: [
+          section('overview', 'Übersicht'),
+          section('instructions', 'Anweisungen'),
+          section('skills', 'Skills'),
+          separator,
+          section('runtime', 'Laufzeit'),
+          section('secrets', 'Secrets'),
+          section('tools', 'Werkzeuge'),
+          section('channels', 'Kanäle'),
+          separator,
+          section('permissions', 'Rechte'),
+          section('api-keys', 'API-Schlüssel'),
+          section('revisions', 'Versionen'),
+        ],
+      }
+    }
     const go: MenuEntry[] = [
       { kind: 'label', label: text('Arbeit') },
       page('dashboard', 'Dashboard'),
@@ -51,7 +74,7 @@ const current: MenuVariant = {
       page('issues', 'Aufgaben'),
       page('goals', 'Ziele'),
       { kind: 'label', label: text('Team') },
-      page('agents', 'Agenten'),
+      agents.length > 0 ? { kind: 'submenu', label: text('Agenten'), entries: [page('agents', 'Alle Agenten'), separator, ...agents.map(agent)] } : page('agents', 'Agenten'),
       page('approvals', 'Genehmigungen'),
       page('costs', 'Kosten'),
     ]

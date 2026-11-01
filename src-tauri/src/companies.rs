@@ -21,6 +21,7 @@ const TEMPLATES: &str = "https://github.com/paperclipai/companies/tree/main";
 /// The companies the signed-in user may open, asked for the way Paperclip's own navigation asks.
 const LIST: &str = "fetch('/api/companies?scope=accessible').then(r => r.ok ? r.text() : 'null')";
 const SELECTED: &str = "localStorage.getItem('paperclip.selectedCompanyId')";
+const AGENTS: &str = "id => fetch(`/api/companies/${id}/agents`).then(r => r.ok ? r.text() : 'null')";
 /// Starts the import as a job and waits for it in the page: Paperclip accepts changes only with the page's session and origin.
 const IMPORT: &str = "async body => { const failed = (answer, response) => JSON.stringify({ error: answer.error ?? answer.message ?? `HTTP ${response.status}` }); const started = await fetch('/api/companies/import?async=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const accepted = await started.json().catch(() => ({})); if (!started.ok) return failed(accepted, started); for (;;) { await new Promise(done => setTimeout(done, accepted.retryAfterMs ?? 1000)); const polled = await fetch(accepted.statusUrl); const state = await polled.json().catch(() => ({})); if (!polled.ok) return failed(state, polled); if (state.job.status === 'succeeded') return JSON.stringify({ result: state.job.importResult ?? { company: { id: state.job.result.companyId } } }); if (state.job.status === 'failed') return failed(state.job.error ?? {}, polled); } }";
 /// One call of Paperclip's API with the page's session; the answer comes back as `{ answer }` or `{ error }`.
@@ -50,6 +51,18 @@ pub struct Known {
     pub companies: Option<Vec<Company>>,
     /// The first segment of the page's path, which is the prefix of the company it shows.
     pub current: Option<String>,
+    /// The agents of the current company; empty while they are unknown.
+    pub agents: Vec<Agent>,
+}
+
+/// An agent of the current company, for the menu that leads to the pages of its own.
+#[derive(Deserialize, Clone, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Agent {
+    pub name: String,
+    pub url_key: String,
+    #[serde(default)]
+    status: String,
 }
 
 impl Known {
@@ -66,12 +79,28 @@ pub fn read(webview: &Webview) -> Known {
     let in_path = first_segment(webview).filter(|segment| companies.iter().flatten().any(|company| company.issue_prefix.eq_ignore_ascii_case(segment)));
     // Right after a start the path names no company yet; Paperclip then shows the one it selected last.
     let current = in_path.or_else(|| evaluate(webview, SELECTED, ANSWER_TIMEOUT).and_then(|id| companies.iter().flatten().find(|company| company.id == id).map(prefix)));
-    Known { view: webview.label().to_owned(), companies, current }
+    let mut known = Known { view: webview.label().to_owned(), companies, current, agents: vec![] };
+    known.agents = known.current_company().and_then(|company| agents(webview, company)).unwrap_or_default();
+    known
 }
 
-/// Whether the page still shows the company the host knows of, so moving within it needs no new list.
+fn agents(webview: &Webview, company: &Company) -> Option<Vec<Agent>> {
+    if !plain_id(&company.id) {
+        return None;
+    }
+    let json = evaluate(webview, &format!("({AGENTS})({})", serde_json::Value::from(company.id.as_str())), ANSWER_TIMEOUT)?;
+    let agents: Vec<Agent> = serde_json::from_str(&json).ok()?;
+    // The key goes into a path the host navigates to.
+    Some(agents.into_iter().filter(|agent| agent.status != "terminated" && !agent.url_key.is_empty() && agent.url_key.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')).collect())
+}
+
+/// Whether the page still shows the company the host knows of, so moving within it needs no new list. Its agents pages
+/// are where agents are made and renamed, so there the list is read again.
 pub fn stays_on(webview: &Webview, known: &Known) -> bool {
-    known.companies.is_some() && known.current.as_deref().zip(first_segment(webview)).is_some_and(|(current, segment)| current.eq_ignore_ascii_case(&segment))
+    let Ok(url) = webview.url() else { return false };
+    let mut segments = url.path_segments().into_iter().flatten();
+    let (first, second) = (segments.next(), segments.next());
+    known.companies.is_some() && second != Some("agents") && known.current.as_deref().zip(first).is_some_and(|(current, segment)| current.eq_ignore_ascii_case(segment))
 }
 
 fn first_segment(webview: &Webview) -> Option<String> {
@@ -609,7 +638,7 @@ mod tests {
 
     #[test]
     fn the_current_company_follows_the_prefix_in_any_case() {
-        let known = Known { view: "paperclip-1".into(), companies: parse(r#"[{"id":"a","name":"Acme","issuePrefix":"ACME"}]"#), current: Some("acme".into()) };
+        let known = Known { view: "paperclip-1".into(), companies: parse(r#"[{"id":"a","name":"Acme","issuePrefix":"ACME"}]"#), current: Some("acme".into()), agents: vec![] };
         assert_eq!(known.current_company().map(|company| company.name.as_str()), Some("Acme"));
     }
 }
