@@ -1,10 +1,9 @@
 import { emit } from '@tauri-apps/api/event'
 import { mockIPC } from '@tauri-apps/api/mocks'
 
-import type { Addition, Alert, ConnectionProfile, LauncherPage, LauncherView, Settings, Snapshot, TemplateSource } from '@/lib/client'
+import type { Alert, ConnectionProfile, LauncherPage, LauncherView, Settings, Snapshot } from '@/lib/client'
 import { LANGUAGES } from '@/i18n'
 import { MENU_VARIANTS } from './menus'
-import * as paperclip from './paperclip'
 
 export const SCENARIOS = {
   paperclip: 'Paperclip offen',
@@ -70,6 +69,12 @@ const REMOTE: ConnectionProfile = {
   lastSessionState: 'signed_in',
 }
 
+const COMPANIES = [
+  { id: 'aeon', name: 'Aeon Intelligence', current: true },
+  { id: 'agency', name: 'Agency Agents', current: false },
+  { id: 'devshop', name: 'Superpowers Dev Shop', current: false },
+]
+
 const scene: Record<Scenario, { page: LauncherPage; view: LauncherView; connected: boolean }> = {
   paperclip: { page: 'paperclip', view: 'welcome', connected: true },
   welcome: { page: 'connect', view: 'welcome', connected: false },
@@ -79,7 +84,7 @@ const scene: Record<Scenario, { page: LauncherPage; view: LauncherView; connecte
   logs: { page: 'logs', view: 'welcome', connected: true },
 }
 
-const state = { ...scene[options.scenario], viewSeq: 1, zoom: 100, profiles: [REMOTE], overlay: false }
+const state = { ...scene[options.scenario], viewSeq: 1, zoom: 100, profiles: [REMOTE] }
 
 function language() {
   if (settings.language !== 'System') return settings.language
@@ -89,7 +94,7 @@ function language() {
 
 function snapshot(): Snapshot {
   const variant = MENU_VARIANTS[options.menu]
-  const context = { language: language(), connected: state.connected, companies: state.connected ? paperclip.menuCompanies() : [], remotes: [{ id: REMOTE.id, name: REMOTE.name, host: 'paperclip.example.com', open: false }], localOpen: state.connected }
+  const context = { language: language(), connected: state.connected, companies: state.connected ? COMPANIES : [], remotes: [{ id: REMOTE.id, name: REMOTE.name, host: 'paperclip.example.com', open: false }], localOpen: state.connected }
   const onPaperclip = state.page === 'paperclip'
   return {
     view: state.view,
@@ -106,7 +111,7 @@ function snapshot(): Snapshot {
     menu: variant.menus(context),
     connectionMenu: variant.connection(context),
     zoomPercent: state.zoom,
-    paperclipPath: onPaperclip && settings.show_address_bar ? paperclip.addressOf() : null,
+    paperclipPath: onPaperclip && settings.show_address_bar ? '/AEO/dashboard' : null,
     menuBarShown: !onPaperclip || settings.show_menu_bar,
     state: { activeProfileId: state.connected ? 'local_embedded' : null, startupProfileIds: ['local_embedded'], localProfileName: 'Lokal', localLastHealth: 'healthy' },
     profiles: state.profiles,
@@ -116,30 +121,13 @@ function snapshot(): Snapshot {
   }
 }
 
-/// Above Paperclip the app's shell webview is only as tall as the menu bar until a menu or panel asks for room.
-function frame(shot: Snapshot) {
-  const root = document.documentElement
-  root.classList.toggle('playground-bar-only', shot.page === 'paperclip' && !state.overlay)
-  root.classList.toggle('playground-no-bar', !shot.menuBarShown)
-}
-
-function send() {
-  const shot = snapshot()
-  frame(shot)
-  void emit('launcher:state', shot)
-}
+const send = () => void emit('launcher:state', snapshot())
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 function show(page: LauncherPage, view: LauncherView = state.view) {
   if (view !== state.view) state.viewSeq += 1
   Object.assign(state, { page, view })
   send()
-}
-
-/// Changes what the stand-in shows and brings Paperclip to the front, as the host does for its webview.
-function showPaperclip(change: () => void) {
-  change()
-  if (state.connected) show('paperclip')
 }
 
 async function bootLocal() {
@@ -162,11 +150,7 @@ const LOG_LINES = [
 ]
 
 const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
-  launcher_state: () => {
-    const shot = snapshot()
-    frame(shot)
-    return shot
-  },
+  launcher_state: () => snapshot(),
   get_settings: () => settings,
   update_settings: ({ settings: next }) => {
     settings = next as Settings
@@ -179,10 +163,7 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
     return settings
   },
   recent_alerts: () => [],
-  set_menu_open: ({ open }) => {
-    state.overlay = open as boolean
-    frame(snapshot())
-  },
+  set_menu_open: () => null,
   record_shortcut: () => null,
   set_zoom: ({ percent }) => {
     state.zoom = Math.min(300, Math.max(30, percent as number))
@@ -196,12 +177,6 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
     if (id === 'help.logs') return show('logs')
     if (id === 'connection.local') return void bootLocal()
     if (id === 'connection.chooser') return show('connect', 'chooser')
-    if (id === 'paperclip.new_issue') return paperclip.openDialog('new-issue')
-    if (id === 'paperclip.search') return paperclip.openDialog('search')
-    const page = /^paperclip\.page\.(.+)$/.exec(id as string)?.[1]
-    if (page) return showPaperclip(() => paperclip.navigate(page))
-    const company = /^company\.(.+)$/.exec(id as string)?.[1]
-    if (company) return showPaperclip(() => paperclip.selectCompany(company))
     console.info(`[playground] menu entry ${String(id)} does nothing here`)
   },
   connect_local: () => void bootLocal(),
@@ -240,7 +215,17 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   }),
   get_log: () => ({ files: [{ name: 'paperclipdesk.log', size: 48213, modified_ms: Date.now() }], file: 'paperclipdesk.log', lines: LOG_LINES }),
   clear_log: () => null,
-  company_attention: () => (state.connected ? paperclip.attention() : null),
+  company_attention: () =>
+    state.connected
+      ? {
+          company: 'aeon',
+          total: 2,
+          items: [
+            { id: '1', kind: 'approval', title: 'Hire a second engineer', why: 'The CEO asks for approval', severity: 'high', at: new Date().toISOString(), href: '/AEO/approvals' },
+            { id: '2', kind: 'issue', title: 'Weekly research digest', why: 'Blocked for two days', severity: 'medium', at: new Date().toISOString(), href: '/AEO/issues' },
+          ],
+        }
+      : null,
   check_for_updates: () => ({ updateAvailable: options.update, version: options.update ? '1.5.0' : null, notes: options.update ? '- A sample release note.\n- Another one.' : null }),
   install_update: () => Promise.reject(new Error('Im Playground wird nichts installiert.')),
   get_about: () => ({ version: 'playground', server_version: '2026.1001.0', user_data: 'C:\\Users\\you\\AppData\\Roaming\\Paperclip', paperclip_home: 'C:\\Users\\you\\AppData\\Roaming\\Paperclip' }),
@@ -256,7 +241,7 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   import_settings: () => null,
   open_data_folder: () => null,
   open_project_link: () => null,
-  open_paperclip_path: ({ path }) => showPaperclip(() => paperclip.navigate(path as string)),
+  open_paperclip_path: () => show('paperclip'),
   adapter_options: () => [
     { type: 'claude_local', models: [{ id: 'claude-opus-5-5', label: 'Claude Opus 5.5' }, { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5' }, { id: 'claude-haiku-4-5', label: 'Claude Haiku 4.5' }] },
     { type: 'codex_local', models: [] },
@@ -269,18 +254,24 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   search_skills: () => wait(600).then(() => []),
   assistant_available: () => true,
   ask_assistant: () => Promise.reject(new Error('Im Playground antwortet kein KI-Assistent.')),
-  preview_company_template: ({ source }) => wait(600).then(() => paperclip.preview(source as TemplateSource)),
-  company_template_files: ({ source }) => ('catalog' in (source as TemplateSource) ? paperclip.templateFiles((source as { catalog: string }).catalog) : {}),
+  preview_company_template: () => wait(600).then(() => ({ name: null, description: null, agents: [], skills: [], inputs: [], warnings: [], errors: [] })),
+  company_template_files: () => ({}),
   github_files: () => ({}),
   github_branch: () => ({ commit: '0000000', date: '2026-10-29', files: [] }),
-  import_company_template: ({ source, name }) => wait(1500).then(() => showPaperclip(() => paperclip.importCompany(source as TemplateSource, name as string))),
-  add_to_company: ({ source, addition }) => wait(1500).then(() => showPaperclip(() => paperclip.addToCompany(source as TemplateSource, addition as Addition))),
-  company_in_front: () => (state.connected ? paperclip.team() : null),
+  import_company_template: () => wait(1500).then(() => show('paperclip')),
+  add_to_company: () => wait(1500).then(() => show('paperclip')),
+  company_in_front: () => ({
+    id: 'aeon',
+    name: 'Aeon Intelligence',
+    agents: [
+      { id: 'ceo', name: 'Ada', title: 'CEO', reportsTo: null },
+      { id: 'cto', name: 'Linus', title: 'CTO', reportsTo: 'ceo' },
+    ],
+  }),
 }
 
 /// Answers the shell's commands in place of the Rust host; events go between the two through the same mock.
 export function installHost() {
-  paperclip.subscribe(send)
   mockIPC(
     (command, args) => {
       const handler = commands[command]

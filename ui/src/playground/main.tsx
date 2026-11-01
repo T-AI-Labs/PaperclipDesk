@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
-import './playground.css'
 import App from '../App.tsx'
 import Controls from './Controls'
 import { installHost } from './host'
@@ -13,9 +12,7 @@ installHost()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <PaperclipStandIn />
-    <div id="playground-shell" className="relative">
-      <App />
-    </div>
+    <App />
     <Controls />
   </StrictMode>,
 )
