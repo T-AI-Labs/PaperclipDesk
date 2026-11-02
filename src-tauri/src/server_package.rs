@@ -1,9 +1,10 @@
 use crate::i18n;
 use std::cmp::Ordering;
-use std::io::{Read, Write};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
 
 use base64::Engine;
 use minisign_verify::{PublicKey, Signature};
@@ -91,7 +92,7 @@ pub fn install(packages: &Path, package: &Package, progress: impl Fn(u64, Option
     let archive = packages.join(format!("{version}.zip.part"));
     let unpacking = packages.join(format!("{version}.unpacking"));
 
-    let result = download(&url(version), &archive, &progress, &cancelled).and_then(|digest| {
+    let result = download(&url(version), &archive, &PATIENCE, &progress, &cancelled).and_then(|digest| {
         if !digest.eq_ignore_ascii_case(&package.sha256) {
             return Err(i18n::t("Das heruntergeladene Server-Paket ist beschädigt (Prüfsumme stimmt nicht).").to_string());
         }
@@ -109,29 +110,112 @@ pub fn install(packages: &Path, package: &Package, progress: impl Fn(u64, Option
     Ok(())
 }
 
-fn download(url: &str, archive: &Path, progress: &impl Fn(u64, Option<u64>), cancelled: &impl Fn() -> bool) -> Result<String, String> {
+/// How long one connection may run, and how a download goes on after it ended. A connection to GitHub can fall to a
+/// hundredth of what the line gives and stay there until it is replaced, which was seen at 0.2 MB/s on a 6.6 MB/s line;
+/// going on where it stopped costs about a second.
+struct Patience {
+    connection: Duration,
+    /// How often the speed is compared with the best so far.
+    window: Duration,
+    pause: Duration,
+    attempts: u32,
+}
+
+const PATIENCE: Patience = Patience { connection: Duration::from_secs(60), window: Duration::from_secs(10), pause: Duration::from_secs(2), attempts: 5 };
+/// Measured against the download's own best, so a line that is simply slow is left alone.
+const CRAWLING: f64 = 0.25;
+
+/// What arrived so far; the checksum covers it, so a new connection only has to go on from `done`.
+struct Received {
+    file: std::fs::File,
+    hasher: Sha256,
+    done: u64,
+    total: Option<u64>,
+    /// The best speed so far, in bytes per second.
+    best: f64,
+}
+
+fn download(url: &str, archive: &Path, patience: &Patience, progress: &impl Fn(u64, Option<u64>), cancelled: &impl Fn() -> bool) -> Result<String, String> {
     let failed = |e: &dyn std::fmt::Display| i18n::f("Der Paperclip-Server ließ sich nicht herunterladen: {}", &[&e]);
-    let mut response = ureq::get(url).call().map_err(|e| failed(&e))?;
-    let total = response.headers().get("content-length").and_then(|value| value.to_str().ok()).and_then(|value| value.parse::<u64>().ok());
+    let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(patience.connection)).build().into();
+    let mut received = Received { file: std::fs::File::create(archive).map_err(|e| failed(&e))?, hasher: Sha256::new(), done: 0, total: None, best: 0.0 };
+    let mut fruitless = 0;
+    loop {
+        let before = received.done;
+        let error = match connection(&agent, url, patience.window, &mut received, progress, cancelled) {
+            Ok(true) => return Ok(received.hasher.finalize().iter().map(|byte| format!("{byte:02x}")).collect()),
+            Ok(false) => None,
+            Err(Stop::Cancelled) => return Err(i18n::t("Abgebrochen.").into()),
+            Err(Stop::Refused(error)) => return Err(failed(&error)),
+            Err(Stop::Broken(error)) => Some(error),
+        };
+        // Only a connection that brought nothing counts: a long download on a poor line may need many of them.
+        fruitless = if received.done > before { 0 } else { fruitless + 1 };
+        if fruitless >= patience.attempts {
+            return Err(failed(&error.unwrap_or_else(|| i18n::t("Die Verbindung liefert nichts mehr.").to_owned())));
+        }
+        tracing::info!(done = received.done, error = error.as_deref().unwrap_or("crawling"), "the server package download goes on over a new connection");
+        std::thread::sleep(if fruitless > 0 { patience.pause } else { Duration::ZERO });
+    }
+}
+
+enum Stop {
+    Cancelled,
+    /// The server said no, which another connection would not change.
+    Refused(String),
+    Broken(String),
+}
+
+fn crawling(best: &mut f64, speed: f64) -> bool {
+    *best = best.max(speed);
+    speed < *best * CRAWLING
+}
+
+/// One connection's worth of the download; `true` when the file is complete, `false` when it ended early or crawls.
+fn connection(agent: &ureq::Agent, url: &str, window: Duration, received: &mut Received, progress: &impl Fn(u64, Option<u64>), cancelled: &impl Fn() -> bool) -> Result<bool, Stop> {
+    let broken = |e: &dyn std::fmt::Display| Stop::Broken(e.to_string());
+    let request = agent.get(url);
+    let request = if received.done > 0 { request.header("Range", format!("bytes={}-", received.done)) } else { request };
+    let mut response = request.call().map_err(|e| match e {
+        ureq::Error::StatusCode(code) if (400..500).contains(&code) => Stop::Refused(e.to_string()),
+        e => Stop::Broken(e.to_string()),
+    })?;
+    let length = response.headers().get("content-length").and_then(|value| value.to_str().ok()).and_then(|value| value.parse::<u64>().ok());
+    if response.status() == 206 {
+        let from = response.headers().get("content-range").and_then(|value| value.to_str().ok()).and_then(|value| value.strip_prefix("bytes ")?.split('-').next()?.parse::<u64>().ok());
+        if from != Some(received.done) {
+            return Err(Stop::Broken(format!("content-range starts at {from:?}, not at {}", received.done)));
+        }
+    } else {
+        // A server that ignores the range sends the whole file again.
+        received.file.set_len(0).map_err(|e| broken(&e))?;
+        received.file.seek(SeekFrom::Start(0)).map_err(|e| broken(&e))?;
+        received.hasher = Sha256::new();
+        received.done = 0;
+        received.total = length;
+    }
     let mut reader = response.body_mut().with_config().limit(u64::MAX).reader();
-    let mut file = std::fs::File::create(archive).map_err(|e| failed(&e))?;
-    let mut hasher = Sha256::new();
     let mut buffer = vec![0u8; 256 * 1024];
-    let mut done = 0u64;
+    let (mut measured_at, mut measured) = (Instant::now(), received.done);
     loop {
         if cancelled() {
-            return Err(i18n::t("Abgebrochen.").into());
+            return Err(Stop::Cancelled);
         }
-        let read = reader.read(&mut buffer).map_err(|e| failed(&e))?;
+        if measured_at.elapsed() >= window {
+            if crawling(&mut received.best, (received.done - measured) as f64 / measured_at.elapsed().as_secs_f64()) {
+                return Ok(false);
+            }
+            (measured_at, measured) = (Instant::now(), received.done);
+        }
+        let read = reader.read(&mut buffer).map_err(|e| broken(&e))?;
         if read == 0 {
-            break;
+            return Ok(received.total.is_none_or(|total| received.done >= total));
         }
-        hasher.update(&buffer[..read]);
-        file.write_all(&buffer[..read]).map_err(|e| failed(&e))?;
-        done += read as u64;
-        progress(done, total);
+        received.hasher.update(&buffer[..read]);
+        received.file.write_all(&buffer[..read]).map_err(|e| broken(&e))?;
+        received.done += read as u64;
+        progress(received.done, received.total);
     }
-    Ok(hasher.finalize().iter().map(|byte| format!("{byte:02x}")).collect())
 }
 
 /// Windows' own tar reads zip archives; naming it by path keeps another `tar` on the PATH out of it. The error says only
@@ -194,6 +278,219 @@ mod tests {
         assert!(verify(&list.replace("ab", "cd"), signed, PUBLIC_KEY).is_err());
         assert!(verify(list, other_key, PUBLIC_KEY).is_err());
         assert!(verify(list, "not base64", PUBLIC_KEY).is_err());
+    }
+
+    type Answer = Box<dyn FnOnce(&mut std::net::TcpStream) + Send>;
+
+    /// Answers each connection with what its answer writes, one after the other, and tells what each request asked for.
+    fn server(answers: Vec<Answer>) -> (String, std::sync::mpsc::Receiver<String>) {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = format!("http://{}/package.zip", listener.local_addr().unwrap());
+        let (sent, requests) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            for answer in answers {
+                let (mut stream, request) = loop {
+                    let Ok((mut stream, _)) = listener.accept() else { return };
+                    let mut request = Vec::new();
+                    let mut byte = [0u8; 1];
+                    while !request.ends_with(b"\r\n\r\n") && stream.read(&mut byte).unwrap_or(0) == 1 {
+                        request.push(byte[0]);
+                    }
+                    // Another test's search for a free port walks over the ports beside its own and only connects.
+                    if request.starts_with(b"GET ") {
+                        break (stream, request);
+                    }
+                };
+                let _ = sent.send(String::from_utf8_lossy(&request).to_lowercase());
+                // Beside the others: a stalling answer must not keep the next connection waiting.
+                std::thread::spawn(move || answer(&mut stream));
+            }
+        });
+        (address, requests)
+    }
+
+    fn fetch(address: &str, connection: Duration) -> (Result<String, String>, Vec<u8>) {
+        let archive = std::env::temp_dir().join(format!("paperclipdesk-download-{}", uuid::Uuid::new_v4()));
+        let patience = Patience { connection, window: Duration::from_secs(60), pause: Duration::from_millis(10), attempts: 3 };
+        let result = download(address, &archive, &patience, &|_, _| {}, &|| false);
+        let bytes = std::fs::read(&archive).unwrap_or_default();
+        let _ = std::fs::remove_file(&archive);
+        (result, bytes)
+    }
+
+    fn digest(data: &[u8]) -> String {
+        Sha256::digest(data).iter().map(|byte| format!("{byte:02x}")).collect()
+    }
+
+    const DATA: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyz";
+
+    fn partial(from: usize) -> String {
+        format!("HTTP/1.1 206 Partial Content\r\ncontent-length: {}\r\ncontent-range: bytes {from}-{}/{}\r\nconnection: close\r\n\r\n", DATA.len() - from, DATA.len() - 1, DATA.len())
+    }
+
+    fn whole() -> String {
+        format!("HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n", DATA.len())
+    }
+
+    #[test]
+    fn a_broken_connection_goes_on_where_it_stopped() {
+        let (address, requests) = server(vec![
+            Box::new(|stream| {
+                let _ = stream.write_all(whole().as_bytes());
+                let _ = stream.write_all(&DATA[..10]);
+            }),
+            Box::new(|stream| {
+                let _ = stream.write_all(partial(10).as_bytes());
+                let _ = stream.write_all(&DATA[10..]);
+            }),
+        ]);
+        let (result, bytes) = fetch(&address, Duration::from_secs(5));
+        assert_eq!(result.as_deref(), Ok(digest(DATA).as_str()));
+        assert_eq!(bytes, DATA);
+        assert!(!requests.recv().unwrap().contains("range:"));
+        assert!(requests.recv().unwrap().contains("range: bytes=10-"));
+    }
+
+    #[test]
+    fn a_connection_that_stalls_is_replaced() {
+        let (address, requests) = server(vec![
+            Box::new(|stream| {
+                let _ = stream.write_all(whole().as_bytes());
+                let _ = stream.write_all(&DATA[..10]);
+                let _ = stream.flush();
+                std::thread::sleep(Duration::from_secs(8));
+            }),
+            Box::new(|stream| {
+                let _ = stream.write_all(partial(10).as_bytes());
+                let _ = stream.write_all(&DATA[10..]);
+            }),
+        ]);
+        let started = std::time::Instant::now();
+        let (result, bytes) = fetch(&address, Duration::from_secs(1));
+        assert_eq!(result.as_deref(), Ok(digest(DATA).as_str()));
+        assert_eq!(bytes, DATA);
+        assert!(started.elapsed() < Duration::from_secs(7), "{:?}", started.elapsed());
+        assert!(requests.recv().is_ok());
+    }
+
+    /// Sends `burst` bytes of `data` at once and the rest as a trickle, for as long as the other side reads.
+    fn burst_then_trickle(stream: &mut std::net::TcpStream, data: &[u8], burst: usize) {
+        let _ = stream.write_all(whole_of(data).as_bytes());
+        let _ = stream.write_all(&data[..burst]);
+        for byte in &data[burst..] {
+            if stream.write_all(&[*byte]).is_err() {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(40));
+        }
+    }
+
+    fn whole_of(data: &[u8]) -> String {
+        format!("HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n", data.len())
+    }
+
+    fn fetch_watching_speed(address: &str, window: Duration) -> (Result<String, String>, Vec<u8>) {
+        let archive = std::env::temp_dir().join(format!("paperclipdesk-download-{}", uuid::Uuid::new_v4()));
+        let patience = Patience { connection: Duration::from_secs(20), window, pause: Duration::from_millis(10), attempts: 3 };
+        let result = download(address, &archive, &patience, &|_, _| {}, &|| false);
+        let bytes = std::fs::read(&archive).unwrap_or_default();
+        let _ = std::fs::remove_file(&archive);
+        (result, bytes)
+    }
+
+    #[test]
+    fn a_connection_that_crawls_is_replaced_long_before_it_would_end() {
+        let data: Vec<u8> = (0..400_000u32).map(|i| i as u8).collect();
+        let (first, second, expected) = (data.clone(), data.clone(), data.clone());
+        let (address, requests) = server(vec![
+            Box::new(move |stream| burst_then_trickle(stream, &first, 300_000)),
+            Box::new(move |stream| {
+                let _ = stream.write_all(whole_of(&second).as_bytes());
+                let _ = stream.write_all(&second);
+            }),
+        ]);
+        let started = Instant::now();
+        let (result, bytes) = fetch_watching_speed(&address, Duration::from_millis(250));
+        assert_eq!(result.as_deref(), Ok(digest(&expected).as_str()));
+        assert_eq!(bytes, expected);
+        // The trickle alone would take over an hour.
+        assert!(started.elapsed() < Duration::from_secs(5), "{:?}", started.elapsed());
+        assert!(!requests.recv().unwrap().contains("range:"));
+        assert!(requests.recv().unwrap().contains("range: bytes="));
+    }
+
+    #[test]
+    fn only_a_fall_from_the_download_s_own_best_counts_as_crawling() {
+        let run = |speeds: &[f64]| {
+            let mut best = 0.0;
+            speeds.iter().map(|speed| crawling(&mut best, *speed)).collect::<Vec<_>>()
+        };
+        // The fall that was measured on a 6.6 MB/s line, and the recovery after it.
+        assert_eq!(run(&[6.6e6, 6.7e6, 0.18e6, 6.5e6]), [false, false, true, false]);
+        // A slow line is steady at any speed, and its ups and downs are no fall.
+        assert_eq!(run(&[0.2e6, 0.18e6, 0.21e6, 0.1e6]), [false, false, false, false]);
+    }
+
+    #[test]
+    fn a_server_that_ignores_the_range_starts_the_file_over() {
+        let (address, _requests) = server(vec![
+            Box::new(|stream| {
+                let _ = stream.write_all(whole().as_bytes());
+                let _ = stream.write_all(&DATA[..10]);
+            }),
+            Box::new(|stream| {
+                let _ = stream.write_all(whole().as_bytes());
+                let _ = stream.write_all(DATA);
+            }),
+        ]);
+        let (result, bytes) = fetch(&address, Duration::from_secs(5));
+        assert_eq!(result.as_deref(), Ok(digest(DATA).as_str()));
+        assert_eq!(bytes, DATA);
+    }
+
+    #[test]
+    fn a_missing_package_is_not_asked_for_again() {
+        let (address, requests) = server(vec![Box::new(|stream| {
+            let _ = stream.write_all(b"HTTP/1.1 404 Not Found\r\ncontent-length: 0\r\nconnection: close\r\n\r\n");
+        })]);
+        assert!(fetch(&address, Duration::from_secs(5)).0.is_err());
+        assert!(requests.recv().is_ok());
+        assert!(requests.try_recv().is_err());
+    }
+
+    #[test]
+    fn a_range_answered_from_elsewhere_is_not_appended() {
+        let wrong = format!("HTTP/1.1 206 Partial Content\r\ncontent-length: 5\r\ncontent-range: bytes 3-7/{}\r\nconnection: close\r\n\r\n34567", DATA.len());
+        let answers: Vec<Answer> = vec![
+            Box::new(|stream| {
+                let _ = stream.write_all(whole().as_bytes());
+                let _ = stream.write_all(&DATA[..10]);
+            }),
+            Box::new(move |stream| {
+                let _ = stream.write_all(wrong.as_bytes());
+            }),
+            Box::new(|stream| {
+                let _ = stream.write_all(partial(10).as_bytes());
+                let _ = stream.write_all(&DATA[10..]);
+            }),
+        ];
+        let (address, _requests) = server(answers);
+        let (result, bytes) = fetch(&address, Duration::from_secs(5));
+        assert_eq!(result.as_deref(), Ok(digest(DATA).as_str()));
+        assert_eq!(bytes, DATA);
+    }
+
+    #[test]
+    fn a_connection_that_brings_nothing_ends_the_download_after_some_attempts() {
+        let silent = || -> Answer { Box::new(|stream| {
+                let _ = stream.write_all(b"HTTP/1.1 500 Oops\r\ncontent-length: 0\r\nconnection: close\r\n\r\n");
+            }) };
+        let (address, requests) = server(vec![silent(), silent(), silent(), silent()]);
+        assert!(fetch(&address, Duration::from_secs(5)).0.is_err());
+        for _ in 0..3 {
+            assert!(requests.recv().is_ok());
+        }
+        assert!(requests.try_recv().is_err());
     }
 
     #[test]

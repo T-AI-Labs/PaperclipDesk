@@ -165,4 +165,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "技能矩阵",
     "指令 …",
     "与 Claude 一起编排 …",
+    "连接不再传输任何数据。",
 ];

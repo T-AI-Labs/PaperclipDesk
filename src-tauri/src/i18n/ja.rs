@@ -165,4 +165,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "スキルマトリクス",
     "指示 …",
     "Claude と組み立てる …",
+    "接続からデータが届かなくなりました。",
 ];

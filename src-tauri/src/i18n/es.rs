@@ -165,4 +165,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "Matriz de skills",
     "Instrucciones …",
     "Componer con Claude …",
+    "La conexión ya no entrega nada.",
 ];
