@@ -162,8 +162,8 @@ pub fn start_server(
     Ok(pid)
 }
 
-/// The job every server of this app runs in, with all it starts; Windows ends them when the app's handle to it closes, also
-/// when the app crashes or the session ends. 0 when Windows refused the job.
+/// The job every server of this app runs in, with all it starts and the unpacking of its package; Windows ends them when
+/// the app's handle to it closes, also when the app crashes or the session ends. 0 when Windows refused the job.
 fn server_job() -> usize {
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::JobObjects::{CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject};
@@ -185,7 +185,7 @@ fn server_job() -> usize {
     })
 }
 
-fn join_server_job(child: &std::process::Child) {
+pub fn join_server_job(child: &std::process::Child) {
     use std::os::windows::io::AsRawHandle;
     use windows_sys::Win32::System::JobObjects::AssignProcessToJobObject;
     let job = server_job();

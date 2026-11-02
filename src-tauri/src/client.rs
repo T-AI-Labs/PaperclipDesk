@@ -39,6 +39,7 @@ const SHORTCUT_EVENT: &str = "launcher:shortcut";
 const RECORDED_EVENT: &str = "launcher:shortcut-recorded";
 const PAGE_LOAD_TIMEOUT: Duration = Duration::from_secs(30);
 const HEALTH_POLL_INTERVAL: Duration = Duration::from_secs(30);
+const UNPACKING_STEPS: u64 = 1 << 40;
 const HEALTH_RETRY_INTERVAL: Duration = Duration::from_secs(5);
 const HEALTH_MISSES: u32 = 3;
 const SERVER_OUTPUT_LINES: usize = 200;
@@ -340,11 +341,13 @@ impl Client {
         server_package::install(
             &self.paths.server_packages(),
             &package,
-            |done, total| {
-                let (step, detail) = match total {
-                    Some(total) if total > 0 => (done * 100 / total, i18n::f("Paperclip-Server wird heruntergeladen … {} von {} MB", &[&megabytes(done), &megabytes(total)])),
-                    Some(_) => (megabytes(done), i18n::f("Paperclip-Server wird heruntergeladen … {} MB", &[&megabytes(done)])),
-                    None => (0, i18n::t("Paperclip-Server wird entpackt …").to_owned()),
+            |progress| {
+                // The download's and the unpacking's steps must not meet, or the first of the unpacking would not show.
+                let (step, detail) = match progress {
+                    server_package::Progress::Downloading(done, Some(total)) if total > 0 => (done * 100 / total, i18n::f("Paperclip-Server wird heruntergeladen … {} von {} MB", &[&megabytes(done), &megabytes(total)])),
+                    server_package::Progress::Downloading(done, _) => (megabytes(done), i18n::f("Paperclip-Server wird heruntergeladen … {} MB", &[&megabytes(done)])),
+                    server_package::Progress::Unpacking(done, Some(total)) if total > 0 => (UNPACKING_STEPS + done * 100 / total, i18n::f("Paperclip-Server wird entpackt … {} von {} Dateien", &[&done.min(total), &total])),
+                    server_package::Progress::Unpacking(..) => (UNPACKING_STEPS, i18n::t("Paperclip-Server wird entpackt …").to_owned()),
                 };
                 if shown.swap(step, Ordering::SeqCst) != step && !self.superseded(boot_id) {
                     self.boot_status(BootStep::Init, &detail, 5);

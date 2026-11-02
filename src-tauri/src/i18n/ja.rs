@@ -166,4 +166,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "指示 …",
     "Claude と組み立てる …",
     "接続からデータが届かなくなりました。",
+    "Paperclip サーバーを展開中 … {} / {} ファイル",
 ];

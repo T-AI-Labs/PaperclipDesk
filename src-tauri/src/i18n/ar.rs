@@ -166,4 +166,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "التعليمات …",
     "التكوين مع Claude …",
     "لم يعد الاتصال ينقل أي شيء.",
+    "جارٍ فك ضغط خادم Paperclip … {} من {} ملفات",
 ];

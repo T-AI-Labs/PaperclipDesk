@@ -1,6 +1,6 @@
 use crate::i18n;
 use std::cmp::Ordering;
-use std::io::{Read, Seek, SeekFrom, Write};
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -84,20 +84,29 @@ fn url(version: &str) -> String {
     format!("{RELEASES}/server-v{version}/paperclip-server-{version}-win-x64.zip")
 }
 
+/// How far an install is.
+pub enum Progress {
+    /// Bytes so far and in all.
+    Downloading(u64, Option<u64>),
+    /// Entries of the archive so far and in all; unpacking takes about as long as the download.
+    Unpacking(u64, Option<u64>),
+}
+
 /// Downloads the server package, checks it against its checksum and unpacks it; the other versions go afterwards.
-/// `progress` gets the bytes so far and the total; `cancelled` ends the download early.
-pub fn install(packages: &Path, package: &Package, progress: impl Fn(u64, Option<u64>), cancelled: impl Fn() -> bool) -> Result<(), String> {
+/// `cancelled` ends either step early.
+pub fn install(packages: &Path, package: &Package, progress: impl Fn(Progress), cancelled: impl Fn() -> bool) -> Result<(), String> {
     let version = &package.version;
     std::fs::create_dir_all(packages).map_err(|e| format!("{}: {e}", packages.display()))?;
     let archive = packages.join(format!("{version}.zip.part"));
     let unpacking = packages.join(format!("{version}.unpacking"));
 
-    let result = download(&url(version), &archive, &PATIENCE, &progress, &cancelled).and_then(|digest| {
+    let result = download(&url(version), &archive, &PATIENCE, &|done, total| progress(Progress::Downloading(done, total)), &cancelled).and_then(|digest| {
         if !digest.eq_ignore_ascii_case(&package.sha256) {
             return Err(i18n::t("Das heruntergeladene Server-Paket ist beschädigt (Prüfsumme stimmt nicht).").to_string());
         }
-        progress(0, None);
-        unpack(&archive, &unpacking).map_err(|e| i18n::f("Das Server-Paket ließ sich nicht entpacken: {}", &[&e]))?;
+        let entries = zip_entries(&archive);
+        progress(Progress::Unpacking(0, entries));
+        unpack_watching(&archive, &unpacking, &|done| progress(Progress::Unpacking(done, entries)), &cancelled).map_err(|e| i18n::f("Das Server-Paket ließ sich nicht entpacken: {}", &[&e]))?;
         let installed = installed_dir(packages, version);
         // What is there is incomplete, else it would have been started: e.g. the long paths an uninstaller could not delete.
         let _ = std::fs::remove_dir_all(&installed);
@@ -221,15 +230,55 @@ fn connection(agent: &ureq::Agent, url: &str, window: Duration, received: &mut R
 /// Windows' own tar reads zip archives; naming it by path keeps another `tar` on the PATH out of it. The error says only
 /// what went wrong, the caller says with what.
 pub fn unpack(archive: &Path, target: &Path) -> Result<(), String> {
+    unpack_watching(archive, target, &|_| {}, &|| false)
+}
+
+/// `unpack` that tells how many entries are out, for which tar names each one on its error output, and can be stopped.
+fn unpack_watching(archive: &Path, target: &Path, unpacked: &impl Fn(u64), cancelled: &impl Fn() -> bool) -> Result<(), String> {
     let _ = std::fs::remove_dir_all(target);
     std::fs::create_dir_all(target).map_err(|e| format!("{}: {e}", target.display()))?;
     let tar = PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into())).join("System32").join("tar.exe");
-    let status = Command::new(tar).arg("-xf").arg(archive).arg("-C").arg(target).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).creation_flags(CREATE_NO_WINDOW).status();
-    match status {
+    let mut child = Command::new(tar).arg("-xvf").arg(archive).arg("-C").arg(target).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped()).creation_flags(CREATE_NO_WINDOW).spawn().map_err(|e| e.to_string())?;
+    crate::server::join_server_job(&child);
+    let names = BufReader::new(child.stderr.take().expect("piped stderr"));
+    let mut done = 0;
+    for _ in names.split(b'\n') {
+        if cancelled() {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(i18n::t("Abgebrochen.").into());
+        }
+        done += 1;
+        unpacked(done);
+    }
+    match child.wait() {
         Ok(status) if status.success() => Ok(()),
         Ok(status) => Err(status.to_string()),
         Err(e) => Err(e.to_string()),
     }
+}
+
+/// How many entries a zip archive holds, from its end record; the zip64 one when the plain one's 16 bits do not suffice.
+fn zip_entries(archive: &Path) -> Option<u64> {
+    const MAX_END_RECORD: u64 = 22 + 65_535;
+    let mut file = std::fs::File::open(archive).ok()?;
+    let tail = file.metadata().ok()?.len().min(MAX_END_RECORD);
+    file.seek(SeekFrom::End(-(tail as i64))).ok()?;
+    let mut bytes = vec![0u8; tail as usize];
+    file.read_exact(&mut bytes).ok()?;
+    let end = bytes.windows(4).rposition(|window| window == b"PK\x05\x06")?;
+    let entries = u16::from_le_bytes(bytes.get(end + 10..end + 12)?.try_into().ok()?);
+    if entries != u16::MAX {
+        return Some(entries.into());
+    }
+    let locator = bytes.get(end.checked_sub(20)?..end)?;
+    if &locator[..4] != b"PK\x06\x07" {
+        return None;
+    }
+    file.seek(SeekFrom::Start(u64::from_le_bytes(locator[8..16].try_into().ok()?))).ok()?;
+    let mut record = [0u8; 40];
+    file.read_exact(&mut record).ok()?;
+    (&record[..4] == b"PK\x06\x06").then(|| u64::from_le_bytes(record[32..40].try_into().expect("eight bytes")))
 }
 
 fn remove_other_versions(packages: &Path, keep: &str) {
@@ -371,6 +420,74 @@ mod tests {
         assert_eq!(bytes, DATA);
         assert!(started.elapsed() < Duration::from_secs(7), "{:?}", started.elapsed());
         assert!(requests.recv().is_ok());
+    }
+
+    fn temporary(name: &str) -> PathBuf {
+        let folder = std::env::temp_dir().join(format!("paperclipdesk-{name}-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&folder).unwrap();
+        folder
+    }
+
+    #[test]
+    fn the_entries_of_an_archive_are_read_from_its_end() {
+        let folder = temporary("zip");
+        let archive = folder.join("plain.zip");
+        let mut plain = b"something first".to_vec();
+        plain.extend_from_slice(b"PK\x05\x06\0\0\0\0\x07\0\x07\0\0\0\0\0\0\0\0\0\x03\0abc");
+        std::fs::write(&archive, plain).unwrap();
+        assert_eq!(zip_entries(&archive), Some(7));
+
+        let archive = folder.join("large.zip");
+        let mut large = b"before".to_vec();
+        let at = large.len() as u64;
+        large.extend_from_slice(b"PK\x06\x06");
+        large.extend_from_slice(&[0; 28]);
+        large.extend_from_slice(&94_004u64.to_le_bytes());
+        large.extend_from_slice(&[0; 16]);
+        large.extend_from_slice(b"PK\x06\x07\0\0\0\0");
+        large.extend_from_slice(&at.to_le_bytes());
+        large.extend_from_slice(&[1, 0, 0, 0]);
+        large.extend_from_slice(b"PK\x05\x06\0\0\0\0\xff\xff\xff\xff\0\0\0\0\0\0\0\0\0\0");
+        std::fs::write(&archive, large).unwrap();
+        assert_eq!(zip_entries(&archive), Some(94_004));
+
+        let archive = folder.join("none.zip");
+        std::fs::write(&archive, "not an archive").unwrap();
+        assert_eq!(zip_entries(&archive), None);
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    /// A real archive, made by the same tar that unpacks it.
+    fn real_archive(folder: &Path, files: usize) -> PathBuf {
+        let source = folder.join("source");
+        std::fs::create_dir_all(&source).unwrap();
+        for index in 0..files {
+            std::fs::write(source.join(format!("{index}.txt")), "x").unwrap();
+        }
+        let archive = folder.join("real.zip");
+        assert!(Command::new("tar").arg("-a").arg("-cf").arg(&archive).arg("-C").arg(&source).arg(".").status().unwrap().success());
+        archive
+    }
+
+    #[test]
+    fn unpacking_counts_every_entry_of_the_archive() {
+        let folder = temporary("unpack");
+        let archive = real_archive(&folder, 40);
+        let target = folder.join("target");
+        let counted = std::sync::atomic::AtomicU64::new(0);
+        unpack_watching(&archive, &target, &|done| counted.store(done, std::sync::atomic::Ordering::SeqCst), &|| false).unwrap();
+        assert!(target.join("39.txt").is_file());
+        assert_eq!(Some(counted.into_inner()), zip_entries(&archive));
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn unpacking_stops_when_cancelled() {
+        let folder = temporary("unpack-cancel");
+        let archive = real_archive(&folder, 40);
+        let result = unpack_watching(&archive, &folder.join("target"), &|_| {}, &|| true);
+        assert_eq!(result, Err("Abgebrochen.".to_owned()));
+        std::fs::remove_dir_all(&folder).unwrap();
     }
 
     /// Sends `burst` bytes of `data` at once and the rest as a trickle, for as long as the other side reads.
