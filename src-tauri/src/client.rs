@@ -39,6 +39,8 @@ const SHORTCUT_EVENT: &str = "launcher:shortcut";
 const RECORDED_EVENT: &str = "launcher:shortcut-recorded";
 const PAGE_LOAD_TIMEOUT: Duration = Duration::from_secs(30);
 const HEALTH_POLL_INTERVAL: Duration = Duration::from_secs(30);
+const HEALTH_RETRY_INTERVAL: Duration = Duration::from_secs(5);
+const HEALTH_MISSES: u32 = 3;
 const SERVER_OUTPUT_LINES: usize = 200;
 /// The height of the menu bar, which the shell keeps visible above Paperclip; `MenuBar.tsx` fills it.
 const MENU_BAR_HEIGHT: f64 = 32.0;
@@ -1104,16 +1106,24 @@ impl Client {
         let client = Arc::clone(self);
         std::thread::spawn(move || {
             let current = |client: &Client| client.monitor_generation.load(Ordering::SeqCst) == generation && !client.quitting.load(Ordering::SeqCst);
+            let mut misses = 0;
             while current(&client) {
                 let watched = client.is_open(|c| c.mode == ConnectionMode::LocalEmbedded && c.allowed_origin == allowed_origin);
-                if watched
-                    && let Err(detail) = server::probe_local_server_health(&probe_origin, &UreqFetch::default())
-                    && current(&client)
-                {
-                    client.prompt_to_recover(i18n::t("Der eingebettete Paperclip-Server antwortet nicht mehr."), &detail);
-                    return;
+                match if watched { server::probe_local_server_health(&probe_origin, &UreqFetch::default()) } else { Ok(()) } {
+                    Ok(()) => misses = 0,
+                    Err(detail) => {
+                        misses += 1;
+                        // The dialog only offers a restart or the end of the app; a busy machine can keep a healthy server from answering for a moment.
+                        if misses >= HEALTH_MISSES {
+                            if current(&client) {
+                                client.prompt_to_recover(i18n::t("Der eingebettete Paperclip-Server antwortet nicht mehr."), &detail);
+                            }
+                            return;
+                        }
+                        tracing::info!(misses, %detail, "the local server missed a health check");
+                    }
                 }
-                let next_check = Instant::now() + HEALTH_POLL_INTERVAL;
+                let next_check = Instant::now() + if misses > 0 { HEALTH_RETRY_INTERVAL } else { HEALTH_POLL_INTERVAL };
                 while Instant::now() < next_check && current(&client) {
                     std::thread::sleep(Duration::from_millis(250));
                 }
