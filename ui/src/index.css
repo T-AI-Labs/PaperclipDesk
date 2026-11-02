@@ -2256,6 +2256,7 @@
     }
   html {
     @apply font-sans;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 50%, transparent) transparent;
     }
 }
 
