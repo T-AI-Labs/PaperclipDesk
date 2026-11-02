@@ -163,4 +163,6 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "قالب …",
     "لا يوجد هذا الوكيل في Paperclip.",
     "مصفوفة المهارات",
+    "التعليمات …",
+    "التكوين مع Claude …",
 ];

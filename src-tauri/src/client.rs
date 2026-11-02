@@ -868,6 +868,16 @@ impl Client {
         companies::set_agent_model(&webview, agent, model)
     }
 
+    pub fn set_agent_instruction_file(&self, agent: &str, path: &str, content: &str) -> Result<(), String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::set_agent_instruction_file(&webview, agent, path, content)
+    }
+
+    pub fn set_agent_capabilities(&self, agent: &str, capabilities: &str) -> Result<(), String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::set_agent_capabilities(&webview, agent, capabilities)
+    }
+
     pub fn set_agent_skill(&self, agent: &str, skill: &str, on: bool) -> Result<Vec<String>, String> {
         let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
         companies::set_agent_skill(&webview, agent, skill, on)

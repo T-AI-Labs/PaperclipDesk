@@ -163,4 +163,6 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "Modèle …",
     "Cet agent n’existe pas dans Paperclip.",
     "Matrice des skills",
+    "Instructions …",
+    "Composer avec Claude …",
 ];

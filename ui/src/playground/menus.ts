@@ -42,6 +42,8 @@ const current: MenuVariant = {
       item('shell.merge', text('Vorlage …'), inFront !== undefined),
       item('shell.add_agents', text('Agent aus dem Katalog …'), inFront !== undefined),
       item('shell.add_skills', text('Skills hinzufügen …'), inFront !== undefined),
+      item('shell.add_instructions', text('Anweisungen …'), inFront !== undefined),
+      item('shell.compose', text('Mit Claude zusammenstellen …'), inFront !== undefined),
     ]
     const agent = ({ name, urlKey }: MenuContext['agents'][number]): MenuEntry => {
       const section = (path: string, label: string) => page(`agents/${urlKey}/${path}`, label)

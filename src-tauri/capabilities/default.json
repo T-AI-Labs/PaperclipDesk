@@ -26,6 +26,8 @@
     "allow-agent-instruction-file",
     "allow-set-agent-model",
     "allow-set-agent-skill",
+    "allow-set-agent-instruction-file",
+    "allow-set-agent-capabilities",
     "allow-read-company-package",
     "allow-open-paperclip-path",
     "allow-company-template-files",

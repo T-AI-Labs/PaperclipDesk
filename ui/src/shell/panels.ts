@@ -11,6 +11,8 @@ export const SHELL_PANELS: Record<string, Panel> = {
   'shell.wizard': 'wizard',
   'shell.team': 'team',
   'shell.skill_matrix': 'skill-matrix',
+  'shell.add_instructions': 'add-instructions',
+  'shell.compose': 'compose',
   'shell.server': 'server',
   'shell.shortcuts': 'shortcuts',
 }

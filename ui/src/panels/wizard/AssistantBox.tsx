@@ -7,20 +7,10 @@ import { Input } from '@/components/ui/input'
 import { askAssistant, errorMessage } from '@/lib/client'
 import { t } from '@/i18n'
 import OrgChart from '../OrgChart'
-import { type Proposal, type Round, applyProposal, parse, prompt } from './assistant'
+import { type Proposal, type Round, applyProposal, language, parse, prompt } from './assistant'
 import { type Draft, chartAgents } from './compose'
 
 const TEXTAREA = 'w-full resize-y rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30'
-
-/// The page's language in English words, so the assistant writes its questions and proposals in it.
-function language(): string {
-  const code = document.documentElement.lang || 'en'
-  try {
-    return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? 'English'
-  } catch {
-    return 'English'
-  }
-}
 
 /// Lets Claude propose the company from a description, asking back first when something essential is missing.
 export default function AssistantBox({ enabled, draft, onApply }: { enabled: boolean; draft: Draft; onApply: (draft: Draft) => void }) {

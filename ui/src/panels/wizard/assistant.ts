@@ -1,6 +1,16 @@
 import { TEMPLATES } from '../catalog'
 import { type Draft, type SkillRef, addAgent, addOwnAgent, possibleBosses, updateAgent } from './compose'
 
+/// The page's language in English words, so the assistant writes its questions and proposals in it.
+export function language(): string {
+  const code = document.documentElement.lang || 'en'
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? 'English'
+  } catch {
+    return 'English'
+  }
+}
+
 /// One round of the conversation: what the assistant asked, and what the user answered.
 export interface Round {
   questions: string[]
@@ -31,7 +41,7 @@ export type Reply = { questions: string[] } | { proposal: Proposal }
 const short = (text: string | null, length: number) => (text && text.length > length ? `${text.slice(0, length - 1)}…` : (text ?? ''))
 
 const CATALOG_AGENTS = TEMPLATES.flatMap((template) => template.agents.map((agent) => `${template.id}/${agent.slug} | ${agent.name} | ${agent.title ?? ''} | ${agent.skills.join(', ')}`)).join('\n')
-const CATALOG_SKILLS = TEMPLATES.flatMap((template) => template.skills.map((skill) => `${template.id}/${skill.slug} | ${skill.name} | ${short(skill.description, 110)}`)).join('\n')
+export const CATALOG_SKILLS = TEMPLATES.flatMap((template) => template.skills.map((skill) => `${template.id}/${skill.slug} | ${skill.name} | ${short(skill.description, 110)}`)).join('\n')
 
 /// The whole question for the assistant: the catalog, the conversation so far and the form of the answer.
 export function prompt(description: string, rounds: Round[], language: string): string {

@@ -287,7 +287,25 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   search_templates: () => wait(600).then(() => []),
   search_skills: () => wait(600).then(() => []),
   assistant_available: () => true,
-  ask_assistant: () => Promise.reject(new Error('Im Playground antwortet kein KI-Assistent.')),
+  ask_assistant: ({ prompt }) =>
+    String(prompt).includes('fit an existing company')
+      ? wait(800).then(() =>
+          JSON.stringify({
+            suggestions: [
+              { kind: 'skill', agent: 'research-lead', skill: 'local/planning', on: true, why: 'Research plans its own work.' },
+              { kind: 'model', agent: 'ceo', model: 'claude-sonnet-5-5', why: 'The CEO mostly delegates.' },
+              { kind: 'capabilities', agent: 'research-lead', text: 'Finds sources and writes the weekly digest.', why: 'It has none yet.' },
+              { kind: 'instructions', agent: 'ceo', content: '# AGENTS.md\n\nPlan the week first, then delegate.', why: 'Fits the wish.' },
+            ],
+            notes: ['A new agent for releases would help; add one from the catalog.'],
+          }),
+        )
+      : Promise.reject(new Error('Im Playground antwortet kein KI-Assistent.')),
+  set_agent_instruction_file: () => null,
+  set_agent_capabilities: ({ agent, capabilities }) => {
+    ROSTER.filter((known) => known.id === agent).forEach((known) => (known.capabilities = String(capabilities)))
+    return null
+  },
   preview_company_template: () => wait(600).then(() => ({ name: null, description: null, agents: [], skills: [], inputs: [], warnings: [], errors: [] })),
   company_template_files: () => ({}),
   github_files: () => ({}),

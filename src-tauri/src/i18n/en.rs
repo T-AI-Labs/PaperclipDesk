@@ -163,4 +163,6 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "Template …",
     "Paperclip has no such agent.",
     "Skill matrix",
+    "Instructions …",
+    "Compose with Claude …",
 ];

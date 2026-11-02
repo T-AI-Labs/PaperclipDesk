@@ -11,6 +11,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { type AdapterOption, type Roster, type RosterAgent, type Snapshot, adapterOptions, agentInstructionFile, errorMessage, menuAction, setAgentModel, teamOverview } from '@/lib/client'
 import { toast } from '@/lib/notifications'
 import { type Message, t } from '@/i18n'
+import CompanyPicker from './CompanyPicker'
 import NeedsPaperclip from './NeedsPaperclip'
 import SkillMatrix from './SkillMatrix'
 import { adapterName } from './agent-models'
@@ -263,18 +264,7 @@ export default function Team({ snapshot, view, onView, onDone }: { snapshot: Sna
         <ToggleGroupItem value="team">{t('Liste')}</ToggleGroupItem>
         <ToggleGroupItem value="skill-matrix">{t('Skill-Matrix')}</ToggleGroupItem>
       </ToggleGroup>
-      <Select value={company} onValueChange={(id) => void menuAction(`company.${id}`)}>
-        <SelectTrigger size="sm" aria-label={t('Firma')} className="h-8 w-56">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {snapshot.companies.map((known) => (
-            <SelectItem key={known.id} value={known.id}>
-              {known.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <CompanyPicker companies={snapshot.companies} />
       <Button
         size="icon-sm"
         variant="outline"

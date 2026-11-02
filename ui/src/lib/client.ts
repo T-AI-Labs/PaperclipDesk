@@ -418,6 +418,8 @@ export interface Roster {
 export const teamOverview = () => call<Roster | null>('team_overview')
 export const agentInstructionFile = (agent: string, path: string) => call<string>('agent_instruction_file', { agent, path })
 export const setAgentModel = (agent: string, model: string) => call<void>('set_agent_model', { agent, model })
+export const setAgentInstructionFile = (agent: string, path: string, content: string) => call<void>('set_agent_instruction_file', { agent, path, content })
+export const setAgentCapabilities = (agent: string, capabilities: string) => call<void>('set_agent_capabilities', { agent, capabilities })
 /// Answers with the skills the agent has now.
 export const setAgentSkill = (agent: string, skill: string, on: boolean) => call<string[]>('set_agent_skill', { agent, skill, on })
 /// Asks for a `.zip` or a folder with a company package; null when the user cancelled.

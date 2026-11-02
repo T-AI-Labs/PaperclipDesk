@@ -1,5 +1,5 @@
 /// The texts as they stand in the code. Every other language lists its translations in this order.
-pub const MESSAGES: [&str; 164] = [
+pub const MESSAGES: [&str; 166] = [
     "Paperclip-Server wird heruntergeladen … {} von {} MB",
     "Paperclip-Server wird heruntergeladen … {} MB",
     "Paperclip-Server wird entpackt …",
@@ -164,4 +164,6 @@ pub const MESSAGES: [&str; 164] = [
     "Vorlage …",
     "Diesen Agenten gibt es in Paperclip nicht.",
     "Skill-Matrix",
+    "Anweisungen …",
+    "Mit Claude zusammenstellen …",
 ];

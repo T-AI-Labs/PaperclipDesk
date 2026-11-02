@@ -163,4 +163,6 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "टेम्पलेट …",
     "Paperclip में यह एजेंट नहीं है।",
     "स्किल मैट्रिक्स",
+    "निर्देश …",
+    "Claude के साथ तैयार करें …",
 ];

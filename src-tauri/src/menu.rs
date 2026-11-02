@@ -19,6 +19,8 @@ const SHELL_CONNECTIONS: &str = "shell.connections";
 const SHELL_TEMPLATES: &str = "shell.templates";
 const SHELL_TEAM: &str = "shell.team";
 const SHELL_SKILL_MATRIX: &str = "shell.skill_matrix";
+const SHELL_ADD_INSTRUCTIONS: &str = "shell.add_instructions";
+const SHELL_COMPOSE: &str = "shell.compose";
 const SHELL_WIZARD: &str = "shell.wizard";
 const SHELL_MERGE: &str = "shell.merge";
 const SHELL_ADD_AGENTS: &str = "shell.add_agents";
@@ -138,6 +140,8 @@ pub fn build(client: &Client) -> Vec<Menu> {
         into_current(SHELL_MERGE, i18n::t("Vorlage …").to_owned()),
         into_current(SHELL_ADD_AGENTS, i18n::t("Agent aus dem Katalog …").to_owned()),
         into_current(SHELL_ADD_SKILLS, i18n::t("Skills hinzufügen …").to_owned()),
+        into_current(SHELL_ADD_INSTRUCTIONS, i18n::t("Anweisungen …").to_owned()),
+        into_current(SHELL_COMPOSE, i18n::t("Mit Claude zusammenstellen …").to_owned()),
     ];
 
     // Paperclip's page of an agent links only some of its sections, its instructions not at all.

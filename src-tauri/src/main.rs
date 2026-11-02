@@ -193,6 +193,18 @@ async fn set_agent_model(client: Shared<'_>, agent: String, model: String) -> Re
 }
 
 #[tauri::command]
+async fn set_agent_instruction_file(client: Shared<'_>, agent: String, path: String, content: String) -> Result<(), String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.set_agent_instruction_file(&agent, &path, &content)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn set_agent_capabilities(client: Shared<'_>, agent: String, capabilities: String) -> Result<(), String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.set_agent_capabilities(&agent, &capabilities)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 async fn set_agent_skill(client: Shared<'_>, agent: String, skill: String, on: bool) -> Result<Vec<String>, String> {
     let client = Arc::clone(&client);
     tauri::async_runtime::spawn_blocking(move || client.set_agent_skill(&agent, &skill, on)).await.map_err(|e| e.to_string())?
@@ -274,7 +286,7 @@ async fn assistant_available() -> Result<bool, String> {
     Ok(assistant::find().is_some())
 }
 
-/// Asks the assistant the user turned on; the wizard writes the prompt and reads the JSON in the answer.
+/// Asks the assistant the user turned on; the shell writes the prompt and reads the JSON in the answer.
 #[tauri::command]
 async fn ask_assistant(client: Shared<'_>, prompt: String) -> Result<String, String> {
     if client.settings.lock().unwrap().assistant != assistant::CLAUDE_CODE {
@@ -702,6 +714,8 @@ fn main() -> anyhow::Result<()> {
             agent_instruction_file,
             set_agent_model,
             set_agent_skill,
+            set_agent_instruction_file,
+            set_agent_capabilities,
             read_company_package,
             open_paperclip_path,
             assistant_available,

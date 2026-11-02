@@ -22,7 +22,7 @@ import { ACCENTS, type ColorScheme, THEMES, type ThemePreset } from '@/lib/theme
 import { cn } from '@/lib/utils'
 import { LANGUAGES, t } from '@/i18n'
 
-export type Panel = 'server' | 'remotes' | 'updates' | 'templates' | 'merge' | 'add-agents' | 'add-skills' | 'wizard' | 'team' | 'skill-matrix' | 'shortcuts'
+export type Panel = 'server' | 'remotes' | 'updates' | 'templates' | 'merge' | 'add-agents' | 'add-skills' | 'wizard' | 'team' | 'skill-matrix' | 'add-instructions' | 'compose' | 'shortcuts'
 
 interface Props extends PageProps {
   zoomPercent: number
@@ -280,7 +280,7 @@ function Content({ settings, saving, save, zoomPercent, connected, update, onPan
                   </MenubarRadioItem>
                 </MenubarRadioGroup>
                 <p className="px-2 py-1.5 text-xs text-muted-foreground">
-                  {claudeCode === false ? t('Claude Code ist nicht installiert.') : t('Hilft in den Assistenten mit Fragen und Vorschlägen. Die App gibt Claude nur deine Beschreibung, deine Antworten und den Vorlagenkatalog; es zählt gegen dein Abo.')}
+                  {claudeCode === false ? t('Claude Code ist nicht installiert.') : t('Hilft in den Assistenten mit Fragen und Vorschlägen. Die App gibt Claude deine Beschreibung, deine Antworten und den Vorlagenkatalog, beim Zusammenstellen auch, was sie dir vor dem Senden aus der Firma zeigt; es zählt gegen dein Abo.')}
                 </p>
               </MenubarSubContent>
             </MenubarSub>

@@ -469,6 +469,21 @@ pub fn set_agent_model(webview: &Webview, agent: &str, model: &str) -> Result<()
     request(webview, "PATCH", &format!("/api/agents/{agent}"), serde_json::json!({ "adapterConfig": { "model": model } })).map(|_| ())
 }
 
+/// Replaces one file of an agent's instructions, or adds it.
+pub fn set_agent_instruction_file(webview: &Webview, agent: &str, path: &str, content: &str) -> Result<(), String> {
+    if !plain_id(agent) {
+        return Err(i18n::t("Diesen Agenten gibt es in Paperclip nicht.").to_owned());
+    }
+    request(webview, "PUT", &format!("/api/agents/{agent}/instructions-bundle/file"), serde_json::json!({ "path": path, "content": content })).map(|_| ())
+}
+
+pub fn set_agent_capabilities(webview: &Webview, agent: &str, capabilities: &str) -> Result<(), String> {
+    if !plain_id(agent) {
+        return Err(i18n::t("Diesen Agenten gibt es in Paperclip nicht.").to_owned());
+    }
+    request(webview, "PATCH", &format!("/api/agents/{agent}"), serde_json::json!({ "capabilities": capabilities })).map(|_| ())
+}
+
 /// Gives a skill to an agent or takes it away and answers with the skills the agent has now, which is what Paperclip says, not what was asked for.
 pub fn set_agent_skill(webview: &Webview, agent: &str, skill: &str, on: bool) -> Result<Vec<String>, String> {
     if !plain_id(agent) {

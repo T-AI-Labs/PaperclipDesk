@@ -163,4 +163,6 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "テンプレート …",
     "このエージェントは Paperclip にありません。",
     "スキルマトリクス",
+    "指示 …",
+    "Claude と組み立てる …",
 ];
