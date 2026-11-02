@@ -572,4 +572,8 @@ export const zh: Catalogue = [
   'Claude 还建议',
   '应用 {count} 项建议',
   '这需要 AI 助手。请在齿轮菜单的“应用 → AI 助手”中开启。',
+  '采用 {file}',
+  '这将替换 {agent} 的:{files}。当前文本无法在此恢复。',
+  '已采用 {done}/{count} 个文件:{error}',
+  '新文件',
 ]
