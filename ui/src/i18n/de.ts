@@ -571,10 +571,6 @@ export const de = [
   'Außerdem rät Claude',
   '{count} Vorschläge übernehmen',
   'Dafür braucht es den KI-Assistenten. Einschalten im Zahnrad unter App → KI-Assistent.',
-  '{file} übernehmen',
-  'Das ersetzt bei {agent}: {files}. Der bisherige Text lässt sich hier nicht wiederherstellen.',
-  '{done} von {count} Dateien übernommen: {error}',
-  'Neue Datei',
 ] as const
 
 export type Message = (typeof de)[number]

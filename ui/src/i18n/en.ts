@@ -572,8 +572,4 @@ export const en: Catalogue = [
   'Claude also advises',
   'Apply {count} proposals',
   'This needs the AI assistant. Turn it on in the gear under App → AI assistant.',
-  'Take over {file}',
-  'This replaces for {agent}: {files}. The current text cannot be restored here.',
-  '{done} of {count} files taken over: {error}',
-  'New file',
 ]

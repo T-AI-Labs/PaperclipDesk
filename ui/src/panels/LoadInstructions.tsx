@@ -4,7 +4,6 @@ import { ArrowLeft, CircleAlert, LoaderCircle } from 'lucide-react'
 
 import DataTable, { type Column } from '@/components/data-table'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { type Roster, type RosterAgent, type Snapshot, agentInstructionFile, companyTemplateFiles, errorMessage, setAgentCapabilities, setAgentInstructionFile, teamOverview } from '@/lib/client'
@@ -26,12 +25,6 @@ interface SourceAgent {
   files: () => Promise<Record<string, unknown>>
 }
 
-/// A file of the template's agent; `path` is where it lies in the agent's folder there.
-interface Incoming {
-  path: string
-  text: string
-}
-
 /// An agent file as a package has it: its settings at the top, then what becomes the agent's instructions.
 function splitAgentFile(text: string) {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text)
@@ -40,18 +33,13 @@ function splitAgentFile(text: string) {
   return { body: text.slice(match[0].length).trimStart(), capabilities: typeof settings?.capabilities === 'string' ? settings.capabilities : null }
 }
 
-const MAIN_FILE = 'AGENTS.md'
-
 function Loader({ snapshot, onDone }: { snapshot: Snapshot; onDone: () => void }) {
   const collections = useCollections()
   const [roster, setRoster] = useState<Roster | null>(null)
   const [target, setTarget] = useState<string | null>(null)
-  const [picked, setPicked] = useState<{ source: SourceAgent; files: Incoming[]; capabilities: string | null } | null>(null)
-  // What the user left out, and which file the comparison shows, by the path in the template.
-  const [leftOut, setLeftOut] = useState<Set<string>>(new Set())
-  const [shown, setShown] = useState(MAIN_FILE)
+  const [picked, setPicked] = useState<{ source: SourceAgent; body: string; capabilities: string | null } | null>(null)
   // By agent: the text of the one picked before must not stand beside the next one's.
-  const [current, setCurrent] = useState<{ agent: string; texts: Record<string, string> } | null>(null)
+  const [current, setCurrent] = useState<{ agent: string; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const company = snapshot.companies.find((known) => known.current)?.id ?? null
@@ -72,23 +60,18 @@ function Loader({ snapshot, onDone }: { snapshot: Snapshot; onDone: () => void }
 
   const agent: RosterAgent | undefined = roster?.agents.find((known) => known.id === target)
   const entry = agent?.entryFile ?? 'AGENTS.md'
-  // The template's main file becomes the agent's main file, whatever it is called; the others keep their names.
-  const targetOf = (path: string) => (path === MAIN_FILE ? entry : path)
-  const incoming = picked?.files.filter((file) => file.path === MAIN_FILE || file.path !== entry) ?? []
-  const has = (path: string) => agent?.instructions?.includes(path) ?? false
+  const hasEntry = agent?.instructions?.includes(entry) ?? false
 
   useEffect(() => {
-    if (!picked || !agent) return
+    if (!picked || !agent || !hasEntry) return
     let stale = false
-    const existing = agent.instructions ?? []
-    const paths = picked.files.map((file) => (file.path === MAIN_FILE ? entry : file.path)).filter((path) => existing.includes(path))
-    Promise.all(paths.map(async (path) => [path, await agentInstructionFile(agent.id, path)] as const))
-      .then((read) => !stale && setCurrent({ agent: agent.id, texts: Object.fromEntries(read) }))
+    agentInstructionFile(agent.id, entry)
+      .then((text) => !stale && setCurrent({ agent: agent.id, text }))
       .catch((e: unknown) => !stale && setError(errorMessage(e)))
     return () => {
       stale = true
     }
-  }, [picked, agent, entry])
+  }, [picked, agent, entry, hasEntry])
 
   const rows = useMemo<SourceAgent[]>(
     () => [
@@ -109,15 +92,9 @@ function Loader({ snapshot, onDone }: { snapshot: Snapshot; onDone: () => void }
     setBusy(true)
     setError(null)
     try {
-      const folder = `agents/${source.slug}/`
-      const files = await source.files()
-      const main = files[folder + MAIN_FILE]
-      if (typeof main !== 'string') throw new Error(t('Diese Vorlage bringt für den Agenten keine Anweisungen mit.'))
-      const { body, capabilities } = splitAgentFile(main)
-      const others = Object.entries(files).flatMap(([path, file]) => (path.startsWith(folder) && path !== folder + MAIN_FILE && path.endsWith('.md') && typeof file === 'string' ? [{ path: path.slice(folder.length), text: file }] : []))
-      setLeftOut(new Set())
-      setShown(MAIN_FILE)
-      setPicked({ source, files: [{ path: MAIN_FILE, text: body }, ...others], capabilities })
+      const file = (await source.files())[`agents/${source.slug}/AGENTS.md`]
+      if (typeof file !== 'string') throw new Error(t('Diese Vorlage bringt für den Agenten keine Anweisungen mit.'))
+      setPicked({ source, ...splitAgentFile(file) })
     } catch (e) {
       setError(errorMessage(e))
     } finally {
@@ -129,19 +106,13 @@ function Loader({ snapshot, onDone }: { snapshot: Snapshot; onDone: () => void }
     if (!picked || !agent) return
     setBusy(true)
     setError(null)
-    const chosen = incoming.filter((file) => !leftOut.has(file.path))
-    let done = 0
     try {
-      for (const file of chosen) {
-        await setAgentInstructionFile(agent.id, targetOf(file.path), file.text)
-        done += 1
-      }
+      await setAgentInstructionFile(agent.id, entry, picked.body)
       if (picked.capabilities) await setAgentCapabilities(agent.id, picked.capabilities)
       toast.success(t('Anweisungen von {agent} ersetzt.', { agent: agent.name }))
       onDone()
     } catch (e) {
-      // What was written stays written, and the user must know how far it got.
-      setError(t('{done} von {count} Dateien übernommen: {error}', { done, count: chosen.length, error: errorMessage(e) }))
+      setError(errorMessage(e))
     } finally {
       setBusy(false)
     }
@@ -149,31 +120,28 @@ function Loader({ snapshot, onDone }: { snapshot: Snapshot; onDone: () => void }
 
   if (!roster && !error) return <LoaderCircle className="size-4 animate-spin text-muted-foreground" />
   const targets = roster?.agents.filter((known) => known.instructions !== null) ?? []
-  const loaded = current?.agent === agent?.id
-  const shownFile = incoming.find((file) => file.path === shown) ?? incoming[0]
-  const chosen = incoming.filter((file) => !leftOut.has(file.path))
-  const replaced = chosen.map((file) => targetOf(file.path)).filter(has)
+  const loaded = !hasEntry || current?.agent === agent?.id
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex flex-wrap items-center gap-2 text-sm">
-          {t('Anweisungen ersetzen für')}
-          <Select value={target ?? ''} disabled={busy} onValueChange={(next) => setTarget(next)}>
-            <SelectTrigger size="sm" className="h-8 w-64">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {targets.map((known) => (
-                <SelectItem key={known.id} value={known.id}>
-                  {known.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {busy && <LoaderCircle className="size-4 animate-spin text-muted-foreground" />}
-        </label>
-        <CompanyPicker companies={snapshot.companies} />
+      <label className="flex flex-wrap items-center gap-2 text-sm">
+        {t('Anweisungen ersetzen für')}
+        <Select value={target ?? ''} disabled={busy} onValueChange={(next) => setTarget(next)}>
+          <SelectTrigger size="sm" className="h-8 w-64">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {targets.map((known) => (
+              <SelectItem key={known.id} value={known.id}>
+                {known.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {busy && <LoaderCircle className="size-4 animate-spin text-muted-foreground" />}
+      </label>
+      <CompanyPicker companies={snapshot.companies} />
       </div>
 
       {error && (
@@ -183,40 +151,13 @@ function Loader({ snapshot, onDone }: { snapshot: Snapshot; onDone: () => void }
         </Alert>
       )}
 
-      {targets.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('Diese Firma hat noch keine Agenten.')}</p>
-      ) : picked && agent ? (
+      {picked && agent ? (
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
-          {incoming.length > 1 && (
-            <div className="flex flex-wrap gap-2">
-              {incoming.map((file) => (
-                <span key={file.path} className={`flex items-center gap-2 rounded-md border px-2 py-1 ${file.path === shownFile?.path ? 'border-primary' : ''}`}>
-                  <input
-                    type="checkbox"
-                    aria-label={t('{file} übernehmen', { file: targetOf(file.path) })}
-                    checked={!leftOut.has(file.path)}
-                    disabled={busy}
-                    onChange={() =>
-                      setLeftOut((known) => {
-                        const next = new Set(known)
-                        if (!next.delete(file.path)) next.add(file.path)
-                        return next
-                      })
-                    }
-                  />
-                  <button type="button" className="font-mono text-xs" onClick={() => setShown(file.path)}>
-                    {targetOf(file.path)}
-                  </button>
-                  {!has(targetOf(file.path)) && <Badge variant="secondary">{t('Neue Datei')}</Badge>}
-                </span>
-              ))}
-            </div>
-          )}
-          {loaded && shownFile ? <InstructionsCompare before={current?.texts[targetOf(shownFile.path)] ?? null} after={shownFile.text} label={picked.source.source} /> : <LoaderCircle className="size-4 animate-spin text-muted-foreground" />}
+          {loaded ? <InstructionsCompare before={hasEntry ? (current?.text ?? null) : null} after={picked.body} label={picked.source.source} /> : <LoaderCircle className="size-4 animate-spin text-muted-foreground" />}
           {picked.capabilities && <InstructionsCompare before={agent.capabilities} after={picked.capabilities} label={t('Fähigkeiten aus {source}', { source: picked.source.source })} />}
-          {replaced.length > 0 && <p className="text-xs text-muted-foreground">{t('Das ersetzt bei {agent}: {files}. Der bisherige Text lässt sich hier nicht wiederherstellen.', { agent: agent.name, files: replaced.join(', ') })}</p>}
+          <p className="text-xs text-muted-foreground">{t('Das ersetzt die Datei {file} von {agent}. Der bisherige Text lässt sich hier nicht wiederherstellen.', { file: entry, agent: agent.name })}</p>
           <div className="flex gap-2">
-            <Button size="sm" disabled={busy || !loaded || chosen.length === 0} onClick={() => void replace()}>
+            <Button size="sm" disabled={busy || !loaded} onClick={() => void replace()}>
               {t('Anweisungen ersetzen')}
             </Button>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => setPicked(null)}>

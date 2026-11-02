@@ -572,8 +572,4 @@ export const fr: Catalogue = [
   'Claude conseille aussi',
   'Appliquer {count} propositions',
   'Cela nécessite l’assistant IA. Activez-le dans l’engrenage sous App → Assistant IA.',
-  'Reprendre {file}',
-  'Cela remplace pour {agent} : {files}. Le texte actuel ne peut pas être restauré ici.',
-  '{done} fichiers sur {count} repris : {error}',
-  'Nouveau fichier',
 ]
