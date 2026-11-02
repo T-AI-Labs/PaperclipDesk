@@ -125,23 +125,23 @@ function Loader({ snapshot, onDone }: { snapshot: Snapshot; onDone: () => void }
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-      <label className="flex flex-wrap items-center gap-2 text-sm">
-        {t('Anweisungen ersetzen für')}
-        <Select value={target ?? ''} disabled={busy} onValueChange={(next) => setTarget(next)}>
-          <SelectTrigger size="sm" className="h-8 w-64">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {targets.map((known) => (
-              <SelectItem key={known.id} value={known.id}>
-                {known.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {busy && <LoaderCircle className="size-4 animate-spin text-muted-foreground" />}
-      </label>
-      <CompanyPicker companies={snapshot.companies} />
+        <label className="flex flex-wrap items-center gap-2 text-sm">
+          {t('Anweisungen ersetzen für')}
+          <Select value={target ?? ''} disabled={busy} onValueChange={(next) => setTarget(next)}>
+            <SelectTrigger size="sm" className="h-8 w-64">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {targets.map((known) => (
+                <SelectItem key={known.id} value={known.id}>
+                  {known.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {busy && <LoaderCircle className="size-4 animate-spin text-muted-foreground" />}
+        </label>
+        <CompanyPicker companies={snapshot.companies} />
       </div>
 
       {error && (
@@ -151,7 +151,9 @@ function Loader({ snapshot, onDone }: { snapshot: Snapshot; onDone: () => void }
         </Alert>
       )}
 
-      {picked && agent ? (
+      {targets.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('Diese Firma hat noch keine Agenten.')}</p>
+      ) : picked && agent ? (
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
           {loaded ? <InstructionsCompare before={hasEntry ? (current?.text ?? null) : null} after={picked.body} label={picked.source.source} /> : <LoaderCircle className="size-4 animate-spin text-muted-foreground" />}
           {picked.capabilities && <InstructionsCompare before={agent.capabilities} after={picked.capabilities} label={t('Fähigkeiten aus {source}', { source: picked.source.source })} />}
