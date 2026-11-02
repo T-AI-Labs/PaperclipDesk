@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { type FoundTemplate, type PackageFile, type ProjectLink, type Snapshot, type Team, type TemplateAgent, type TemplateInput, type TemplateSkill, type TemplateSource, addToCompany, errorMessage, githubCliSignedIn, importCompanyTemplate, openProjectLink, previewCompanyTemplate } from '@/lib/client'
+import GithubCliSwitch from './GithubCliSwitch'
+import { useGithubCli } from './github-cli'
+import { type FoundTemplate, type PackageFile, type ProjectLink, type Snapshot, type Team, type TemplateAgent, type TemplateInput, type TemplateSkill, type TemplateSource, addToCompany, errorMessage, importCompanyTemplate, openProjectLink, previewCompanyTemplate } from '@/lib/client'
 import { toast } from '@/lib/notifications'
 import { t } from '@/i18n'
 import { TEMPLATES, type Template, type TemplateTeam } from './catalog'
@@ -53,7 +54,6 @@ interface Contents {
 
 const openLink = (link: ProjectLink) => void openProjectLink(link).catch((e: unknown) => toast.error(errorMessage(e)))
 /// The environment inputs a GitHub token fills; the GitHub CLI has one when the user is signed in there.
-const GITHUB_TOKENS = ['GH_TOKEN', 'GITHUB_TOKEN']
 
 function sourceOf(picked: Importable): TemplateSource {
   if (picked.kind === 'catalog') return { catalog: picked.template.id }
@@ -181,20 +181,8 @@ function ImportForm({ picked, contents, into, models, onModels, onDone }: { pick
   const [secrets, setSecrets] = useState<Record<string, string>>({})
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [githubCli, setGithubCli] = useState(false)
-  const [useGithubCli, setUseGithubCli] = useState(true)
-  const githubKeys = contents.inputs.map((input) => input.key).filter((key) => GITHUB_TOKENS.includes(key))
-  useEffect(() => {
-    if (githubKeys.length === 0) return
-    let current = true
-    githubCliSignedIn()
-      .then((signedIn) => current && setGithubCli(signedIn))
-      .catch(() => undefined)
-    return () => {
-      current = false
-    }
-  }, [githubKeys.length])
-  const fromGithubCli = githubCli && useGithubCli ? githubKeys : []
+  const github = useGithubCli(contents.inputs.map((input) => input.key))
+  const fromGithubCli = github.taken
   const required = contents.inputs.filter((input) => input.required && !fromGithubCli.includes(input.key))
   const optional = contents.inputs.filter((input) => !input.required && !fromGithubCli.includes(input.key))
   const missing = required.some((input) => !secrets[input.key]?.trim())
@@ -230,15 +218,7 @@ function ImportForm({ picked, contents, into, models, onModels, onDone }: { pick
         </div>
       )}
 
-      {githubCli && githubKeys.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <Switch id="github-cli" checked={useGithubCli} disabled={running} onCheckedChange={setUseGithubCli} />
-            <Label htmlFor="github-cli">{t('{keys} aus der GitHub CLI übernehmen', { keys: githubKeys.join(', ') })}</Label>
-          </div>
-          <p className="text-xs text-muted-foreground">{t('Die App holt das Token erst beim Import von der GitHub CLI; Paperclip legt daraus ein Secret an.')}</p>
-        </div>
-      )}
+      <GithubCliSwitch keys={github.offered} on={github.on} disabled={running} onChange={github.setOn} />
 
       {required.length > 0 && (
         <div className="flex flex-col gap-2">

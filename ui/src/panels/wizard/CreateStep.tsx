@@ -11,6 +11,8 @@ import { t } from '@/i18n'
 import { TEMPLATES } from '../catalog'
 import { collectionFiles, useCollections } from '../collections'
 import { useAgentModels } from '../agent-models'
+import GithubCliSwitch from '../GithubCliSwitch'
+import { useGithubCli } from '../github-cli'
 import AgentModelTable from '../AgentModels'
 import NeedsPaperclip from '../NeedsPaperclip'
 import { type Draft, type Files, compose, usedTemplates } from './compose'
@@ -31,7 +33,8 @@ export default function CreateStep({ draft, snapshot, onDone }: { draft: Draft; 
   const current = checked?.draft === draft ? checked : null
   const used = usedTemplates(draft)
   const skills = new Set(draft.agents.flatMap((agent) => agent.skills.map((skill) => `${skill.template}/${skill.slug}`))).size
-  const required = [...new Map((current?.preview.inputs ?? []).map((input) => [input.key, input])).values()].filter((input) => input.required)
+  const github = useGithubCli(current?.preview.inputs.map((input) => input.key) ?? [])
+  const required = [...new Map((current?.preview.inputs ?? []).map((input) => [input.key, input])).values()].filter((input) => input.required && !github.taken.includes(input.key))
   const missing = required.some((input) => !secrets[input.key]?.trim())
 
   async function check() {
@@ -66,7 +69,7 @@ export default function CreateStep({ draft, snapshot, onDone }: { draft: Draft; 
     if (!current) return
     setCreating(true)
     setError(null)
-    importCompanyTemplate({ inline: current.files }, draft.name, secrets, [], models.overrides(current.preview.agents))
+    importCompanyTemplate({ inline: current.files }, draft.name, secrets, github.taken, models.overrides(current.preview.agents))
       .then(() => {
         toast.success(t('Firma „{name}“ angelegt.', { name: draft.name.trim() }))
         onDone()
@@ -120,6 +123,8 @@ export default function CreateStep({ draft, snapshot, onDone }: { draft: Draft; 
               <AgentModelTable agents={current.preview.agents} models={models} />
             </section>
           )}
+
+          <GithubCliSwitch keys={github.offered} on={github.on} disabled={creating} onChange={github.setOn} />
 
           {required.length > 0 && (
             <div className="flex flex-col gap-2">

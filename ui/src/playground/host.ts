@@ -306,11 +306,14 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
     ROSTER.filter((known) => known.id === agent).forEach((known) => (known.capabilities = String(capabilities)))
     return null
   },
-  preview_company_template: () => wait(600).then(() => ({ name: null, description: null, agents: [], skills: [], inputs: [], warnings: [], errors: [] })),
+  preview_company_template: () => wait(600).then(() => ({ name: null, description: null, agents: [], skills: [], inputs: [{ key: 'GH_TOKEN', required: true }, { key: 'SERPER_API_KEY', required: true }], warnings: [], errors: [] })),
   company_template_files: () => ({}),
   github_files: () => ({}),
   github_branch: () => ({ commit: '0000000', date: '2026-10-29', files: [] }),
-  import_company_template: () => wait(1500).then(() => show('paperclip')),
+  import_company_template: ({ secrets, githubCli }) => {
+    console.info('[playground] import', Object.keys(secrets as object), githubCli)
+    return wait(1500).then(() => show('paperclip'))
+  },
   add_to_company: () => wait(1500).then(() => show('paperclip')),
   company_in_front: () => ({
     id: 'aeon',
