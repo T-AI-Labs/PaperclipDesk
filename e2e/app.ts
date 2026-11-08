@@ -1,0 +1,162 @@
+import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { type Browser, type Page, test as base, chromium } from '@playwright/test'
+
+/// Built by `npm run build`; it loads its pages from the bundle and the server staged under build/.
+const EXE = resolve(__dirname, '..', 'target', 'release', 'paperclipdesk.exe')
+const SHELL_ORIGIN = 'http://tauri.localhost'
+const FIRST_PORT = 9470
+const START_TIMEOUT = 60_000
+// Pages of a connected browser keep Playwright's default of waiting forever.
+const ACTION_TIMEOUT = 15_000
+
+export interface App {
+  /// The menu bar and the app's own pages.
+  shell: Page
+  /// Paperclip's page of a connection, numbered in the order the connections were first opened since the start.
+  paperclip(connection?: number): Promise<Page>
+  /// Whether a connection is open, so that `paperclip` finds a page.
+  hasConnection(): Promise<boolean>
+  /// A command of the host, called from the shell as the app's pages call it.
+  invoke<T = unknown>(command: string, args?: Record<string, unknown>): Promise<T>
+  userData: string
+  paperclipHome: string
+}
+
+type TauriWindow = { __TAURI_INTERNALS__: { invoke(command: string, args: unknown): Promise<unknown> } }
+
+const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+async function assertFree(port: number) {
+  await new Promise<void>((done, fail) => {
+    const server = createServer()
+    server.once('error', () => fail(new Error(`Port ${port} is taken; the app's DevTools protocol needs it.`)))
+    server.listen(port, '127.0.0.1', () => server.close(() => done()))
+  })
+}
+
+async function connect(port: number, timeout: number): Promise<Browser> {
+  const deadline = Date.now() + timeout
+  for (;;) {
+    try {
+      return await chromium.connectOverCDP(`http://127.0.0.1:${port}`, { timeout: 5_000 })
+    } catch (error) {
+      if (Date.now() > deadline) throw error
+      await sleep(500)
+    }
+  }
+}
+
+async function findPage(browser: Browser, matches: (url: string) => boolean, timeout: number): Promise<Page> {
+  const deadline = Date.now() + timeout
+  for (;;) {
+    const page = browser.contexts().flatMap((context) => context.pages()).find((page) => matches(page.url()))
+    if (page) {
+      page.setDefaultTimeout(ACTION_TIMEOUT)
+      return page
+    }
+    if (Date.now() > deadline) throw new Error(`No page found; open: ${browser.contexts().flatMap((context) => context.pages()).map((page) => page.url()).join(', ')}`)
+    await sleep(250)
+  }
+}
+
+function exited(child: ChildProcess, timeout: number) {
+  if (child.exitCode !== null) return Promise.resolve(true)
+  return new Promise<boolean>((done) => {
+    const timer = setTimeout(() => done(false), timeout)
+    child.once('exit', () => {
+      clearTimeout(timer)
+      done(true)
+    })
+  })
+}
+
+async function launch(workerIndex: number) {
+  if (!existsSync(EXE)) throw new Error(`${EXE} is missing; run npm run build first.`)
+  const firstPort = FIRST_PORT + workerIndex * 10
+  await assertFree(firstPort)
+
+  const root = join(tmpdir(), 'paperclipdesk-e2e', `worker-${workerIndex}`)
+  rmSync(root, { recursive: true, force: true, maxRetries: 10 })
+  const userData = join(root, 'user-data')
+  const paperclipHome = join(root, 'paperclip-home')
+  mkdirSync(userData, { recursive: true })
+  mkdirSync(paperclipHome, { recursive: true })
+  // German, because the texts in the code are German; no update check and no tray icon left behind.
+  writeFileSync(join(userData, 'client-settings.json'), JSON.stringify({ language: 'de', check_updates_on_start: false, show_tray: false }))
+
+  const env = { ...process.env }
+  // WebView2 lets these override what the app passes, which would put every profile on one port.
+  delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
+  delete env.WEBVIEW2_USER_DATA_FOLDER
+  const child = spawn(EXE, [], {
+    stdio: 'ignore',
+    env: {
+      ...env,
+      PAPERCLIPDESK_USER_DATA_DIR: userData,
+      PAPERCLIP_HOME: paperclipHome,
+      PAPERCLIPDESK_REQUIRE_ISOLATED_DATA: '1',
+      PAPERCLIPDESK_REMOTE_DEBUGGING_PORT: String(firstPort),
+    },
+  })
+
+  const shellBrowser = await connect(firstPort, START_TIMEOUT)
+  const shell = await findPage(shellBrowser, (url) => url.startsWith(SHELL_ORIGIN), START_TIMEOUT)
+  const connections = new Map<number, Browser>()
+
+  const app: App = {
+    shell,
+    userData,
+    paperclipHome,
+    async paperclip(connection = 1) {
+      let browser = connections.get(connection)
+      if (!browser) {
+        browser = await connect(firstPort + connection, START_TIMEOUT)
+        connections.set(connection, browser)
+      }
+      return findPage(browser, (url) => url.startsWith('http'), START_TIMEOUT)
+    },
+    hasConnection: async () => connections.size > 0 || (await app.invoke<{ hasCurrentConnection: boolean }>('launcher_state')).hasCurrentConnection,
+    invoke: <T>(command: string, args: Record<string, unknown> = {}) =>
+      shell.evaluate(([command, args]) => (window as unknown as TauriWindow).__TAURI_INTERNALS__.invoke(command, args), [command, args] as const) as Promise<T>,
+  }
+
+  const close = async () => {
+    for (const browser of connections.values()) await browser.close().catch(() => {})
+    // Quitting from inside lets the app end its server and PostgreSQL; the page goes away before it could answer.
+    await shell.evaluate(() => void (window as unknown as TauriWindow).__TAURI_INTERNALS__.invoke('menu_action', { id: 'app.quit' })).catch(() => {})
+    await shellBrowser.close().catch(() => {})
+    if (!(await exited(child, 30_000)) && child.pid) execFileSync('taskkill', ['/pid', String(child.pid), '/T', '/F'])
+  }
+  return { app, close }
+}
+
+export const test = base.extend<{ shell: Page; screenshotOnFailure: void }, { app: App }>({
+  app: [
+    async ({}, use, workerInfo) => {
+      const { app, close } = await launch(workerInfo.workerIndex)
+      try {
+        await use(app)
+      } finally {
+        await close()
+      }
+    },
+    { scope: 'worker', timeout: 180_000 },
+  ],
+  shell: async ({ app }, use) => use(app.shell),
+  // The pages belong to the app, not to Playwright, so its own screenshot option does not reach them.
+  screenshotOnFailure: [
+    async ({ app }, use, testInfo) => {
+      await use()
+      if (testInfo.status === testInfo.expectedStatus) return
+      await testInfo.attach('shell', { body: await app.shell.screenshot(), contentType: 'image/png' })
+      if (await app.hasConnection()) await testInfo.attach('paperclip', { body: await (await app.paperclip()).screenshot(), contentType: 'image/png' })
+    },
+    { auto: true },
+  ],
+})
+
+export { expect } from '@playwright/test'

@@ -5,6 +5,7 @@ use anyhow::{Result, bail};
 pub const USER_DATA_DIR_ENV: &str = "PAPERCLIPDESK_USER_DATA_DIR";
 pub const PAPERCLIP_HOME_ENV: &str = "PAPERCLIP_HOME";
 pub const REQUIRE_ISOLATED_DATA_ENV: &str = "PAPERCLIPDESK_REQUIRE_ISOLATED_DATA";
+pub const REMOTE_DEBUGGING_PORT_ENV: &str = "PAPERCLIPDESK_REMOTE_DEBUGGING_PORT";
 
 const APP_DIR: &str = "Paperclip";
 
@@ -117,9 +118,33 @@ pub fn assert_isolated(env: &DataEnv, user_data: &Path, paperclip_home: &Path, p
     Ok(())
 }
 
+/// The first port of the DevTools protocol an end-to-end test drives the webviews over. Any process on the machine could
+/// call the app's commands through it, so only a run with isolated data may open it.
+pub fn remote_debugging_port(env: &DataEnv, value: Option<&str>) -> Result<Option<u16>> {
+    let Some(value) = value.map(str::trim).filter(|value| !value.is_empty()) else {
+        return Ok(None);
+    };
+    if !env.require_isolated_data {
+        bail!("{REMOTE_DEBUGGING_PORT_ENV} requires {REQUIRE_ISOLATED_DATA_ENV}=1.");
+    }
+    match value.parse::<u16>() {
+        Ok(port) if port > 0 => Ok(Some(port)),
+        _ => bail!("{REMOTE_DEBUGGING_PORT_ENV} must be a port number, got {value}."),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn remote_debugging_needs_isolated_data() {
+        let isolated = isolated(r"D:\test\user-data", r"D:\test\paperclip-home");
+        assert_eq!(remote_debugging_port(&isolated, Some("9400")).unwrap(), Some(9400));
+        assert_eq!(remote_debugging_port(&isolated, None).unwrap(), None);
+        assert!(remote_debugging_port(&isolated, Some("port")).is_err());
+        assert!(remote_debugging_port(&DataEnv::default(), Some("9400")).is_err());
+    }
 
     const HOME: &str = r"C:\Users\example";
     const ROAMING: &str = r"C:\Users\example\AppData\Roaming";

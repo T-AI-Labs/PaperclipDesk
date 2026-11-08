@@ -44,7 +44,7 @@ German: they are the keys of the translations, see [Translations](#translations)
 | Host | Tauri 2 (Rust) in `src-tauri`, WebView2, `unstable` feature for several webviews in one window |
 | UI | React 19, TypeScript, Vite, in `ui` |
 | UI kit | shadcn/ui on Radix, Tailwind v4 |
-| Tests | `cargo test` (host); the UI is type-checked and linted with oxlint |
+| Tests | `cargo test` (host); the UI is type-checked and linted with oxlint; Playwright drives the built app end to end |
 
 ## Commands
 
@@ -52,6 +52,7 @@ German: they are the keys of the translations, see [Translations](#translations)
 npm run dev                 # the app from source, with hot reload
 npm run playground          # the shell in the browser against a fake host, for design decisions; see below
 npm run check               # clippy, Rust tests, UI build, lint: run it before every commit
+npm run e2e                 # the end-to-end tests against target/release/paperclipdesk.exe; run npm run build first, see below
 npm run build               # release build without an installer
 npm run dist                # release build with the NSIS installer
 npm run app:install         # build and copy to %LOCALAPPDATA%\PaperclipDesk, with a Start menu entry
@@ -96,6 +97,7 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
 | `ui/src/lib/client.ts` | Every command and type the shell shares with the host |
 | `ui/playground.html`, `ui/src/playground` | The design playground: the real shell in the browser, a fake host answering its commands, states to switch between and menu variants to compare |
 | `scripts` | Staging and packing the server, the local install script |
+| `e2e` | The end-to-end tests: `app.ts` starts the built app with data of its own and hands the tests its webviews |
 | `templates` | Company packages of PaperclipDesk's own, e.g. `youtube-channel`; `ui/src/panels/own.ts` bundles every folder with a `COMPANY.md` into the app, and the template page lists it under the source PaperclipDesk. A folder whose category is not in `own.ts` shows as Business |
 | `release-notes` | One file per app version; the release workflow publishes it |
 
@@ -168,6 +170,19 @@ Environment variables move the data. **Use them for every test run**, so a test 
 | `PAPERCLIPDESK_USER_DATA_DIR` | Absolute path for settings, connections, logs and browser profiles |
 | `PAPERCLIP_HOME` | Absolute path for the server's data |
 | `PAPERCLIPDESK_REQUIRE_ISOLATED_DATA=1` | Refuses to start unless both paths above are set and neither is a real installation |
+| `PAPERCLIPDESK_REMOTE_DEBUGGING_PORT` | Opens the webviews to the DevTools protocol: the shell on this port, each connection's browser profile on the next ones in the order they open. Only together with `PAPERCLIPDESK_REQUIRE_ISOLATED_DATA=1` |
+
+## End-to-end tests
+
+`npm run e2e` runs Playwright against the real app: `e2e/app.ts` starts `target/release/paperclipdesk.exe` with fresh
+data under `%TEMP%\paperclipdesk-e2e`, German texts and no update check, and connects over the DevTools protocol to the
+shell and, once a connection is open, to its Paperclip webview. The data stays there until the next run. One app serves
+the whole run, so the tests in a file run in order and build on each other; they fill the local server themselves,
+through the app where that is what they test and through Paperclip's API to check the result. A failing test attaches
+screenshots of both webviews to the report in `e2e/playwright-report`.
+
+What lies outside the webviews is out of reach: the tray, Windows dialogs and the system browser. Whether keys sent over
+the protocol reach `shortcuts.rs` is untried. A screenshot shows one webview, never the shell drawn over Paperclip.
 
 ## Translations
 

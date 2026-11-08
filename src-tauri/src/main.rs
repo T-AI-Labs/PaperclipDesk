@@ -660,6 +660,7 @@ async fn get_about(client: Shared<'_>) -> Result<About, String> {
 fn main() -> anyhow::Result<()> {
     let env = DataEnv::from_process();
     let paths = DataPaths::resolve(&env)?;
+    let remote_debugging_port = paths::remote_debugging_port(&env, std::env::var(paths::REMOTE_DEBUGGING_PORT_ENV).ok().as_deref())?;
     let _log_guard = init_logging(&paths.log_dir())?;
     tracing::info!(version = env!("CARGO_PKG_VERSION"), user_data = %paths.user_data.display(), paperclip_home = %paths.paperclip_home.display(), "starting");
 
@@ -680,7 +681,7 @@ fn main() -> anyhow::Result<()> {
         .manage(updater::PendingUpdate::default())
         .setup(move |app| {
             alerts::connect(app.handle().clone());
-            let client = Client::new(app.handle().clone(), paths);
+            let client = Client::new(app.handle().clone(), paths, remote_debugging_port);
             app.manage(Arc::clone(&client));
             client.start();
             tray::sync(app.handle(), client.settings.lock().unwrap().show_tray);

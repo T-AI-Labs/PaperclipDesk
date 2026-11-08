@@ -51,6 +51,9 @@ const OPEN_COMPANY_PAGE: &str = "path => fetch('/api/companies').then(r => r.jso
 const COMMAND_PALETTE: &str = "action => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })); if (action) setTimeout(() => document.querySelector(`[cmdk-item][data-value^=\"${action}\"]`)?.click(), 300); }";
 /// Paperclip keeps a light or dark mode chosen in its own menu; without one it follows the colour scheme the app gives the webview.
 const PAPERCLIP_THEME_KEY: &str = "paperclip.theme";
+const SHELL_PROFILE: &str = "launcher";
+/// What wry passes when a webview names no browser arguments of its own: no mini menu and no SmartScreen.
+const WRY_DEFAULT_BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
 const INSECURE_HTTP_NOT_CONFIRMED: &str = "HTTP-Remotes erfordern die Bestätigung, dass du eine unsichere Verbindung zulassen möchtest.";
 /// How long a dev build waits for Vite before it loads the page anyway.
 #[cfg(dev)]
@@ -236,10 +239,13 @@ pub struct Client {
     companies: Mutex<Option<companies::Known>>,
     /// Bumped whenever the app itself moves Paperclip to another company, so a list read before that does not undo it.
     companies_generation: AtomicU64,
+    remote_debugging_port: Option<u16>,
+    /// The browser profiles in the order their ports follow the first one; the shell's comes first.
+    debugged_profiles: Mutex<Vec<String>>,
 }
 
 impl Client {
-    pub fn new(handle: AppHandle, paths: DataPaths) -> Arc<Self> {
+    pub fn new(handle: AppHandle, paths: DataPaths, remote_debugging_port: Option<u16>) -> Arc<Self> {
         let settings = settings::load(&settings::file_path(&paths.user_data));
         i18n::set(&settings.language);
         Arc::new(Self {
@@ -266,7 +272,21 @@ impl Client {
             bar_in_full_screen: AtomicBool::new(false),
             companies: Mutex::default(),
             companies_generation: AtomicU64::new(0),
+            remote_debugging_port,
+            debugged_profiles: Mutex::new(vec![SHELL_PROFILE.into()]),
         })
+    }
+
+    /// A webview of a test run with remote debugging listens on the port of its browser profile. WebView2 refuses a profile
+    /// whose browser still runs with other arguments, so a profile keeps its port when its connection opens again.
+    fn browser_args(&self, profile: &str) -> Option<String> {
+        let first = self.remote_debugging_port?;
+        let mut profiles = self.debugged_profiles.lock().unwrap();
+        let index = profiles.iter().position(|known| known == profile).unwrap_or_else(|| {
+            profiles.push(profile.to_owned());
+            profiles.len() - 1
+        });
+        Some(format!("{WRY_DEFAULT_BROWSER_ARGS} --remote-debugging-port={}", first + index as u16))
     }
 
     pub fn handle(&self) -> &AppHandle {
@@ -758,8 +778,8 @@ impl Client {
         let config = self.handle.config().app.windows.iter().find(|w| w.label == WINDOW_LABEL).expect("main window in tauri.conf.json");
         let window = WindowBuilder::from_config(&self.handle, config)?.build()?;
         // Its own browser profile under the app's data, so a run with moved data shares nothing with an installed one.
-        let profile = self.paths.webview_data.join("launcher");
-        add_shell(&window, config.url.clone(), profile)?;
+        let profile = self.paths.webview_data.join(SHELL_PROFILE);
+        add_shell(&window, config.url.clone(), profile, self.browser_args(SHELL_PROFILE))?;
         if let Some(shell) = self.handle.get_webview(LAUNCHER_LABEL) {
             shortcuts::watch(&shell, self.handle.clone());
         }
@@ -988,6 +1008,10 @@ impl Client {
                     webview.state::<Arc<Client>>().follow_route(webview.label());
                 }
             });
+        let builder = match self.browser_args(&connection.partition) {
+            Some(args) => builder.additional_browser_args(&args),
+            None => builder,
+        };
         let size = window.inner_size()?.to_logical::<f64>(window.scale_factor()?);
         let webview = window.add_child(builder, LogicalPosition::new(0.0, 0.0), LogicalSize::new(size.width.max(1.0), size.height.max(1.0)))?;
         let handle = self.handle.clone();
@@ -1738,13 +1762,20 @@ fn webview_hwnd(window: &Window) -> isize {
 
 /// The shell webview; see-through, so that only its menu covers Paperclip while one is open. A dev build loads its pages from Vite,
 /// which may still be starting (or answer 500 while it bundles); the webview shows a loading page until Vite answers.
-fn add_shell(window: &Window, url: WebviewUrl, profile: std::path::PathBuf) -> tauri::Result<()> {
+fn add_shell(window: &Window, url: WebviewUrl, profile: std::path::PathBuf, browser_args: Option<String>) -> tauri::Result<()> {
     let size = window.inner_size()?.to_logical::<f64>(window.scale_factor()?);
     let (position, size) = (LogicalPosition::new(0.0, 0.0), LogicalSize::new(size.width, size.height));
+    let builder = |url| {
+        let builder = WebviewBuilder::new(LAUNCHER_LABEL, url).transparent(true).data_directory(profile);
+        match browser_args {
+            Some(args) => builder.additional_browser_args(&args),
+            None => builder,
+        }
+    };
     #[cfg(dev)]
     if let Some(dev_url) = window.app_handle().config().build.dev_url.clone() {
         let waiting = WebviewUrl::External(tauri::Url::parse(LOADING_PAGE).expect("loading page is a valid data URL"));
-        let webview = window.add_child(WebviewBuilder::new(LAUNCHER_LABEL, waiting).transparent(true).data_directory(profile), position, size)?;
+        let webview = window.add_child(builder(waiting), position, size)?;
         std::thread::spawn(move || {
             let deadline = Instant::now() + DEV_SERVER_WAIT;
             while Instant::now() < deadline && ureq::get(dev_url.as_str()).call().is_err() {
@@ -1756,5 +1787,5 @@ fn add_shell(window: &Window, url: WebviewUrl, profile: std::path::PathBuf) -> t
         });
         return Ok(());
     }
-    window.add_child(WebviewBuilder::new(LAUNCHER_LABEL, url).transparent(true).data_directory(profile), position, size).map(|_| ())
+    window.add_child(builder(url), position, size).map(|_| ())
 }
