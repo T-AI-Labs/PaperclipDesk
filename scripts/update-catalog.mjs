@@ -1,7 +1,7 @@
 // Reads Paperclip's catalog of ready-made companies from GitHub into ui/src/panels/templates.json:
 // the agents with their hierarchy, the teams, the skills and the inputs of every template, and the stars
 // of the repository each one was generated from. Then the free templates of clipmart.ai into clipmart.json, the
-// collections of agents and skills into collections.json and the icons of all of them into icons.json.
+// collections of agents and skills into collections.json and Clipmart's icon into icons.json.
 // The app ships the snapshots; at run time it fetches only the files of a collection's agents and skills a new company takes,
 // and for a live collection the agents its default branch added or changed since.
 //
@@ -335,17 +335,14 @@ for (const collection of COLLECTIONS) {
 }
 writeFileSync(COLLECTIONS_OUT, `${JSON.stringify({ date: new Date().toISOString().slice(0, 10), collections }, null, 1)}\n`);
 
-// The icons the template page shows: the avatar of each source's owner on GitHub and Clipmart's own. They are shipped
-// with the app, so opening the page asks no one for them.
+// Clipmart's icon, shipped with the app, so opening the template page asks no one for it.
 const ICONS_OUT = join(root, "ui", "src", "panels", "icons.json");
 async function dataUrl(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return `data:${response.headers.get("content-type")?.split(";")[0] ?? "image/png"};base64,${Buffer.from(await response.arrayBuffer()).toString("base64")}`;
 }
-const owners = [...new Set([...templates.map((template) => template.source), ...collections.map((collection) => collection.id)].map((repository) => repository.split("/")[0]))].sort();
 const clipmartIcon = /<link rel="icon" href="(\/icon[^"]*)"[^>]*type="image\/png"/.exec(clipmartHtml)?.[1];
 if (!clipmartIcon) throw new Error(`${CLIPMART}: no icon found.`);
-const icons = { clipmart: await dataUrl(new URL(clipmartIcon, CLIPMART).href), owners: Object.fromEntries(await each(owners, async (owner) => [owner, await dataUrl(`https://github.com/${owner}.png?size=48`)], 8)) };
-writeFileSync(ICONS_OUT, `${JSON.stringify(icons, null, 1)}\n`);
-console.log(`[catalog] ${owners.length + 1} icons written to ${ICONS_OUT}`);
+writeFileSync(ICONS_OUT, `${JSON.stringify({ clipmart: await dataUrl(new URL(clipmartIcon, CLIPMART).href) }, null, 1)}\n`);
+console.log(`[catalog] Clipmart's icon written to ${ICONS_OUT}`);

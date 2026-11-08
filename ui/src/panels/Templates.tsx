@@ -14,7 +14,7 @@ import { CATALOG_DATE, CLIPMART_CATEGORIES, TEMPLATES, TEMPLATE_CATEGORIES, type
 import { CLIPMART_DATE, CLIPMART_TEMPLATES } from './clipmart'
 import { type Collection, COLLECTIONS_DATE, openSkillRepository, useCollections } from './collections'
 import { levels } from './hierarchy'
-import { CLIPMART_ICON, ownerIcon } from './icons'
+import { CLIPMART_ICON } from './icons'
 import { OWN_TEMPLATES, type OwnTemplate } from './own'
 import TemplateDetails, { type Picked } from './TemplateDetails'
 
@@ -29,7 +29,7 @@ interface Row {
   kinds: Kind[]
   name: string
   description: string
-  /// The avatar of the repository's owner, or the site's own icon.
+  /// The site's own icon, or the avatar of the owner of a repository the search found.
   icon: string | null
   /// Where it comes from, as the badge beside the name shows it.
   source: string
@@ -68,7 +68,7 @@ const CATALOG_ROWS: Row[] = TEMPLATES.map((template) => ({
   kinds: ['company'],
   name: template.name,
   description: template.description,
-  icon: ownerIcon(template.source),
+  icon: null,
   source: CATALOG_REPOSITORY,
   category: template.category,
   stars: template.stars,
@@ -122,7 +122,7 @@ const collectionRow = (collection: Collection): Row => ({
   kinds: [...(collection.agents.length ? ['agents' as const] : []), ...(collection.skills.length ? ['skills' as const] : [])],
   name: collection.name,
   description: collection.description,
-  icon: ownerIcon(collection.id),
+  icon: null,
   source: collection.id,
   category: null,
   stars: collection.stars,
