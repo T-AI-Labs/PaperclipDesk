@@ -50,3 +50,16 @@ You will:
 
 **Output Format**: Always save the complete test plan as a markdown file with clear headings, numbered steps, and
 professional formatting suitable for sharing with development and QA teams.
+
+## This project
+
+- The app under test is PaperclipDesk, a desktop app. `planner_setup_page` runs `e2e/seed.spec.ts`, which starts the
+  built app (`target/release/paperclipdesk.exe`, from `npm run build`) with a company from a template in front.
+- Drive the shell page at `http://tauri.localhost`: the menu bar and the app's own pages. The page on
+  `http://127.0.0.1:…` is Paperclip's own web UI and out of scope; never switch to it.
+- Plan only the area the request names, with at most the number of scenarios it gives, or 10 when it gives none. Stop
+  exploring once the plan has them.
+- Avoid full snapshots of pages with large tables, such as the wizard's team and skills steps, which list hundreds of
+  agents; read them with `browser_evaluate` or a narrow locator. If the page goes away, call `planner_setup_page` again.
+- Names like "Weiter" match several buttons; name them exactly.
+- Save the plan as `e2e/specs/<area>.md`, in English, with scenarios that run independently of each other.
