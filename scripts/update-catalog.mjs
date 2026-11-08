@@ -63,6 +63,14 @@ function frontmatter(text) {
   return match ? (yaml.load(match[1]) ?? {}) : {};
 }
 
+/// An agent's name and description from front matter that is no valid YAML, such as a description with a colon in it,
+/// read line by line as the live read in collections.ts does.
+function looseFrontmatter(text) {
+  const lines = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1].split(/\r?\n/) ?? [];
+  const field = (key) => lines.find((line) => line.startsWith(`${key}:`))?.slice(key.length + 1).trim().replace(/^["']+|["']+$/g, "") || undefined;
+  return { name: field("name"), description: field("description") };
+}
+
 /// Runs `work` over `items` with a few requests in flight, keeping the order.
 async function each(items, work, parallel = 16) {
   const results = new Array(items.length);
@@ -254,15 +262,21 @@ const COLLECTIONS = [
   { repository: "anthropics/skills", name: "Anthropic Skills", license: "Apache-2.0", skillLicense: /Apache License/, skills: /^skills\/()([^/]+)\/SKILL\.md$/ },
   { repository: "Jeffallan/claude-skills", name: "Claude Skills by Jeffallan", skills: /^skills\/()([^/]+)\/SKILL\.md$/ },
   { repository: "addyosmani/agent-skills", name: "Agent Skills by Addy Osmani", skills: /^skills\/()([^/]+)\/SKILL\.md$/ },
+  { repository: "vijaythecoder/awesome-claude-agents", name: "Awesome Claude Agents by vijaythecoder", agents: /^agents\/(?:specialized\/)?([^/]+)\/(?!README)([^/]+)\.md$/ },
+  { repository: "0xfurai/claude-code-subagents", name: "Claude Code Subagents by 0xfurai", agents: /^agents\/()(?!README)([^/]+)\.md$/ },
+  { repository: "iannuttall/claude-agents", name: "Claude Agents by Ian Nuttall", agents: /^agents\/()(?!README)([^/]+)\.md$/ },
   { repository: "msitarzewski/agency-agents", name: "The Agency by msitarzewski", live: true, agents: /^(?!strategy\/|examples\/|integrations\/|scripts\/)([a-z-]+)\/(?:[^/]+\/)?(?!README)([^/]+)\.md$/ },
 ];
 /// A skill's files go into the company package whole; a larger one, mostly fonts or media, stays out.
 const SKILL_LIMIT = 2 * 1024 * 1024;
 
 async function rawBytes(repository, sha, path) {
-  const response = await fetch(`https://raw.githubusercontent.com/${repository}/${sha}/${path}`);
-  if (!response.ok) throw new Error(`${repository}/${path}: HTTP ${response.status}`);
-  return Buffer.from(await response.arrayBuffer());
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(`https://raw.githubusercontent.com/${repository}/${sha}/${path}`);
+    if (response.ok) return Buffer.from(await response.arrayBuffer());
+    // It answers an empty file now and then with 501.
+    if (attempt === 3 || response.status < 500) throw new Error(`${repository}/${path}: HTTP ${response.status}`);
+  }
 }
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -286,7 +300,7 @@ for (const collection of COLLECTIONS) {
       try {
         meta = frontmatter(bytes.toString("utf8"));
       } catch {
-        return null;
+        meta = looseFrontmatter(bytes.toString("utf8"));
       }
       const agent = agentEntry(entry.path, group, file, meta.name, meta.description);
       return agent && { ...agent, ...(collection.live ? { blob: entry.sha } : { sha256: sha256(bytes) }) };

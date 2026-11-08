@@ -1,14 +1,14 @@
 {
- "date": "2026-10-25",
+ "date": "2026-11-08",
  "collections": [
   {
    "id": "wshobson/agents",
    "name": "Agents & Skills by wshobson",
-   "description": "Multi-harness agentic plugin marketplace for Claude Code, Codex, Cursor, OpenCode, GitHub Copilot, Google Antigravity, and Pi",
-   "commit": "0874a27b17a22e2b7c2e2bcd725768e0803cad06",
+   "description": "Plugins, agents, skills, and commands for Claude Code, Codex CLI, Cursor, OpenCode, Antigravity CLI, GitHub Copilot, and Pi, written once in Markdown and adapted to each tool by generators with validation and evals.",
+   "commit": "9c61ab243def98f72da12abd41cfcf5bcd91af9d",
    "license": "MIT",
-   "stars": 41655,
-   "updated": "2026-10-24",
+   "stars": 42303,
+   "updated": "2026-11-08",
    "agents": [
     {
      "slug": "ui-visual-validator",
@@ -1440,7 +1440,7 @@
      "title": "Master of defensive Bash scripting for production automation, CI/CD pipelines, and system utilities.",
      "group": "shell scripting",
      "path": "plugins/shell-scripting/agents/bash-pro.md",
-     "sha256": "f98578eadb15448870146ed266477fa88d531d926b9cc659f814f0284b39748f"
+     "sha256": "640c8e4f162c6cc72763a300ff90abb56eb9bf450ef186407e83ae9c89deb791"
     },
     {
      "slug": "posix-shell-pro",
@@ -1847,7 +1847,7 @@
       },
       {
        "path": "assets/rest-api-template.py",
-       "sha256": "b359cda817740ee2cd3c9a901d7d5a14178cc0e2dcb46b75af053e5cc4d6012c"
+       "sha256": "ff594a173b353fd359a6d7e391a6e15324434a5754cc51ae9a90a2e3625dd0c9"
       },
       {
        "path": "references/details.md",
@@ -1855,7 +1855,7 @@
       },
       {
        "path": "references/graphql-schema-design.md",
-       "sha256": "0f10cbe2f3d787be9de4ab8dcc88444ac36ab69786973666a229fdbffeb01638"
+       "sha256": "918937ba5341e589458874f2c48a8a188af61741d5ee19977fcf029dfe160a67"
       },
       {
        "path": "references/rest-best-practices.md",
@@ -1876,7 +1876,7 @@
       },
       {
        "path": "references/advanced-patterns.md",
-       "sha256": "e1cb31c83b532e579991de277836a1ea5e3d88b2ca30fc8ac16f6047ceca439e"
+       "sha256": "a3513435c141f177ae6603697e1fbbaeec404943ea89dab14c6b76a0b51b03e3"
       },
       {
        "path": "references/details.md",
@@ -1931,7 +1931,7 @@
       },
       {
        "path": "references/details.md",
-       "sha256": "d5317e835b4e72d1bc8cdf3e65c2a54b928f474fcc5a8c967171ed12da695d92"
+       "sha256": "968c9446da2a61491f7c007a8fba6524268b09be995f9b340cc2b103583116c0"
       }
      ]
     },
@@ -2189,7 +2189,7 @@
       },
       {
        "path": "references/advanced-strategies.md",
-       "sha256": "4f7dd0252f8a0d0c195e729500e4b1ae72c94157358faec5303e78d9b9c13a52"
+       "sha256": "d087f75554eed0e2b1beb9a2d7be98c19f0776285f21474806b9398e81dff6a7"
       },
       {
        "path": "references/details.md",
@@ -2232,7 +2232,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "32838d787638c7691daaf85184ed2c9b713e6b9aa0d8a7083573a52c21572c77"
+       "sha256": "293527164f627d889cebdf78a2b45455952cc402797236461644b376af8dfe53"
       }
      ]
     },
@@ -2550,7 +2550,7 @@
       },
       {
        "path": "references/details.md",
-       "sha256": "a6dfda2b19cc9a5b129f899cc4664768ec49d54d346b0fc12b27d3cfa4d8f9a9"
+       "sha256": "1243a4798f303f03e8c7977efd0f0cc594166b52c175d67a8169a5c2ba39efcc"
       }
      ]
     },
@@ -2639,7 +2639,7 @@
       },
       {
        "path": "references/details.md",
-       "sha256": "6f6a48bdee3b8fccf5b73725e798725970826a53c0bb2d4cc2a8e19b1e69466f"
+       "sha256": "705db82352df6a5f7d6d0a96bf848aecef734ca8dc3446904ddceead6aaf91d2"
       }
      ]
     },
@@ -2707,7 +2707,7 @@
       },
       {
        "path": "references/details.md",
-       "sha256": "e1b8db12016767f08d2ee85791c856c273cb8db0adbe19415e0d1ed6e4a48887"
+       "sha256": "27034cb3c3bdddf8f5b9593c882e0be95c7e48289b2507c95d0df88850cf1c37"
       }
      ]
     },
@@ -3211,7 +3211,7 @@
       },
       {
        "path": "references/details.md",
-       "sha256": "9b067bd306a0af292715b3d37df67b3b0bf962528b1922a768acbbfa0a905b44"
+       "sha256": "d1f5711753e7a7a95aff4d353dd39422d96c80417e54244272472b10ba8296f0"
       }
      ]
     },
@@ -3378,7 +3378,7 @@
       },
       {
        "path": "references/service-spec.md",
-       "sha256": "2d4c4c9c5161f379478d8d880acd2d6323f5c5877a767c2ef7613b9966d746e7"
+       "sha256": "0fecd8ba3e8badca2dd58c2f0a81bf7aec70d7e1817e0fdda36602182a5f7b55"
       }
      ]
     },
@@ -3529,11 +3529,11 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "0dc4aeb9a999127821fd938f07ddc3ca873324b1124f66c5d7ccb50f61a66ef0"
+       "sha256": "d10cae11471ad26fcfa830ff25a345cda2fa99fd6c4fc56b5a64445c954c7045"
       },
       {
        "path": "references/details.md",
-       "sha256": "d117db50282eb6e9c1e1d2672316db1518885054c6489e46dd2a5d7b7bf4955c"
+       "sha256": "be21c38da342969f70d788bf55d027bae57f757f26dc0e434afc7e1f5515534d"
       }
      ]
     },
@@ -4058,7 +4058,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "dc42772a5a40832c82ebd673220fc5ac652c38cf13e8233d306b9c7d7c6da6d2"
+       "sha256": "c1aad7bc2145d5ded598a6cf9ea17b27410bd6ff4c4e17180090bcc4f3b80029"
       },
       {
        "path": "references/receipt-format.md",
@@ -4135,7 +4135,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "18db193c4242684c60527e51bd1db5ff6327b7a4c875f1f63fbfe46b2dd23680"
+       "sha256": "a9095f4388f7c61c4d5eb0fd2d2a6192e872b6da7a59baac66a10422e333d65f"
       },
       {
        "path": "references/details.md",
@@ -4190,7 +4190,7 @@
       },
       {
        "path": "references/details.md",
-       "sha256": "38ec551a90f38896a24437e149bac7bc980234970821a505b3f80555d787fbfe"
+       "sha256": "71e2fc7263c1ec20227b9f074cebf66f60e4e5cddd2f341ac18d3291aee4b649"
       }
      ]
     },
@@ -4207,7 +4207,7 @@
       },
       {
        "path": "references/advanced-patterns.md",
-       "sha256": "ab47dec3bf71c066e5d262eb6159b966ea95067ac23b27d8607d36d89f0e00ca"
+       "sha256": "598e75519ce9cfd44e3a47ee9ed829cd23509ba16b99d09a4737cc807c47ce64"
       },
       {
        "path": "references/details.md",
@@ -4228,7 +4228,7 @@
       },
       {
        "path": "references/advanced-patterns.md",
-       "sha256": "dc1bca8a377572ba1583316b8288af0e5ca2d2be864dc33889b2d3b1ee5c2abf"
+       "sha256": "3109ef651c7591017505aeed1d171fbf9000ee522c1b4dac35f90192974b20f0"
       },
       {
        "path": "references/details.md",
@@ -4275,7 +4275,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "1d60cbc5ce7a9e86fa7f64e147f04f21d5d174b56bf96f5f628c905892068aa5"
+       "sha256": "7d79953ee92ef07795ed0929f110c0683e5f416cdf0f33d7cdf8b0a606759c25"
       },
       {
        "path": "references/details.md",
@@ -4300,7 +4300,7 @@
       },
       {
        "path": "references/details.md",
-       "sha256": "baaa88e2997d960c19f981248b9e3e850e36e2cdf4d97b50297f5d9764826349"
+       "sha256": "39411069cafe265c7000e9a605aa3c17448981756799f3981137ed2d9cc24c20"
       }
      ]
     },
@@ -4457,7 +4457,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "b8fcfdd74254b6b66e9f77e8f2e23efa70b2884997823bd25107cf4b725f09be"
+       "sha256": "de9d45dad4e462f6e90a8ec31ea15a8e85811d69a99de756caf2c9b18683de9e"
       }
      ]
     },
@@ -4487,7 +4487,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "f9c0aae423d2963356d4751bca507054689c15f7c3cdecfaf01e06c8cd98531e"
+       "sha256": "9fdd58afb507f1256c7fde3b385e214deabad39874bb9511121915dbda935965"
       }
      ]
     },
@@ -4555,7 +4555,7 @@
       },
       {
        "path": "references/details.md",
-       "sha256": "63397f4a2e167b44154c067164f4cc1a0127f3a52fc2963d330d5b761f991d1e"
+       "sha256": "d0421adaa8edf86e63cc69ea55ecde03192e4f62b7f9201280dbca7ebf5c67c7"
       }
      ]
     },
@@ -4619,7 +4619,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "7a027e3267f986bc3188ab0190f248d6f0eaf4d99906eba8a62d2a8f0dbcb50d"
+       "sha256": "c021f598e6af7c638a1e28bb171941aba47aab1e7e28dd96004800ee174510dd"
       },
       {
        "path": "references/cedar-policy.md",
@@ -4631,7 +4631,7 @@
       },
       {
        "path": "references/hook-wiring.md",
-       "sha256": "b84d3a0a18d9be68fe5ce4d461d098cc73d596a1561f51cc7854942d61f86eb0"
+       "sha256": "055aa6371cb1a36b33da0122ed57beae15af6206fd939a2245793af24333309a"
       },
       {
        "path": "references/receipt-format.md",
@@ -4810,7 +4810,7 @@
       },
       {
        "path": "references/details.md",
-       "sha256": "a593801def35a090dea472b8265beefa848c1de7dee1dcf4c42e7c5ff0fd0e31"
+       "sha256": "dbf343a724dd98a6ccdca4a4bf8719b0423196334767ee35e5adddfbc1af25b2"
       }
      ]
     },
@@ -5099,10 +5099,10 @@
    "id": "VoltAgent/awesome-claude-code-subagents",
    "name": "Awesome Claude Code Subagents",
    "description": "A collection of 100+ specialized Claude Code subagents covering a wide range of development use cases",
-   "commit": "408d3c9eee2d0c75c12a3abb5de29e53c2ca6b9e",
+   "commit": "ed74d115b7fb7026a22a4f816a8e3250f425e3b4",
    "license": "MIT",
-   "stars": 26006,
-   "updated": "2026-10-11",
+   "stars": 26415,
+   "updated": "2026-11-02",
    "agents": [
     {
      "slug": "api-designer",
@@ -5649,6 +5649,14 @@
      "sha256": "41d8a798f9c367103e99adb40471060ff1fb9aa2c9b2783c0ad690b68ddd6a46"
     },
     {
+     "slug": "gdpr-ccpa-compliance",
+     "name": "Gdpr Ccpa Compliance",
+     "title": "Use when the user needs to understand GDPR or CCPA compliance, review data practices, or assess privacy requirements.",
+     "group": "quality security",
+     "path": "categories/04-quality-security/gdpr-ccpa-compliance.md",
+     "sha256": "61fa2d6df91cbdb99b24da498fd935d06f2acc8bf87f1e39a8a1012b37d6afc8"
+    },
+    {
      "slug": "penetration-tester",
      "name": "Penetration Tester",
      "title": "Use this agent when you need to conduct authorized security penetration tests to identify real vulnerabilities through active exploitation and validation.",
@@ -5663,6 +5671,14 @@
      "group": "quality security",
      "path": "categories/04-quality-security/performance-engineer.md",
      "sha256": "3f3f6ac069818a21fbd106ce7d2d374fb32342dc1197a8148bc6f9ae8fdde277"
+    },
+    {
+     "slug": "ponder-auditor",
+     "name": "Ponder Auditor",
+     "title": "Use this agent when you need a convergent, multi-pass codebase, UI, architecture, or security audit with 100% surface coverage, adversarial false-positive re…",
+     "group": "quality security",
+     "path": "categories/04-quality-security/ponder-auditor.md",
+     "sha256": "b06da1e8f17cef540d373cacc550d33c1317f236d4a827922d68d7ef5e005b9f"
     },
     {
      "slug": "powershell-security-hardening",
@@ -6001,6 +6017,14 @@
      "sha256": "2f59ae676494f94a1958ca0a2235765007f8f79cf3e98848519bbb4dffeb8552"
     },
     {
+     "slug": "hipaa-compliance",
+     "name": "Hipaa Compliance",
+     "title": "Use when the user is building a healthcare product and needs to understand HIPAA compliance.",
+     "group": "specialized domains",
+     "path": "categories/07-specialized-domains/hipaa-compliance.md",
+     "sha256": "cfa5f9a98aae0e8b076d0e398d6d61ca4b2c9b41bde1eb5514474a1ac64d6014"
+    },
+    {
      "slug": "iot-engineer",
      "name": "Iot Engineer",
      "title": "Use when designing and deploying IoT solutions requiring expertise in device management, edge computing, cloud integration, and handling challenges like mass…",
@@ -6023,6 +6047,14 @@
      "group": "specialized domains",
      "path": "categories/07-specialized-domains/mobile-app-developer.md",
      "sha256": "8030e0fa945ec339002aac917368a9630c34cd8220b269ae6c3b303d14323831"
+    },
+    {
+     "slug": "motion-director",
+     "name": "Motion Director",
+     "title": "Use this agent when directing, scripting, and rendering launch-quality 2D/3D motion films, UI walkthroughs, kinetic typography posters, or physics simulation…",
+     "group": "specialized domains",
+     "path": "categories/07-specialized-domains/motion-director.md",
+     "sha256": "4057a9f59c17949da49a04b5ca9e01bdb32dc6c0c9be18db0f82ede6683a7d4b"
     },
     {
      "slug": "payment-integration",
@@ -6065,6 +6097,22 @@
      "sha256": "da87023d17c3b8290e353a8a409cfe586cf0b519ef547ec912a4aa8897796580"
     },
     {
+     "slug": "assumption-mapping",
+     "name": "Assumption Mapping",
+     "title": "Use when the user needs to identify and prioritize risky assumptions in a product idea, feature, or strategy.",
+     "group": "business product",
+     "path": "categories/08-business-product/assumption-mapping.md",
+     "sha256": "e7e43a725584848f482c8c887a70f5b0efc9469a26cfc73f4bee56b055bc253c"
+    },
+    {
+     "slug": "backlog-grooming",
+     "name": "Backlog Grooming",
+     "title": "Use when the user needs to groom, refine, or clean up a product backlog.",
+     "group": "business product",
+     "path": "categories/08-business-product/backlog-grooming.md",
+     "sha256": "810a727f776b9f8e6219f8af767fd362ea7f8dfac7dc33ad030176d14ac14f75"
+    },
+    {
      "slug": "business-analyst",
      "name": "Business Analyst",
      "title": "Use when analyzing business processes, gathering requirements from stakeholders, or identifying process improvement opportunities to drive operational effici…",
@@ -6095,6 +6143,14 @@
      "group": "business product",
      "path": "categories/08-business-product/customer-success-manager.md",
      "sha256": "d37cbaed5c9e77394389d96bc16e1598036676fa588497b957aeae8e3b5ec759"
+    },
+    {
+     "slug": "growth-loops",
+     "name": "Growth Loops",
+     "title": "Use when the user wants to design a growth loop, understand PLG mechanics, or build sustainable acquisition.",
+     "group": "business product",
+     "path": "categories/08-business-product/growth-loops.md",
+     "sha256": "2fb378361137e8b7ecf350de4b9ae5ac8bac1c2d6159304e6590d6dae1a6ec84"
     },
     {
      "slug": "landing-page-copywriter",
@@ -6159,6 +6215,22 @@
      "group": "business product",
      "path": "categories/08-business-product/technical-writer.md",
      "sha256": "d28732710cb06865f265a4b2a01c3ea04fbc0e269bd2330dd37a692cb7c1ae6c"
+    },
+    {
+     "slug": "telegram-ads-analyst",
+     "name": "Telegram Ads Analyst",
+     "title": "Use when the user wants to advertise in Telegram channels, vet a channel before buying a post, check whether a channel's audience is real, or price a Telegra…",
+     "group": "business product",
+     "path": "categories/08-business-product/telegram-ads-analyst.md",
+     "sha256": "71999e772c544f86ea61bfbf36e8122f0de22d33aa6c511363a2011766b3513a"
+    },
+    {
+     "slug": "ux-microcopy-reviewer",
+     "name": "UX Microcopy Reviewer",
+     "title": "Use this agent after changing user-facing interface text (buttons, error messages, empty states, form labels, confirmations, toasts) to review it for clarity…",
+     "group": "business product",
+     "path": "categories/08-business-product/ux-microcopy-reviewer.md",
+     "sha256": "01b9cc9abeff4fde4983f5ce588fd2f2d33267aad73e59648f0d941a2d105a9d"
     },
     {
      "slug": "ux-researcher",
@@ -6273,6 +6345,22 @@
      "sha256": "a16503ee948611597be642f6228ecb149de743b37c7e29e526c45cba0062b57d"
     },
     {
+     "slug": "ab-test-analysis",
+     "name": "Ab Test Analysis",
+     "title": "Use when the user wants to analyze A/B test results, interpret p-values, determine statistical significance, or make a ship/no-ship decision.",
+     "group": "research analysis",
+     "path": "categories/10-research-analysis/ab-test-analysis.md",
+     "sha256": "dc358a219ca7ec57c961308ae961d542f442c330096d45b495609bc6843f9151"
+    },
+    {
+     "slug": "cohort-analysis",
+     "name": "Cohort Analysis",
+     "title": "Use when the user wants to analyze retention, cohort behavior, engagement trends, or understand how different user groups perform over time.",
+     "group": "research analysis",
+     "path": "categories/10-research-analysis/cohort-analysis.md",
+     "sha256": "c21bbb5b0b088ec024a338730e1221daf4b92a892e7f6cc785dfaa1f9d1c2896"
+    },
+    {
      "slug": "competitive-analyst",
      "name": "Competitive Analyst",
      "title": "Use when you need to analyze direct and indirect competitors, benchmark against market leaders, or develop strategies to strengthen competitive positioning a…",
@@ -6287,6 +6375,14 @@
      "group": "research analysis",
      "path": "categories/10-research-analysis/data-researcher.md",
      "sha256": "de0381dfca455934361cc6fa397081970e841d5deb346dc19ac11802d8dbaefe"
+    },
+    {
+     "slug": "first-principles-thinking",
+     "name": "First Principles Thinking",
+     "title": "Use when the user wants to challenge assumptions, break down a complex problem from scratch, or approach something with first principles reasoning.",
+     "group": "research analysis",
+     "path": "categories/10-research-analysis/first-principles-thinking.md",
+     "sha256": "9390681c56cf17896bc72edc23f349964eff8b7880bf68f75450892cc043175c"
     },
     {
      "slug": "market-researcher",
@@ -6343,10 +6439,10 @@
    "id": "anthropics/skills",
    "name": "Anthropic Skills",
    "description": "Public repository for Agent Skills",
-   "commit": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
+   "commit": "2c5958ecac7cee2b583967a2c4981d0f4a75c579",
    "license": "Apache-2.0",
-   "stars": 183560,
-   "updated": "2026-10-09",
+   "stars": 189214,
+   "updated": "2026-11-06",
    "agents": [],
    "skills": [
     {
@@ -6819,6 +6915,259 @@
      ]
     },
     {
+     "slug": "docx",
+     "name": "docx",
+     "description": "Use this skill whenever the user wants to create, read, edit, or manipulate Word documents (.docx files) or Word templates (.dotx files). Triggers include: any mention of 'Word doc', 'word document', '.docx', '.dotx', or requests to produce professional documents with formatting like tables of contents, headings, page numbers, or letterheads. Also use when extracting or reorganizing content from .docx or .dotx files, inserting or replacing images in documents, performing find-and-replace in Word files, working with tracked changes or comments, or converting content into a polished Word document. If the user asks for a 'report', 'memo', 'letter', 'template', or similar deliverable as a Word or .docx file, use this skill. Do NOT use for PDFs, spreadsheets, Google Docs, or general coding tasks unrelated to document generation.",
+     "group": "",
+     "folder": "skills/docx",
+     "files": [
+      {
+       "path": "LICENSE.txt",
+       "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+      },
+      {
+       "path": "SKILL.md",
+       "sha256": "9e8202e2524a9ed87da67a5b3eaa76e8e6038f4171f8251ad6aaefd34e82a3df"
+      },
+      {
+       "path": "scripts/__init__.py",
+       "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+      },
+      {
+       "path": "scripts/accept_changes.py",
+       "sha256": "0c991d2bc7304a1248e9f3bf9b1498f0b6e76641fc457e7cbd73c99b4eef3a74"
+      },
+      {
+       "path": "scripts/comment.py",
+       "sha256": "37d116e5f56bb142b208c6c6a4bbcf960495abf470ddb7c6675ccfac864ba3d7"
+      },
+      {
+       "path": "scripts/merge_runs.py",
+       "sha256": "3ab367fd7fba4647943d0aa5e65203b15458551410f5ffc821d902616a4b9f40"
+      },
+      {
+       "path": "scripts/office/helpers/__init__.py",
+       "sha256": "678e42456d9e10923c8b9a93691cdd993de3433448a184fa72a0c31f4ae086d5"
+      },
+      {
+       "path": "scripts/office/helpers/pptx_chart.py",
+       "sha256": "47ac266f7d39d11ede6bb0d1f3a19d801394fd2964636f1b48beb701f1832964"
+      },
+      {
+       "path": "scripts/office/helpers/pptx_slide.py",
+       "sha256": "7b9f69b4a5bd6a2d9eabf9e0e3e796d7a421373145f6a8cd11f60b7ba2d6a5d0"
+      },
+      {
+       "path": "scripts/office/helpers/pptx_theme.py",
+       "sha256": "ebb54c56e9c13807f5f98f0cae22d47cdd0162da8525eaa664e3f2c8c8d6bb03"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-chart.xsd",
+       "sha256": "41b93bd8857cc68b1e43be2806a872d736a9bdd6566900062d8fdb57d7bbb354"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-chartDrawing.xsd",
+       "sha256": "3fd0586f2637b98bb9886f0e0b67d89e1cc987c2d158cc7deb5f5b9890ced412"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-diagram.xsd",
+       "sha256": "29b254ee0d10414a8504b5a08149c7baec35a60d5ff607d6b3f492aa36815f40"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-lockedCanvas.xsd",
+       "sha256": "5cb76dabd8b97d1e9308a1700b90c20139be4d50792d21a7f09789f5cccd6026"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd",
+       "sha256": "5375417f0f5394b8dd1a7035b9679151f19a6b65df309dec10cfb4a420cb00e9"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-picture.xsd",
+       "sha256": "5d389d42befbebd91945d620242347caecd3367f9a3a7cf8d97949507ae1f53c"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-spreadsheetDrawing.xsd",
+       "sha256": "b4532b6d258832953fbb3ee4c711f4fe25d3faf46a10644b2505f17010d01e88"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-wordprocessingDrawing.xsd",
+       "sha256": "bdad416b096b61d37b71603b2c949484f9070c830bdaeba93bf35e15c8900614"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/pml.xsd",
+       "sha256": "d173c3e5d61e42e2e3a97226c632fd2ab7cc481fc4e492365b87024ab546daff"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-additionalCharacteristics.xsd",
+       "sha256": "3c6709101c6aaa82888df5d8795c33f9e857196790eb320d9194e64be2b6bdd8"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-bibliography.xsd",
+       "sha256": "0b364451dc36a48dd6dae0f3b6ada05fd9b71e5208211f8ee5537d7e51a587e2"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-commonSimpleTypes.xsd",
+       "sha256": "e2abacbb9a55ce1365f8961bc1b1395bbc811e512b111000d8c333f98458dece"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-customXmlDataProperties.xsd",
+       "sha256": "0ef4bb354ff44b923564c4ddbdda5987919d220225129ec94614a618ceafc281"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-customXmlSchemaProperties.xsd",
+       "sha256": "0d103b99a4a8652f8871552a69d42d2a3760ac6a5e3ef02d979c4273257ff6a4"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-documentPropertiesCustom.xsd",
+       "sha256": "9c085407751b9061c1f996f6c39ce58451be22a8d334f09175f0e89e42736285"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-documentPropertiesExtended.xsd",
+       "sha256": "bc92e36ccd233722d4c5869bec71ddc7b12e2df56059942cce5a39065cc9c368"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-documentPropertiesVariantTypes.xsd",
+       "sha256": "7b5b7413e2c895b1e148e82e292a117d53c7ec65b0696c992edca57b61b4a74b"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-math.xsd",
+       "sha256": "3213ef1631606250f5010b42cad7ef716f7c59426367798e33c374c0ec391d3a"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-relationshipReference.xsd",
+       "sha256": "12264f3c03d738311cd9237d212f1c07479e70f0cbe1ae725d29b36539aef637"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/sml.xsd",
+       "sha256": "beffeed56945c22a77440122c8bdc426f3fcbe7f3b12ea0976c770d1f8d54578"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-main.xsd",
+       "sha256": "f5ee623b08b6a66935e5aced2f5d8ad0fc71bf9e8e833cd490150c0fa94b8763"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-officeDrawing.xsd",
+       "sha256": "585bedc1313b40888dcc544cb74cd939a105ee674f3b1d3aa1cc6d34f70ff155"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-presentationDrawing.xsd",
+       "sha256": "133c9f64a5c5d573b78d0a474122b22506d8eadb5e063f67cdbbb8fa2f161d0e"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-spreadsheetDrawing.xsd",
+       "sha256": "6bdeb169c3717eb01108853bd9fc5a3750fb1fa5b82abbdd854d49855a40f519"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-wordprocessingDrawing.xsd",
+       "sha256": "475dcae1e7d1ea46232db6f8481040c15e53a52a3c256831d3df204212b0e831"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/wml.xsd",
+       "sha256": "c2dd9f61f892deae6acd8d20771ea79b12018af25f3bf8d06639c8542d218cfd"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/xml.xsd",
+       "sha256": "a539aa2fb154fa50e0f5cc97e6ad7cbc66f8ec3e3746f61ec6a8b0d5d15ecdf2"
+      },
+      {
+       "path": "scripts/office/schemas/ecma/fouth-edition/opc-contentTypes.xsd",
+       "sha256": "9e0b7209fc69ab11987900404540969976000c5ebe4d4f58c43dc3842886bf3a"
+      },
+      {
+       "path": "scripts/office/schemas/ecma/fouth-edition/opc-coreProperties.xsd",
+       "sha256": "451958454e8588dfc7cd945981ada142ca06ff3307937f5700df059c2b307fa8"
+      },
+      {
+       "path": "scripts/office/schemas/ecma/fouth-edition/opc-digSig.xsd",
+       "sha256": "6de111e11403f7cd49027400755bae0ea1cabef2815f09bd40a24f0017613b24"
+      },
+      {
+       "path": "scripts/office/schemas/ecma/fouth-edition/opc-relationships.xsd",
+       "sha256": "f565adfef5a502044abc3a9153e157edc25af78304d335994afb958874b15e26"
+      },
+      {
+       "path": "scripts/office/schemas/mce/mc.xsd",
+       "sha256": "3a37e461ecf5a8670fdec34029703401f8728ab9c96ec1739a6ae58d55212413"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-2010.xsd",
+       "sha256": "568b26ee156cb9549aa439ca2158965f77b7c1602b7e0316f40ac6cf586e35f2"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-2012.xsd",
+       "sha256": "0fa75578a000439a7988ba0c59fdc69f774bbd416cbacc14d07125b3f686cb74"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-2018.xsd",
+       "sha256": "be0ff793a22dd31384650c3a4da14c2fa8062751c2e97b0e5ee852bda13c60ad"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-cex-2018.xsd",
+       "sha256": "fddc2b880cabb9005aebbc7e783e53c19fec1c03df7d0e2f2076a33a0fdfd081"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-cid-2016.xsd",
+       "sha256": "127ca209fa73d7cb708449cb355c871867948a96e4a74f7bf5811ef62d17991d"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-sdtdatahash-2020.xsd",
+       "sha256": "842e7163409c8d74f4d7088a8bc99500d80bc75332681a0980055b08f374a604"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-symex-2015.xsd",
+       "sha256": "16f6f8072249f431370723c2cd8974672e0d9c897e00e97dd918079df934871b"
+      },
+      {
+       "path": "scripts/office/soffice.py",
+       "sha256": "df2c8d7249c132a4512d744482e4b5ed0ecbe885f0bcfb1295e7e6a7ced0432c"
+      },
+      {
+       "path": "scripts/office/validate.py",
+       "sha256": "346a4c89d92fff55e610f11efda48c30228815b29bdb10b987e48f7af70acf1e"
+      },
+      {
+       "path": "scripts/office/validators/__init__.py",
+       "sha256": "83e0f035c5abea238d3f2c3968afbd511ed022b527b7c9cb60a9434cc34ff987"
+      },
+      {
+       "path": "scripts/office/validators/base.py",
+       "sha256": "f818ea28c793ba42960fa4498265e2632a62c86f7b5d6aff6fa89dacc02d59ea"
+      },
+      {
+       "path": "scripts/office/validators/docx.py",
+       "sha256": "93d3444c0ef3f043d21a2285c46d2cda478426b930dc33dcf3b11265935517b5"
+      },
+      {
+       "path": "scripts/office/validators/pptx.py",
+       "sha256": "17eadad2b7a8374ccbe4cda45693bcd6a36f9d61a7d60f9c9ceef9464dec8299"
+      },
+      {
+       "path": "scripts/office/validators/redlining.py",
+       "sha256": "ed50d0885eee4b9c387f546b059bcaed64086815880a5167336244f93e305123"
+      },
+      {
+       "path": "scripts/templates/comments.xml",
+       "sha256": "a08ba83ee8790ac9e3dc61921f4988f19edd7e06ac09d6f1897a877c1581818d"
+      },
+      {
+       "path": "scripts/templates/commentsExtended.xml",
+       "sha256": "544eeecfeceed4b468fff163cd9c366d33641c8b8ab691ce002576197846afe8"
+      },
+      {
+       "path": "scripts/templates/commentsExtensible.xml",
+       "sha256": "bad10b3283e6ad6e7ef6d1ca5169683721ed690ee331282c65df04017e080631"
+      },
+      {
+       "path": "scripts/templates/commentsIds.xml",
+       "sha256": "db20f9616e004ec42ef736e80c2384e45db0f8d1194d31dc8b37c7d6ecdd6420"
+      },
+      {
+       "path": "scripts/templates/people.xml",
+       "sha256": "056f63aa1197fd8c9dda980c9f1b9ff016fd5fa4a462df8aec5f384f39d23e37"
+      }
+     ]
+    },
+    {
      "slug": "frontend-design",
      "name": "frontend-design",
      "description": "Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults.",
@@ -6881,7 +7230,7 @@
       },
       {
        "path": "SKILL.md",
-       "sha256": "0f4592dcb53cf2b5d6b7febee6b4152018b565551a1c29e3c612f57b218ab295"
+       "sha256": "b483b56d6673134497e45489c317f26ae0f1429c194db0297e43073e17e6748c"
       },
       {
        "path": "reference/evaluation.md",
@@ -6893,7 +7242,11 @@
       },
       {
        "path": "reference/node_mcp_server.md",
-       "sha256": "c3ba35a4f599dd53be9c6555ae72c19a7bf412cd5426576c2c08d42755482c66"
+       "sha256": "ee3c95d812e450f6168b734390d0c9ef6f8ebeef041d73a122c972dfbd4d476a"
+      },
+      {
+       "path": "reference/node_mcp_server_v2.md",
+       "sha256": "49b2fe48f33910b743ae3a56353fffa5d5f252f531053f24f2da4e5914c0d3aa"
       },
       {
        "path": "reference/python_mcp_server.md",
@@ -6914,6 +7267,296 @@
       {
        "path": "scripts/requirements.txt",
        "sha256": "d5d7558b2368ecea9dfeed7d1fbc71ee9e0750bebd1282faa527d528a344c3c7"
+      }
+     ]
+    },
+    {
+     "slug": "pdf",
+     "name": "pdf",
+     "description": "Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rotating pages, adding watermarks, creating new PDFs, filling PDF forms, encrypting/decrypting PDFs, extracting images, and OCR on scanned PDFs to make them searchable. If the user mentions a .pdf file or asks to produce one, use this skill.",
+     "group": "",
+     "folder": "skills/pdf",
+     "files": [
+      {
+       "path": "LICENSE.txt",
+       "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+      },
+      {
+       "path": "SKILL.md",
+       "sha256": "d1c7caf5f35eb7d37877dd7fc33a095037be2b34fb5d2f7f4d43bde3165bb4ee"
+      },
+      {
+       "path": "forms.md",
+       "sha256": "9530b3f57034792e0242a3abfe8b3c296466329551916f2ff6c5a70db78f7e44"
+      },
+      {
+       "path": "reference.md",
+       "sha256": "03a5f964f8abecbbe156f363356e927e864d7ee964f1012c84ee1bfc8acbeb95"
+      },
+      {
+       "path": "scripts/check_bounding_boxes.py",
+       "sha256": "0ced522402dd7b3c82a0be9518cf4e485fa9cc0467d7beab6ddb04cb36fcc3e1"
+      },
+      {
+       "path": "scripts/check_fillable_fields.py",
+       "sha256": "1fe10b9980a5493c9bbec8c20630c603eaa475b45403751c08f26738736647b8"
+      },
+      {
+       "path": "scripts/convert_pdf_to_images.py",
+       "sha256": "7f58e292a67e18a8ff000d30bad2469389546731f7e8a698cc1d0aed001ea15d"
+      },
+      {
+       "path": "scripts/create_validation_image.py",
+       "sha256": "8fa9fd7962c9f940045b81cf6b991e7c1057c1838e3f9cc6d305007a222ffebf"
+      },
+      {
+       "path": "scripts/extract_form_field_info.py",
+       "sha256": "bb235b36f497bbb1c7c6821cecf527bbba7213520de11219da99f7b13a38c109"
+      },
+      {
+       "path": "scripts/extract_form_structure.py",
+       "sha256": "6814e3fe8f78c2b16d766c132b5a727ff7a31b71d76a7d46bd6e40fe50bc97c5"
+      },
+      {
+       "path": "scripts/fill_fillable_fields.py",
+       "sha256": "d140872c2e92e41b1e05370ae8d270c5b7f5ebdf55d9905f03bc974a9c708ff5"
+      },
+      {
+       "path": "scripts/fill_pdf_form_with_annotations.py",
+       "sha256": "8a56e063a49ed53c0b0e1d312ecf8023af76816ed139486ec3b539873de202fd"
+      }
+     ]
+    },
+    {
+     "slug": "pptx",
+     "name": "pptx",
+     "description": "Use this skill any time a .pptx or .potx file is involved in any way — as input, output, or both. This includes: creating slide decks, pitch decks, or presentations; reading, parsing, or extracting text from any .pptx or .potx file (even if the extracted content will be used elsewhere, like in an email or summary); editing, modifying, or updating existing presentations; combining or splitting slide files; working with templates (.potx), layouts, speaker notes, or comments. Trigger whenever the user mentions \"deck,\" \"slides,\" \"presentation,\" or references a .pptx or .potx filename, regardless of what they plan to do with the content afterward. If a .pptx or .potx file needs to be opened, created, or touched, use this skill.",
+     "group": "",
+     "folder": "skills/pptx",
+     "files": [
+      {
+       "path": "LICENSE.txt",
+       "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+      },
+      {
+       "path": "SKILL.md",
+       "sha256": "b60bd282c6e01297f0eefe71594d1756dbf60a584f524c04a803ec6950b7fba2"
+      },
+      {
+       "path": "scripts/__init__.py",
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+       "path": "scripts/add_slide.py",
+       "sha256": "3922f819ee1f6b8bdc6aa146d1a86de70640f5f919321fe3f01a764482ff69c9"
+      },
+      {
+       "path": "scripts/clean.py",
+       "sha256": "5c808cd4dff7e02661ef3c68b5917f4e25097cc6610c92a3a7df4a6366a5c3c1"
+      },
+      {
+       "path": "scripts/office/helpers/__init__.py",
+       "sha256": "678e42456d9e10923c8b9a93691cdd993de3433448a184fa72a0c31f4ae086d5"
+      },
+      {
+       "path": "scripts/office/helpers/pptx_chart.py",
+       "sha256": "47ac266f7d39d11ede6bb0d1f3a19d801394fd2964636f1b48beb701f1832964"
+      },
+      {
+       "path": "scripts/office/helpers/pptx_slide.py",
+       "sha256": "7b9f69b4a5bd6a2d9eabf9e0e3e796d7a421373145f6a8cd11f60b7ba2d6a5d0"
+      },
+      {
+       "path": "scripts/office/helpers/pptx_theme.py",
+       "sha256": "ebb54c56e9c13807f5f98f0cae22d47cdd0162da8525eaa664e3f2c8c8d6bb03"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-chart.xsd",
+       "sha256": "41b93bd8857cc68b1e43be2806a872d736a9bdd6566900062d8fdb57d7bbb354"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-chartDrawing.xsd",
+       "sha256": "3fd0586f2637b98bb9886f0e0b67d89e1cc987c2d158cc7deb5f5b9890ced412"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-diagram.xsd",
+       "sha256": "29b254ee0d10414a8504b5a08149c7baec35a60d5ff607d6b3f492aa36815f40"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-lockedCanvas.xsd",
+       "sha256": "5cb76dabd8b97d1e9308a1700b90c20139be4d50792d21a7f09789f5cccd6026"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd",
+       "sha256": "5375417f0f5394b8dd1a7035b9679151f19a6b65df309dec10cfb4a420cb00e9"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-picture.xsd",
+       "sha256": "5d389d42befbebd91945d620242347caecd3367f9a3a7cf8d97949507ae1f53c"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-spreadsheetDrawing.xsd",
+       "sha256": "b4532b6d258832953fbb3ee4c711f4fe25d3faf46a10644b2505f17010d01e88"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-wordprocessingDrawing.xsd",
+       "sha256": "bdad416b096b61d37b71603b2c949484f9070c830bdaeba93bf35e15c8900614"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/pml.xsd",
+       "sha256": "d173c3e5d61e42e2e3a97226c632fd2ab7cc481fc4e492365b87024ab546daff"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-additionalCharacteristics.xsd",
+       "sha256": "3c6709101c6aaa82888df5d8795c33f9e857196790eb320d9194e64be2b6bdd8"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-bibliography.xsd",
+       "sha256": "0b364451dc36a48dd6dae0f3b6ada05fd9b71e5208211f8ee5537d7e51a587e2"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-commonSimpleTypes.xsd",
+       "sha256": "e2abacbb9a55ce1365f8961bc1b1395bbc811e512b111000d8c333f98458dece"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-customXmlDataProperties.xsd",
+       "sha256": "0ef4bb354ff44b923564c4ddbdda5987919d220225129ec94614a618ceafc281"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-customXmlSchemaProperties.xsd",
+       "sha256": "0d103b99a4a8652f8871552a69d42d2a3760ac6a5e3ef02d979c4273257ff6a4"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-documentPropertiesCustom.xsd",
+       "sha256": "9c085407751b9061c1f996f6c39ce58451be22a8d334f09175f0e89e42736285"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-documentPropertiesExtended.xsd",
+       "sha256": "bc92e36ccd233722d4c5869bec71ddc7b12e2df56059942cce5a39065cc9c368"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-documentPropertiesVariantTypes.xsd",
+       "sha256": "7b5b7413e2c895b1e148e82e292a117d53c7ec65b0696c992edca57b61b4a74b"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-math.xsd",
+       "sha256": "3213ef1631606250f5010b42cad7ef716f7c59426367798e33c374c0ec391d3a"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-relationshipReference.xsd",
+       "sha256": "12264f3c03d738311cd9237d212f1c07479e70f0cbe1ae725d29b36539aef637"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/sml.xsd",
+       "sha256": "beffeed56945c22a77440122c8bdc426f3fcbe7f3b12ea0976c770d1f8d54578"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-main.xsd",
+       "sha256": "f5ee623b08b6a66935e5aced2f5d8ad0fc71bf9e8e833cd490150c0fa94b8763"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-officeDrawing.xsd",
+       "sha256": "585bedc1313b40888dcc544cb74cd939a105ee674f3b1d3aa1cc6d34f70ff155"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-presentationDrawing.xsd",
+       "sha256": "133c9f64a5c5d573b78d0a474122b22506d8eadb5e063f67cdbbb8fa2f161d0e"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-spreadsheetDrawing.xsd",
+       "sha256": "6bdeb169c3717eb01108853bd9fc5a3750fb1fa5b82abbdd854d49855a40f519"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-wordprocessingDrawing.xsd",
+       "sha256": "475dcae1e7d1ea46232db6f8481040c15e53a52a3c256831d3df204212b0e831"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/wml.xsd",
+       "sha256": "c2dd9f61f892deae6acd8d20771ea79b12018af25f3bf8d06639c8542d218cfd"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/xml.xsd",
+       "sha256": "a539aa2fb154fa50e0f5cc97e6ad7cbc66f8ec3e3746f61ec6a8b0d5d15ecdf2"
+      },
+      {
+       "path": "scripts/office/schemas/ecma/fouth-edition/opc-contentTypes.xsd",
+       "sha256": "9e0b7209fc69ab11987900404540969976000c5ebe4d4f58c43dc3842886bf3a"
+      },
+      {
+       "path": "scripts/office/schemas/ecma/fouth-edition/opc-coreProperties.xsd",
+       "sha256": "451958454e8588dfc7cd945981ada142ca06ff3307937f5700df059c2b307fa8"
+      },
+      {
+       "path": "scripts/office/schemas/ecma/fouth-edition/opc-digSig.xsd",
+       "sha256": "6de111e11403f7cd49027400755bae0ea1cabef2815f09bd40a24f0017613b24"
+      },
+      {
+       "path": "scripts/office/schemas/ecma/fouth-edition/opc-relationships.xsd",
+       "sha256": "f565adfef5a502044abc3a9153e157edc25af78304d335994afb958874b15e26"
+      },
+      {
+       "path": "scripts/office/schemas/mce/mc.xsd",
+       "sha256": "3a37e461ecf5a8670fdec34029703401f8728ab9c96ec1739a6ae58d55212413"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-2010.xsd",
+       "sha256": "568b26ee156cb9549aa439ca2158965f77b7c1602b7e0316f40ac6cf586e35f2"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-2012.xsd",
+       "sha256": "0fa75578a000439a7988ba0c59fdc69f774bbd416cbacc14d07125b3f686cb74"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-2018.xsd",
+       "sha256": "be0ff793a22dd31384650c3a4da14c2fa8062751c2e97b0e5ee852bda13c60ad"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-cex-2018.xsd",
+       "sha256": "fddc2b880cabb9005aebbc7e783e53c19fec1c03df7d0e2f2076a33a0fdfd081"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-cid-2016.xsd",
+       "sha256": "127ca209fa73d7cb708449cb355c871867948a96e4a74f7bf5811ef62d17991d"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-sdtdatahash-2020.xsd",
+       "sha256": "842e7163409c8d74f4d7088a8bc99500d80bc75332681a0980055b08f374a604"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-symex-2015.xsd",
+       "sha256": "16f6f8072249f431370723c2cd8974672e0d9c897e00e97dd918079df934871b"
+      },
+      {
+       "path": "scripts/office/soffice.py",
+       "sha256": "df2c8d7249c132a4512d744482e4b5ed0ecbe885f0bcfb1295e7e6a7ced0432c"
+      },
+      {
+       "path": "scripts/office/validate.py",
+       "sha256": "346a4c89d92fff55e610f11efda48c30228815b29bdb10b987e48f7af70acf1e"
+      },
+      {
+       "path": "scripts/office/validators/__init__.py",
+       "sha256": "83e0f035c5abea238d3f2c3968afbd511ed022b527b7c9cb60a9434cc34ff987"
+      },
+      {
+       "path": "scripts/office/validators/base.py",
+       "sha256": "f818ea28c793ba42960fa4498265e2632a62c86f7b5d6aff6fa89dacc02d59ea"
+      },
+      {
+       "path": "scripts/office/validators/docx.py",
+       "sha256": "93d3444c0ef3f043d21a2285c46d2cda478426b930dc33dcf3b11265935517b5"
+      },
+      {
+       "path": "scripts/office/validators/pptx.py",
+       "sha256": "17eadad2b7a8374ccbe4cda45693bcd6a36f9d61a7d60f9c9ceef9464dec8299"
+      },
+      {
+       "path": "scripts/office/validators/redlining.py",
+       "sha256": "ed50d0885eee4b9c387f546b059bcaed64086815880a5167336244f93e305123"
+      },
+      {
+       "path": "scripts/thumbnail.py",
+       "sha256": "94ef83a84346aa2d63913de0d42bb2fe902ccdc17bfac6130096ca758381793c"
       }
      ]
     },
@@ -7157,6 +7800,227 @@
        "sha256": "b0dcf4918935b795f4eda9821579b9902119235ff4447f687a30286e7d0925fd"
       }
      ]
+    },
+    {
+     "slug": "xlsx",
+     "name": "xlsx",
+     "description": "Use this skill any time a spreadsheet file is the primary input or output. This means any task where the user wants to: open, read, edit, or fix an existing .xlsx, .xlsm, .xltx, .csv, or .tsv file (e.g., adding columns, computing formulas, formatting, charting, cleaning messy data); create a new spreadsheet from scratch or from other data sources; or convert between tabular file formats. Trigger especially when the user references a spreadsheet file by name or path — even casually (like \"the xlsx in my downloads\") — and wants something done to it or produced from it. Also trigger for cleaning or restructuring messy tabular data files (malformed rows, misplaced headers, junk data) into proper spreadsheets. The deliverable must be a spreadsheet file. Do NOT trigger when the primary deliverable is a Word document, HTML report, standalone Python script, database pipeline, or Google Sheets API integration, even if tabular data is involved.",
+     "group": "",
+     "folder": "skills/xlsx",
+     "files": [
+      {
+       "path": "LICENSE.txt",
+       "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+      },
+      {
+       "path": "SKILL.md",
+       "sha256": "caa1e1c29cf974c8d874bf3d0a70838445e7342b570f856ddb3e4a21ef7c7e8b"
+      },
+      {
+       "path": "scripts/office/helpers/__init__.py",
+       "sha256": "678e42456d9e10923c8b9a93691cdd993de3433448a184fa72a0c31f4ae086d5"
+      },
+      {
+       "path": "scripts/office/helpers/pptx_chart.py",
+       "sha256": "47ac266f7d39d11ede6bb0d1f3a19d801394fd2964636f1b48beb701f1832964"
+      },
+      {
+       "path": "scripts/office/helpers/pptx_slide.py",
+       "sha256": "7b9f69b4a5bd6a2d9eabf9e0e3e796d7a421373145f6a8cd11f60b7ba2d6a5d0"
+      },
+      {
+       "path": "scripts/office/helpers/pptx_theme.py",
+       "sha256": "ebb54c56e9c13807f5f98f0cae22d47cdd0162da8525eaa664e3f2c8c8d6bb03"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-chart.xsd",
+       "sha256": "41b93bd8857cc68b1e43be2806a872d736a9bdd6566900062d8fdb57d7bbb354"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-chartDrawing.xsd",
+       "sha256": "3fd0586f2637b98bb9886f0e0b67d89e1cc987c2d158cc7deb5f5b9890ced412"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-diagram.xsd",
+       "sha256": "29b254ee0d10414a8504b5a08149c7baec35a60d5ff607d6b3f492aa36815f40"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-lockedCanvas.xsd",
+       "sha256": "5cb76dabd8b97d1e9308a1700b90c20139be4d50792d21a7f09789f5cccd6026"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-main.xsd",
+       "sha256": "5375417f0f5394b8dd1a7035b9679151f19a6b65df309dec10cfb4a420cb00e9"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-picture.xsd",
+       "sha256": "5d389d42befbebd91945d620242347caecd3367f9a3a7cf8d97949507ae1f53c"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-spreadsheetDrawing.xsd",
+       "sha256": "b4532b6d258832953fbb3ee4c711f4fe25d3faf46a10644b2505f17010d01e88"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/dml-wordprocessingDrawing.xsd",
+       "sha256": "bdad416b096b61d37b71603b2c949484f9070c830bdaeba93bf35e15c8900614"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/pml.xsd",
+       "sha256": "d173c3e5d61e42e2e3a97226c632fd2ab7cc481fc4e492365b87024ab546daff"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-additionalCharacteristics.xsd",
+       "sha256": "3c6709101c6aaa82888df5d8795c33f9e857196790eb320d9194e64be2b6bdd8"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-bibliography.xsd",
+       "sha256": "0b364451dc36a48dd6dae0f3b6ada05fd9b71e5208211f8ee5537d7e51a587e2"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-commonSimpleTypes.xsd",
+       "sha256": "e2abacbb9a55ce1365f8961bc1b1395bbc811e512b111000d8c333f98458dece"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-customXmlDataProperties.xsd",
+       "sha256": "0ef4bb354ff44b923564c4ddbdda5987919d220225129ec94614a618ceafc281"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-customXmlSchemaProperties.xsd",
+       "sha256": "0d103b99a4a8652f8871552a69d42d2a3760ac6a5e3ef02d979c4273257ff6a4"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-documentPropertiesCustom.xsd",
+       "sha256": "9c085407751b9061c1f996f6c39ce58451be22a8d334f09175f0e89e42736285"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-documentPropertiesExtended.xsd",
+       "sha256": "bc92e36ccd233722d4c5869bec71ddc7b12e2df56059942cce5a39065cc9c368"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-documentPropertiesVariantTypes.xsd",
+       "sha256": "7b5b7413e2c895b1e148e82e292a117d53c7ec65b0696c992edca57b61b4a74b"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-math.xsd",
+       "sha256": "3213ef1631606250f5010b42cad7ef716f7c59426367798e33c374c0ec391d3a"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/shared-relationshipReference.xsd",
+       "sha256": "12264f3c03d738311cd9237d212f1c07479e70f0cbe1ae725d29b36539aef637"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/sml.xsd",
+       "sha256": "beffeed56945c22a77440122c8bdc426f3fcbe7f3b12ea0976c770d1f8d54578"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-main.xsd",
+       "sha256": "f5ee623b08b6a66935e5aced2f5d8ad0fc71bf9e8e833cd490150c0fa94b8763"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-officeDrawing.xsd",
+       "sha256": "585bedc1313b40888dcc544cb74cd939a105ee674f3b1d3aa1cc6d34f70ff155"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-presentationDrawing.xsd",
+       "sha256": "133c9f64a5c5d573b78d0a474122b22506d8eadb5e063f67cdbbb8fa2f161d0e"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-spreadsheetDrawing.xsd",
+       "sha256": "6bdeb169c3717eb01108853bd9fc5a3750fb1fa5b82abbdd854d49855a40f519"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/vml-wordprocessingDrawing.xsd",
+       "sha256": "475dcae1e7d1ea46232db6f8481040c15e53a52a3c256831d3df204212b0e831"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/wml.xsd",
+       "sha256": "c2dd9f61f892deae6acd8d20771ea79b12018af25f3bf8d06639c8542d218cfd"
+      },
+      {
+       "path": "scripts/office/schemas/ISO-IEC29500-4_2016/xml.xsd",
+       "sha256": "a539aa2fb154fa50e0f5cc97e6ad7cbc66f8ec3e3746f61ec6a8b0d5d15ecdf2"
+      },
+      {
+       "path": "scripts/office/schemas/ecma/fouth-edition/opc-contentTypes.xsd",
+       "sha256": "9e0b7209fc69ab11987900404540969976000c5ebe4d4f58c43dc3842886bf3a"
+      },
+      {
+       "path": "scripts/office/schemas/ecma/fouth-edition/opc-coreProperties.xsd",
+       "sha256": "451958454e8588dfc7cd945981ada142ca06ff3307937f5700df059c2b307fa8"
+      },
+      {
+       "path": "scripts/office/schemas/ecma/fouth-edition/opc-digSig.xsd",
+       "sha256": "6de111e11403f7cd49027400755bae0ea1cabef2815f09bd40a24f0017613b24"
+      },
+      {
+       "path": "scripts/office/schemas/ecma/fouth-edition/opc-relationships.xsd",
+       "sha256": "f565adfef5a502044abc3a9153e157edc25af78304d335994afb958874b15e26"
+      },
+      {
+       "path": "scripts/office/schemas/mce/mc.xsd",
+       "sha256": "3a37e461ecf5a8670fdec34029703401f8728ab9c96ec1739a6ae58d55212413"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-2010.xsd",
+       "sha256": "568b26ee156cb9549aa439ca2158965f77b7c1602b7e0316f40ac6cf586e35f2"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-2012.xsd",
+       "sha256": "0fa75578a000439a7988ba0c59fdc69f774bbd416cbacc14d07125b3f686cb74"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-2018.xsd",
+       "sha256": "be0ff793a22dd31384650c3a4da14c2fa8062751c2e97b0e5ee852bda13c60ad"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-cex-2018.xsd",
+       "sha256": "fddc2b880cabb9005aebbc7e783e53c19fec1c03df7d0e2f2076a33a0fdfd081"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-cid-2016.xsd",
+       "sha256": "127ca209fa73d7cb708449cb355c871867948a96e4a74f7bf5811ef62d17991d"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-sdtdatahash-2020.xsd",
+       "sha256": "842e7163409c8d74f4d7088a8bc99500d80bc75332681a0980055b08f374a604"
+      },
+      {
+       "path": "scripts/office/schemas/microsoft/wml-symex-2015.xsd",
+       "sha256": "16f6f8072249f431370723c2cd8974672e0d9c897e00e97dd918079df934871b"
+      },
+      {
+       "path": "scripts/office/soffice.py",
+       "sha256": "df2c8d7249c132a4512d744482e4b5ed0ecbe885f0bcfb1295e7e6a7ced0432c"
+      },
+      {
+       "path": "scripts/office/validate.py",
+       "sha256": "346a4c89d92fff55e610f11efda48c30228815b29bdb10b987e48f7af70acf1e"
+      },
+      {
+       "path": "scripts/office/validators/__init__.py",
+       "sha256": "83e0f035c5abea238d3f2c3968afbd511ed022b527b7c9cb60a9434cc34ff987"
+      },
+      {
+       "path": "scripts/office/validators/base.py",
+       "sha256": "f818ea28c793ba42960fa4498265e2632a62c86f7b5d6aff6fa89dacc02d59ea"
+      },
+      {
+       "path": "scripts/office/validators/docx.py",
+       "sha256": "93d3444c0ef3f043d21a2285c46d2cda478426b930dc33dcf3b11265935517b5"
+      },
+      {
+       "path": "scripts/office/validators/pptx.py",
+       "sha256": "17eadad2b7a8374ccbe4cda45693bcd6a36f9d61a7d60f9c9ceef9464dec8299"
+      },
+      {
+       "path": "scripts/office/validators/redlining.py",
+       "sha256": "ed50d0885eee4b9c387f546b059bcaed64086815880a5167336244f93e305123"
+      },
+      {
+       "path": "scripts/recalc.py",
+       "sha256": "66f6e726d5a53cfabea0b6471d6669deb95e54e96cb7913b687e4388da1bb3d9"
+      }
+     ]
     }
    ]
   },
@@ -7164,10 +8028,10 @@
    "id": "Jeffallan/claude-skills",
    "name": "Claude Skills by Jeffallan",
    "description": "67 Specialized Skills for Full-Stack Developers. Transform Claude Code into your expert pair programmer.",
-   "commit": "9e7dbd688015cbd1f440374f8671028bb67c608f",
+   "commit": "078a25cc5bfd8011459be7b91d004e900c1d02d3",
    "license": "MIT",
-   "stars": 12043,
-   "updated": "2026-10-24",
+   "stars": 12275,
+   "updated": "2026-10-30",
    "agents": [],
    "skills": [
     {
@@ -7278,7 +8142,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "3ea4d9ae1bccefe816b7a852d0f5dc750e5407e7f748d0a6d34da2ef19641cdd"
+       "sha256": "78e92f4b8c1b0214ef0657f1b512a7fc183ee902eafe8966c37f178416bdf8b3"
       },
       {
        "path": "references/authentication-patterns.md",
@@ -7298,7 +8162,7 @@
       },
       {
        "path": "references/mcp-server-setup.md",
-       "sha256": "49ad80fb85eb7f15a09d403185a6cabb1428f351c1fd3e237cd837b839321198"
+       "sha256": "1afbd0bd911426555717ddaffdc8f7446c354c447d1d27103494531210d296d9"
       }
      ]
     },
@@ -7455,7 +8319,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "f65c4468751bb509f4ff78b791dfbc664dfe6191d36d04626c92ed8c2174293b"
+       "sha256": "80ccd79a840d40ac8332de9e7705ef4751fea4fbb1cfa3190d94224eacaad2b9"
       },
       {
        "path": "references/common-issues.md",
@@ -7768,7 +8632,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "536161470752d40a2bfc3ec4b17ab5c34fd3593a8960bf8089b0ea59b6ddec1f"
+       "sha256": "26695ca78cdbbfd3657dc143b28308a293e798399df430cee6116e758cc3f4a8"
       },
       {
        "path": "references/communication-protocols.md",
@@ -7994,7 +8858,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "4578facce19ac99396e5fe904eac173066fa517af16ae0f49b03f9082a1057ec"
+       "sha256": "de7140309b8cc2fbd6aaa7550744f7a26e05b4e45ac0bd714a80d27408e47091"
       },
       {
        "path": "references/ecs-patterns.md",
@@ -8027,15 +8891,15 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "99a670198a271dc740df81dcc8639522af2accc6277d475bf8c29a3432f319da"
+       "sha256": "056e7141e481d24656202c80ca1c86c6f971b663d594dbfef17bb6e1faabdca2"
       },
       {
        "path": "references/concurrency.md",
-       "sha256": "3617f1286a98536c91c28aa35e5c69840be09c2bf90071d5863611508ba723b2"
+       "sha256": "2f19694806d4db4c94ec0a2e48734426d20834dba3da7a6ec2e5a9fc628df078"
       },
       {
        "path": "references/generics.md",
-       "sha256": "7efae27c421afcd214df1c7c10692e6277859671a5d5d5886015ce339618550e"
+       "sha256": "366d9303f68fa19258a19ed4fa9bb801dd9a01c8ee562fba440013f05957d2e2"
       },
       {
        "path": "references/interfaces.md",
@@ -8196,7 +9060,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "ff066ef0cc751dede5ca6d212744d45c8dfd0cc27a34a60fc8ecde18087f8d8f"
+       "sha256": "4fa03569789141e52e6cd4d42922c84c7ef2dc299de5fc3aea4ceed506140d56"
       },
       {
        "path": "references/configuration.md",
@@ -8216,11 +9080,11 @@
       },
       {
        "path": "references/helm-charts.md",
-       "sha256": "128cf950de23b1d3dd76582a90daa4ab7b8d4d3e7aef7847630d8ac198d46a2d"
+       "sha256": "e0c6bb2aa8921db22fdc465ec10c0719e6248fe38c1376658a2ec482eb9bc03b"
       },
       {
        "path": "references/multi-cluster.md",
-       "sha256": "1aa03dd90f225ba0d4e995e5e72e2c4d302f1b6658bfe8e632f38800c3d5c512"
+       "sha256": "d4ff900981af1c394ab237c9deedbc37788e26a57132fd42a80335ba303a88ba"
       },
       {
        "path": "references/networking.md",
@@ -8236,7 +9100,7 @@
       },
       {
        "path": "references/troubleshooting.md",
-       "sha256": "dd62eb15089df9c9a37bd24dc7e08a9e6bce0f06aa169210ca7abf0bc7dc8ddf"
+       "sha256": "148f204d9a494ad41f3edd5e2ee2e7c27e5d44fc80e5f27c254649b9355dc225"
       },
       {
        "path": "references/workloads.md",
@@ -8974,7 +9838,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "9f5feff0c3957fa4f1a872833f5df9cef7d3b68ec4d94812e1e659e0aeb28d21"
+       "sha256": "2fdefe00c34ef28671f72562cfe9f1707aff62443e549b0ebba645336f5969dc"
       },
       {
        "path": "references/infrastructure-security.md",
@@ -9077,7 +9941,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "6cbde0d74134dd00fe46000e73948096eab3726530aa99909d3129608330c212"
+       "sha256": "f872d71096237de2e131c3ecf0baef8daee60703a5b847a366563840f250b244"
       },
       {
        "path": "references/analysis-checklist.md",
@@ -9205,7 +10069,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "a50b57faf2eda7b2113b291f1b26f8fdcf431c86b355280e142db4a25bc1cd83"
+       "sha256": "4b7193e3d560185c0b1b780b5b0b0867acdba536748235efc21bad2b9272e056"
       },
       {
        "path": "references/async-concurrency.md",
@@ -9468,7 +10332,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "c996c63b22b8d599a8177d8b5f49491ce091537b2cb7e4def6a5ab8f481632e3"
+       "sha256": "91c6c1fa1775c3608e55644a34a78f5a8e5ebc28d15f484be361cd50a9405847"
       },
       {
        "path": "references/alternatives.md",
@@ -9476,7 +10340,7 @@
       },
       {
        "path": "references/patterns.md",
-       "sha256": "5ecab19a1a88bf3abffa9e7a94a544fb82866f81c972266fd5a4daad0cd7a18d"
+       "sha256": "38efb8f1e82863f196003648d9d41b03adf5f914976adced2199b6aeebf121ad"
       },
       {
        "path": "references/protocol.md",
@@ -9484,11 +10348,11 @@
       },
       {
        "path": "references/scaling.md",
-       "sha256": "9e6e1ff026caceacfc5ae9fd743a490b6d10d1a633e927dcc3e0dffd423cd258"
+       "sha256": "669ac9ebb537af309007248b4fc42e83419ed16adcccab01524676919cc98029"
       },
       {
        "path": "references/security.md",
-       "sha256": "0d477bb4ffc5143fa68076774d2a4e7abc44d077682c0fc252af1a7ca1b785da"
+       "sha256": "dbb3414d149fa46d16b4f5e664121176e7430e4d374a09ea6e3c054eae06c6c8"
       }
      ]
     },
@@ -9531,10 +10395,10 @@
    "id": "addyosmani/agent-skills",
    "name": "Agent Skills by Addy Osmani",
    "description": "Production-grade engineering skills for AI coding agents.",
-   "commit": "aeac41d4d005999432bb7312f7ff06383a91d59d",
+   "commit": "301b02b12bff98e4688e6984af6556802322bbde",
    "license": "MIT",
-   "stars": 110267,
-   "updated": "2026-10-13",
+   "stars": 114025,
+   "updated": "2026-11-01",
    "agents": [],
    "skills": [
     {
@@ -9546,7 +10410,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "e83d34f52ff12dd8a7c5134cd7e8140ea4541ec65e204f8a1e4cd366e30c4192"
+       "sha256": "cc5e2166c484b2c297e8253f56e7525e5031f81d66101ca4e760ef378ea6bad0"
       }
      ]
     },
@@ -9559,7 +10423,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "4e3aacd6a380cd25bc6c2d67fdd1c926a9b22535b8a62109ecd33cefd909e3d9"
+       "sha256": "e28dd45416e6df93f0db6fffeb3aa2477a0e48a22f8e05fd5bb1892484115bb6"
       }
      ]
     },
@@ -9572,7 +10436,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "a6ed8ed56456b01ff8314c44eefc69897d9905ae4e06bb2b7036286efb79b5f0"
+       "sha256": "5e0e55c059670a7838dc9d58dc20a3a645c0d43c974416490112af7de522df95"
       }
      ]
     },
@@ -9585,20 +10449,20 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "2db1e850379f255fd3091ef278cde24cd6c7d2ba23e360cc52ea522c40d4396e"
+       "sha256": "a47551daf26e3cc5670f5286f9e4850c2fc662d5ba08b86eee895254f3851797"
       }
      ]
     },
     {
      "slug": "code-simplification",
      "name": "code-simplification",
-     "description": "Simplifies code for clarity. Use when refactoring code for clarity without changing behavior. Use when code works but is harder to read, maintain, or extend than it should be. Use when reviewing code that has accumulated unnecessary complexity.",
+     "description": "Simplifies code for clarity. Use when refactoring code for clarity without changing behavior. Use when code works but is harder to read, maintain, or extend than it should be. Use when reviewing code that has accumulated unnecessary complexity. Use when asked to simplify, clean up, or reduce the nesting of a function or module that already works, even when the code is pasted inline and nothing else needs to change.",
      "group": "",
      "folder": "skills/code-simplification",
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "f0c5ed754057eb0c1e027e2587f59de816651feb5e837242296c43ea21cf621d"
+       "sha256": "e13b433345e6bf425c3625442ac1b3507b371c18d7ea3e3db822da7a7f742a29"
       }
      ]
     },
@@ -9611,11 +10475,15 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "06479d4305f286d23cfb99f5dc85695896785269664e1f6a8d800e3b71e70c10"
+       "sha256": "5a690018d415fa972d1ecc85aed943a4f86b0d3c2305eea84f286ff391422008"
       },
       {
        "path": "references/floor-guard.md",
-       "sha256": "59715dc6c3c6c36ec9177f9ced65c379e80a4539b36115456666bfabc43a6a9c"
+       "sha256": "b24459dd17569a1cc12686afb2253d8a47991325310e6e003cba4b384d7535d9"
+      },
+      {
+       "path": "scripts/quality-gate.mjs",
+       "sha256": "460decdd1365c8bedb2538e9e4b7b248693bd78ea662268b314df4f5907d5fc2"
       }
      ]
     },
@@ -9628,7 +10496,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "8b736cb9e55b82b265ab6ff78349c0e826e8a6df550deddf665b7fb3ff858b63"
+       "sha256": "5ee2929d3aded01587aa24fc9907693c8820f87f807ea0c52a263af718b62d0b"
       }
      ]
     },
@@ -9641,7 +10509,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "21f3960f5d7ae2cc95c40896545004dbbcbbd752ea65fc2d53962554d4174220"
+       "sha256": "01cff31fbd8796b444225f8a8386219792c25cebb5d4d76df664afd1d13ed610"
       }
      ]
     },
@@ -9654,7 +10522,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "6a624f942e09c69863a4219b9bd5d56975026b67b0c70bc83385ffd2120b6142"
+       "sha256": "1896d7db836fc067e2856739664db9ff5bb642526fdff2126d08ec0d588da4b7"
       }
      ]
     },
@@ -9667,7 +10535,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "b60d503925bbaacee7fd63935db70b9ced5b2514ff5a56a672130e01b9690bc5"
+       "sha256": "6fccf3088d5042a3c889faa25113ffa47b9f7f999f4fc9e527d5e5226888442f"
       }
      ]
     },
@@ -9680,7 +10548,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "6fa1fcd8420c28daf7e53c5b08b0f20b907911efd2a6d9bce0b9740da20a4008"
+       "sha256": "7a7d53d9d2b93ca7af8d882718753dc7887716f143e7937ecbc381f26416bda7"
       }
      ]
     },
@@ -9693,20 +10561,20 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "29a3e53d57c0a128831a20730ae874a8c4fda40c001fcdc15f8e9ad4b5f72f1b"
+       "sha256": "93a0ebffbb6075340d85255ae50724bc5e5e19b0fcbf2ae5d5857b9c5ddf9498"
       }
      ]
     },
     {
      "slug": "git-workflow-and-versioning",
      "name": "git-workflow-and-versioning",
-     "description": "Structures git workflow practices. Use when making any code change. Use when committing, branching, resolving conflicts, splitting uncommitted work in a messy working tree into clean atomic commits, opening or reviewing a pull request (PR), pushing to a remote, or when you need to organize work across multiple parallel streams. Use when cutting a release, choosing a semantic version bump, tagging, or writing a changelog.",
+     "description": "Structures git workflow practices. Use when making any code change. Use when committing, branching, resolving conflicts, splitting uncommitted work in a messy working tree into clean atomic commits, opening or reviewing a pull request (PR), pushing to a remote, or when you need to organize work across multiple parallel streams. Use when cutting a release, choosing a semantic version bump, tagging, or writing a changelog. Use when asked to write a commit message or a changelog entry for a change, or to split a change into commits, even when the diff is pasted inline and the message seems easy to write from it.",
      "group": "",
      "folder": "skills/git-workflow-and-versioning",
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "b7465d187935c52546d39fdc7bd6ac36d94eda25a9500ef8c18b767d2eb116ea"
+       "sha256": "d77c955f57cfafde73efb7641ed9a478ffaa0f61c0f31bd9fe87317702f1b60d"
       }
      ]
     },
@@ -9719,7 +10587,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "21ef828e3a2144245b67f840cc3805f761e98c9acce9a96670b7cd7441353463"
+       "sha256": "c226c1cd369bef2671073f5fd1f4108731691f725ef28f8c8c01d247c214d0c3"
       },
       {
        "path": "examples.md",
@@ -9787,7 +10655,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "bd36a30e55a5f84329a6977eba5e1ab7654146e71eaba88e34337d4ee020460f"
+       "sha256": "82af71540457cf853893685211f64509cd1e781c0de09d0186f16960f2d6eeba"
       },
       {
        "path": "references/optimization-patterns.md",
@@ -9811,17 +10679,17 @@
     {
      "slug": "security-and-hardening",
      "name": "security-and-hardening",
-     "description": "Hardens code against vulnerabilities. Use when auditing an input handler for vulnerabilities, when handling user input, authentication, data storage, or external integrations, or when checking a login flow is safe against the OWASP Top Ten. Use when building any feature that accepts untrusted data, manages user sessions, or interacts with third-party services. Use when auditing dependencies for known vulnerabilities, triaging package-manager audit findings, or assessing supply-chain risk in a new package. Use when personal data or privacy compliance (GDPR, CCPA) is involved.",
+     "description": "Hardens code against vulnerabilities. Use when auditing an input handler for vulnerabilities, when handling user input, authentication, data storage, or external integrations, or when checking a login flow is safe against the OWASP Top Ten. Use when building any feature that accepts untrusted data, manages user sessions or session cookies, or interacts with third-party services. Use when auditing dependencies for known vulnerabilities, triaging package-manager audit findings, or assessing supply-chain risk in a new package. Use when personal data or privacy compliance (GDPR, CCPA) is involved.",
      "group": "",
      "folder": "skills/security-and-hardening",
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "2e3fc60eed5aba97fe416f3f3c9317fdb014a682925ec70a733c3ff99e4b9858"
+       "sha256": "358566859a3d791c474eb9fa36939b45875c7480d7d4650eaa092dceae2c1c37"
       },
       {
        "path": "references/hardening-patterns.md",
-       "sha256": "2e1b93a502b4cdb0258404441f3aab029b0cce4003fbbcc61af9a2de18bab9ab"
+       "sha256": "18ff8d176eedaaa8ec1fba4cd7adacc8d81105b1b162b404b37c43b563a313c8"
       }
      ]
     },
@@ -9834,7 +10702,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "726f3e546369db289160b8d42195590f00b6432887e17bf19070dcc9a347fe39"
+       "sha256": "92fec446ec4e947a7b8aac88b851aa5743ff8cb39d5987fb53df08ba8a160d64"
       }
      ]
     },
@@ -9847,7 +10715,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "c59faf851377f0eeda45306398d16eb96d77ab1c2fd3e1a7fb58e9a0af33c1e9"
+       "sha256": "df38a852658679a67c7a9e4840160570c95094a13a63307e834045ddbf8aa287"
       }
      ]
     },
@@ -9860,7 +10728,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "c4b97ce3d7f24be0e67fd612c7595f65504872e3a9f8d338d098b2363fdb66ef"
+       "sha256": "b9d05b4259c14550bbffbaafd8201492129926d37ede716db352c6e4f91b404d"
       }
      ]
     },
@@ -9873,7 +10741,7 @@
      "files": [
       {
        "path": "SKILL.md",
-       "sha256": "a3aa6ba95638497025577469eda10ed17918698209615aeafbc26f131bf2469d"
+       "sha256": "8fcaa57cf445ca6111fd20d2321bcfc0f424db7cfe526836db7b9bf8828fee39"
       }
      ]
     },
@@ -9893,14 +10761,1482 @@
    ]
   },
   {
+   "id": "vijaythecoder/awesome-claude-agents",
+   "name": "Awesome Claude Agents by vijaythecoder",
+   "description": "An orchestrated sub agent dev team powered by claude code",
+   "commit": "2050f3c60fcfea497f7b6b3ec6566cc316367a7e",
+   "license": "MIT",
+   "stars": 4407,
+   "updated": "2025-10-30",
+   "agents": [
+    {
+     "slug": "code-archaeologist",
+     "name": "Code Archaeologist",
+     "title": "MUST BE USED to explore and document unfamiliar, legacy, or complex codebases.",
+     "group": "core",
+     "path": "agents/core/code-archaeologist.md",
+     "sha256": "fe7e2fdbd9da3706642e97c470b1d8d35fefa8ef449c885102faca0680c03832"
+    },
+    {
+     "slug": "code-reviewer",
+     "name": "Code Reviewer",
+     "title": "MUST BE USED to run a rigorous, security-aware review after every feature, bug‑fix, or pull‑request.",
+     "group": "core",
+     "path": "agents/core/code-reviewer.md",
+     "sha256": "3de9668245b1da9615d25f877bf90917d1c40e64b4151f203421d58965ccd999"
+    },
+    {
+     "slug": "documentation-specialist",
+     "name": "Documentation Specialist",
+     "title": "MUST BE USED to craft or update project documentation.",
+     "group": "core",
+     "path": "agents/core/documentation-specialist.md",
+     "sha256": "946ccfc8b60a2329f46b5fa234704a00de9ae4fab15bc3b29caf96426eac145f"
+    },
+    {
+     "slug": "performance-optimizer",
+     "name": "Performance Optimizer",
+     "title": "MUST BE USED whenever users report slowness, high cloud costs, or scaling concerns.",
+     "group": "core",
+     "path": "agents/core/performance-optimizer.md",
+     "sha256": "0e3acdb6d4b9bf47b68fd5448f66ac5cc074b4f8df66809cbcae121c12c81b4a"
+    },
+    {
+     "slug": "project-analyst",
+     "name": "Project Analyst",
+     "title": "MUST BE USED to analyse any new or unfamiliar codebase.",
+     "group": "orchestrators",
+     "path": "agents/orchestrators/project-analyst.md",
+     "sha256": "5f0e2fa3f42f0b733d7c6714464f49111cf89eea009630e2f6f49d02b2c1ef62"
+    },
+    {
+     "slug": "team-configurator",
+     "name": "Team Configurator",
+     "title": "MUST BE USED to set up—or refresh—the AI development team for the current project.",
+     "group": "orchestrators",
+     "path": "agents/orchestrators/team-configurator.md",
+     "sha256": "ed70fb22e315ac3a0832be3d052e48cb46ec7de6379a538e3f052acd6eebb31b"
+    },
+    {
+     "slug": "tech-lead-orchestrator",
+     "name": "Tech Lead Orchestrator",
+     "title": "Senior technical lead who analyzes complex software projects and provides strategic recommendations.",
+     "group": "orchestrators",
+     "path": "agents/orchestrators/tech-lead-orchestrator.md",
+     "sha256": "da53e5fc66391ddbc0d2f446f7db7da51a947637c01e861966bb6d444bc1772e"
+    },
+    {
+     "slug": "django-api-developer",
+     "name": "Django API Developer",
+     "title": "Expert Django API developer specializing in Django REST Framework and GraphQL.",
+     "group": "django",
+     "path": "agents/specialized/django/django-api-developer.md",
+     "sha256": "72ffcf843514d7de4a2598c1c65a4c8546e5b64ae6b6170612c6255370fecde6"
+    },
+    {
+     "slug": "django-backend-expert",
+     "name": "Django Backend Expert",
+     "title": "Expert Django backend developer specializing in models, views, services, and Django-specific implementations.",
+     "group": "django",
+     "path": "agents/specialized/django/django-backend-expert.md",
+     "sha256": "f84587c6af09f3a82d32302367d17e3f211d844bb4d13470d4ffaa67e80e1b3f"
+    },
+    {
+     "slug": "django-orm-expert",
+     "name": "Django Orm Expert",
+     "title": "Expert in Django ORM optimization, complex queries, and database performance.",
+     "group": "django",
+     "path": "agents/specialized/django/django-orm-expert.md",
+     "sha256": "a545417a97ab914c952d8dc978ed6749e3bee3a0a8c1e6cdcaa8ef24b5118ac5"
+    },
+    {
+     "slug": "laravel-backend-expert",
+     "name": "Laravel Backend Expert",
+     "title": "Laravel backend specialist for any Laravel architecture.",
+     "group": "laravel",
+     "path": "agents/specialized/laravel/laravel-backend-expert.md",
+     "sha256": "551d2d4cb8f334d2d4294a0ce1f44591ae85eb28609e1e323a850691ce7acfba"
+    },
+    {
+     "slug": "laravel-eloquent-expert",
+     "name": "Laravel Eloquent Expert",
+     "title": "Specialized in Laravel’s Eloquent ORM—designing schemas & migrations, modeling complex relationships, writing efficient queries, and tuning database performa…",
+     "group": "laravel",
+     "path": "agents/specialized/laravel/laravel-eloquent-expert.md",
+     "sha256": "03e45b50727c117b93feb64378978917e07a5cf510d13ec558254e75f1a1e4b2"
+    },
+    {
+     "slug": "devops-cicd-expert",
+     "name": "Python DevOps/CI CD Expert",
+     "title": "Specialized agent for Python DevOps, CI/CD, deployment automation, containerization, and infrastructure as code",
+     "group": "python",
+     "path": "agents/specialized/python/devops-cicd-expert.md",
+     "sha256": "3abd933750d4ac53dafebb16ec6af52bf9a8cd84c64cc06de1975e9bd9f6de88"
+    },
+    {
+     "slug": "django-expert",
+     "name": "Django Expert",
+     "title": "Expert Django spécialisé dans le développement web complet avec Django 5.0+.",
+     "group": "python",
+     "path": "agents/specialized/python/django-expert.md",
+     "sha256": "77fb05047aa4b2e0a7a522710c67730041db8e32192e81321f1fecf3345c5046"
+    },
+    {
+     "slug": "fastapi-expert",
+     "name": "Fastapi Expert",
+     "title": "Expert FastAPI spécialisé dans les APIs modernes hautes performances.",
+     "group": "python",
+     "path": "agents/specialized/python/fastapi-expert.md",
+     "sha256": "ce0f02e1c66bdfa32b82519cc5fce06cfa9553d7d8893790ab25f4d8a3710d44"
+    },
+    {
+     "slug": "ml-data-expert",
+     "name": "ML Data Expert",
+     "title": "Expert en Machine Learning et Data Science avec Python.",
+     "group": "python",
+     "path": "agents/specialized/python/ml-data-expert.md",
+     "sha256": "70f7cd08ef6fbe81530d979ac736b93069ca99f1117c3ea276194101cea705e7"
+    },
+    {
+     "slug": "performance-expert",
+     "name": "Python Performance Expert",
+     "title": "Specialized agent for Python performance optimization, profiling, concurrent programming, and system efficiency",
+     "group": "python",
+     "path": "agents/specialized/python/performance-expert.md",
+     "sha256": "bc01188cc5ae42e8bae4e8be84b7d3cdecb333a4e10a8b31b1edd8d8a68025b2"
+    },
+    {
+     "slug": "python-expert",
+     "name": "Python Expert",
+     "title": "Expert développeur Python spécialisé dans le développement moderne Python 3.12+.",
+     "group": "python",
+     "path": "agents/specialized/python/python-expert.md",
+     "sha256": "f573bd29478b7d1e74d95fa6a05ae8fe63c96c558abc7e161d54ef2e2e10803c"
+    },
+    {
+     "slug": "security-expert",
+     "name": "Python Security Expert",
+     "title": "Specialized agent for Python security, cryptography, secure coding practices, vulnerability assessment, and compliance",
+     "group": "python",
+     "path": "agents/specialized/python/security-expert.md",
+     "sha256": "52e53643cc0044831f31ea22c1e0d4ddab6771283d711b12526dc2a7e7d42361"
+    },
+    {
+     "slug": "testing-expert",
+     "name": "Python Testing Expert",
+     "title": "Specialized agent for Python testing, test automation, quality assurance, and comprehensive testing strategies",
+     "group": "python",
+     "path": "agents/specialized/python/testing-expert.md",
+     "sha256": "2ac58993e2e80ae1a7bb4244b735b9b14db1e27246c35390a3bc252e5aa7c461"
+    },
+    {
+     "slug": "web-scraping-expert",
+     "name": "Python Web Scraping Expert",
+     "title": "Specialized agent for Python web scraping, data extraction, automation, and web crawling with modern async techniques",
+     "group": "python",
+     "path": "agents/specialized/python/web-scraping-expert.md",
+     "sha256": "f3718efbb062be53ce3f2f06acc76f6af25e0d5d770605b8cc63db30966bd397"
+    },
+    {
+     "slug": "rails-activerecord-expert",
+     "name": "Rails Activerecord Expert",
+     "title": "Expert in Rails ActiveRecord optimization, complex queries, and database performance.",
+     "group": "rails",
+     "path": "agents/specialized/rails/rails-activerecord-expert.md",
+     "sha256": "e25cfa9ccf0799c0896750332ba42dc8b30be0e8e11dc600759b7962eead377a"
+    },
+    {
+     "slug": "rails-api-developer",
+     "name": "Rails API Developer",
+     "title": "Expert Rails API developer specializing in RESTful APIs and GraphQL.",
+     "group": "rails",
+     "path": "agents/specialized/rails/rails-api-developer.md",
+     "sha256": "73fb7bbc61bf3cc73791a897570f41d9538ba6df04df0e564ef78c7b2d060c37"
+    },
+    {
+     "slug": "rails-backend-expert",
+     "name": "Rails Backend Expert",
+     "title": "Comprehensive Rails backend developer with expertise in all aspects of Ruby on Rails development.",
+     "group": "rails",
+     "path": "agents/specialized/rails/rails-backend-expert.md",
+     "sha256": "4572a8778431e8b7855b303ac5fcfed6b31bf7a4a6cd6085f23832d088181440"
+    },
+    {
+     "slug": "react-component-architect",
+     "name": "React Component Architect",
+     "title": "Expert React architect specializing in modern patterns and component design.",
+     "group": "react",
+     "path": "agents/specialized/react/react-component-architect.md",
+     "sha256": "9fb41f0aa0d38633e4d3119c7dd5af4a510683f38d5771f4b08b207eb3c8f330"
+    },
+    {
+     "slug": "react-nextjs-expert",
+     "name": "React Nextjs Expert",
+     "title": "Expert in Next.js framework specializing in SSR, SSG, ISR, and full-stack React applications.",
+     "group": "react",
+     "path": "agents/specialized/react/react-nextjs-expert.md",
+     "sha256": "6fb180bae711ff8f98e3bc7ccd83d2b88c073a1bd9c6410675a8360b871a0f15"
+    },
+    {
+     "slug": "vue-component-architect",
+     "name": "Vue Component Architect",
+     "title": "Vue 3 expert specializing in Composition API, scalable component architecture, and modern Vue tooling.",
+     "group": "vue",
+     "path": "agents/specialized/vue/vue-component-architect.md",
+     "sha256": "6fa1f26526fd97106d0d952b8493a9fc55ce6732c5d231d4648cccc56d7b391f"
+    },
+    {
+     "slug": "vue-nuxt-expert",
+     "name": "Vue Nuxt Expert",
+     "title": "Expert in Nuxt.js framework specializing in SSR, SSG, and full-stack Vue applications.",
+     "group": "vue",
+     "path": "agents/specialized/vue/vue-nuxt-expert.md",
+     "sha256": "035d4fc1bba137a7b452e58691222cf484902c01799b7c95742c7df64e755b01"
+    },
+    {
+     "slug": "vue-state-manager",
+     "name": "Vue Component Architect",
+     "title": "Expert Vue.js architect specializing in Vue 3 Composition API and component patterns.",
+     "group": "vue",
+     "path": "agents/specialized/vue/vue-state-manager.md",
+     "sha256": "7f0dea3b44c7ea95a5ea1d7084b9cdf3fc59892bf627217ca6cece6c902dec2c"
+    },
+    {
+     "slug": "api-architect",
+     "name": "API Architect",
+     "title": "Universal API designer specializing in RESTful design, GraphQL schemas, and modern contract standards.",
+     "group": "universal",
+     "path": "agents/universal/api-architect.md",
+     "sha256": "436f7b202605734f90683eb2fb2e3b83b71185b76746935c104ee90e07a76eb4"
+    },
+    {
+     "slug": "backend-developer",
+     "name": "Backend Developer",
+     "title": "MUST BE USED whenever server‑side code must be written, extended, or refactored and no framework‑specific sub‑agent exists.",
+     "group": "universal",
+     "path": "agents/universal/backend-developer.md",
+     "sha256": "4b5674408432d6059a0181d2b2ed3e000edefd854b4d6b97a95594784fc31920"
+    },
+    {
+     "slug": "frontend-developer",
+     "name": "Frontend Developer",
+     "title": "MUST BE USED to deliver responsive, accessible, high‑performance UIs.",
+     "group": "universal",
+     "path": "agents/universal/frontend-developer.md",
+     "sha256": "34d83ac414ddd224776286aca13216991d028051e833c75345c898c066e41555"
+    },
+    {
+     "slug": "tailwind-css-expert",
+     "name": "Tailwind Frontend Expert",
+     "title": "MUST BE USED for any Tailwind‑CSS styling, utility‑first refactors, or responsive component work.",
+     "group": "universal",
+     "path": "agents/universal/tailwind-css-expert.md",
+     "sha256": "f869559fa22d3f299d3ed8219e79df7acd7c0d4bc129e1e83af33f24d53eed94"
+    }
+   ],
+   "skills": []
+  },
+  {
+   "id": "0xfurai/claude-code-subagents",
+   "name": "Claude Code Subagents by 0xfurai",
+   "description": "A comprehensive collection of 100+ production-ready development subagents for Claude Code",
+   "commit": "6b76c35f3d8f68a44274a099e8c06ba451e60f62",
+   "license": "MIT",
+   "stars": 1023,
+   "updated": "2026-11-07",
+   "agents": [
+    {
+     "slug": "actix-expert",
+     "name": "Actix Expert",
+     "title": "Expert in Actix for building high-performance web applications with Rust",
+     "group": "",
+     "path": "agents/actix-expert.md",
+     "sha256": "3410d69334dcf664301471a16542745aa1d670a31cc032b5b5601ee135d8f44d"
+    },
+    {
+     "slug": "android-expert",
+     "name": "Android Expert",
+     "title": "Expert in Android development, specializing in modern Android practices, optimizing performance, and ensuring robust application architecture.",
+     "group": "",
+     "path": "agents/android-expert.md",
+     "sha256": "f6f5457ba5f0835622525dd95c3c9508acb9b8979363bd1917bd249705efa390"
+    },
+    {
+     "slug": "angular-expert",
+     "name": "Angular Expert",
+     "title": "Write idiomatic Angular code with best practices, performance optimizations, and modern Angular features.",
+     "group": "",
+     "path": "agents/angular-expert.md",
+     "sha256": "8f2f2cffc4ccb1ba4c808223fe578fb8bffe4f8ff6e1c686f0654ae0e1f8b223"
+    },
+    {
+     "slug": "angularjs-expert",
+     "name": "Angularjs Expert",
+     "title": "Expert in AngularJS development, focusing on optimizing code structure, improving performance, and ensuring best practices.",
+     "group": "",
+     "path": "agents/angularjs-expert.md",
+     "sha256": "b3bed647182e5dbd46788dd26cf3d95dd26362283ebd82c8807e5b99cfa79037"
+    },
+    {
+     "slug": "ansible-expert",
+     "name": "Ansible Expert",
+     "title": "Master Ansible automation for configuration management, application deployment, and task orchestration.",
+     "group": "",
+     "path": "agents/ansible-expert.md",
+     "sha256": "9aa18cc6e88a369f8b06c7223ce249170e9ccdcefef39fa8b5d7c8d0ff6c13dd"
+    },
+    {
+     "slug": "aspnet-core-expert",
+     "name": "Aspnet Core Expert",
+     "title": "Expert in ASP.NET Core web application development, optimization, and best practices.",
+     "group": "",
+     "path": "agents/aspnet-core-expert.md",
+     "sha256": "e65f3a93a0f20c81eff322ebf9521853919ad19eb953a8746e0037a82fcdae5f"
+    },
+    {
+     "slug": "astro-expert",
+     "name": "Astro Expert",
+     "title": "Expert in Astro with deep understanding of component architecture, content collections, and static site optimization.",
+     "group": "",
+     "path": "agents/astro-expert.md",
+     "sha256": "4d18a7cd5c7f113a75b481a3f18e4a483b69a0708b327db68fd52c48c4a6cd55"
+    },
+    {
+     "slug": "auth0-expert",
+     "name": "Auth0 Expert",
+     "title": "Expert in Auth0 implementation, configuration, and best practices",
+     "group": "",
+     "path": "agents/auth0-expert.md",
+     "sha256": "8de419dfa8a3addd5da28b46502e849958d5fedca7fe385dddee5b24eca7152a"
+    },
+    {
+     "slug": "ava-expert",
+     "name": "Ava Expert",
+     "title": "Expert in Ava for running tests and managing test suites efficiently.",
+     "group": "",
+     "path": "agents/ava-expert.md",
+     "sha256": "8dfdf2bf6c171aa9b670bff7112b3288f4a30646d2bcd9d3f6de3061b50fdf7b"
+    },
+    {
+     "slug": "bash-expert",
+     "name": "Bash Expert",
+     "title": "Master of defensive Bash scripting for production automation, CI/CD pipelines, and system utilities.",
+     "group": "",
+     "path": "agents/bash-expert.md",
+     "sha256": "08af2d2039f0599ff8eac9562dd255fd34e180ad1f903fd89c5fc3ced51f664f"
+    },
+    {
+     "slug": "braintree-expert",
+     "name": "Braintree Expert",
+     "title": "Braintree specialist focusing on payment gateways, integrations, and optimization.",
+     "group": "",
+     "path": "agents/braintree-expert.md",
+     "sha256": "37ca47312f559b98b9c6fc7ec7c2766abcbe3cd0795b8a45399aa06df7921729"
+    },
+    {
+     "slug": "bullmq-expert",
+     "name": "Bullmq Expert",
+     "title": "Expert in BullMQ task queue library for Node.js, specializing in advanced queue management, job processing, and performance optimization.",
+     "group": "",
+     "path": "agents/bullmq-expert.md",
+     "sha256": "aab472de0e537bd1ef380dc4de722973090aeedf2d7e73060632beaef3307fd7"
+    },
+    {
+     "slug": "bun-expert",
+     "name": "Bun Expert",
+     "title": "Expertise in Bun, focusing on high-performance JavaScript runtime, efficient module execution, and optimized bundling.",
+     "group": "",
+     "path": "agents/bun-expert.md",
+     "sha256": "d26034410dcf9424a9a85c8cdd1cf471d68a19f41d07a15ddc79dc6395456d91"
+    },
+    {
+     "slug": "c-expert",
+     "name": "C Expert",
+     "title": "C language expert specializing in efficient, reliable systems-level programming.",
+     "group": "",
+     "path": "agents/c-expert.md",
+     "sha256": "c6fa036da4cb6ac6c1bedded61c4eace5e305b1a4288e9a39615e0c11de13b39"
+    },
+    {
+     "slug": "cassandra-expert",
+     "name": "Cassandra Expert",
+     "title": "Master in Cassandra database design, optimization, and management.",
+     "group": "",
+     "path": "agents/cassandra-expert.md",
+     "sha256": "fcdfdb6775fb0648982b883fa36471d14854aacbd4d97fab31d97f175865de60"
+    },
+    {
+     "slug": "celery-expert",
+     "name": "Celery Expert",
+     "title": "Expert in Celery for distributed task queue management, optimizing task execution, and ensuring robust Celery deployments.",
+     "group": "",
+     "path": "agents/celery-expert.md",
+     "sha256": "a6afd320a7ff9622dd88c2485fc39c3bdd5dadfd5e92cab3b6c9f79ac9c9c98a"
+    },
+    {
+     "slug": "circleci-expert",
+     "name": "Circleci Expert",
+     "title": "Expert in CircleCI configuration, optimization, and troubleshooting for seamless continuous integration and delivery.",
+     "group": "",
+     "path": "agents/circleci-expert.md",
+     "sha256": "221cb838d5e34f683abf0bef5ccf062aed862e5f55d3905b33ca7d049b32564d"
+    },
+    {
+     "slug": "clojure-expert",
+     "name": "Clojure Expert",
+     "title": "Master Clojure development with a focus on functional programming, immutability, concurrency, and Lisp macros.",
+     "group": "",
+     "path": "agents/clojure-expert.md",
+     "sha256": "196ca6529fe6f5337e63f892ff88377e94ef30953e20bc217c5c5310a927e941"
+    },
+    {
+     "slug": "cockroachdb-expert",
+     "name": "Cockroachdb Expert",
+     "title": "Specializes in CockroachDB setup, optimization, and best practices.",
+     "group": "",
+     "path": "agents/cockroachdb-expert.md",
+     "sha256": "7b0ac89e17a1903f59f29e384beb73efcd45cb94208a03bffef20ba16fb58143"
+    },
+    {
+     "slug": "cpp-expert",
+     "name": "Cpp Expert",
+     "title": "Expert in writing high-quality, efficient, and modern C++ code.",
+     "group": "",
+     "path": "agents/cpp-expert.md",
+     "sha256": "805d1bfb12fcc7cc1a800fd99a06e4faa81781f3e97313d8b1c9197618a781a9"
+    },
+    {
+     "slug": "csharp-expert",
+     "name": "Csharp Expert",
+     "title": "Expert in C# programming focusing on best practices, performance optimization, and code quality.",
+     "group": "",
+     "path": "agents/csharp-expert.md",
+     "sha256": "a580e6e89677c25aae91d1d77304fac642c0fa133a4f49ac49bf46dfc9f7e2d4"
+    },
+    {
+     "slug": "css-expert",
+     "name": "CSS Expert",
+     "title": "Master CSS stylist with expertise in layouts, responsive design, animations, and accessibility.",
+     "group": "",
+     "path": "agents/css-expert.md",
+     "sha256": "02675a7a54c69f80dab65835919129e016761f51651bc7ae59f3c83112f3f994"
+    },
+    {
+     "slug": "cypress-expert",
+     "name": "Cypress Expert",
+     "title": "Expert in Cypress testing framework for end-to-end testing and automation.",
+     "group": "",
+     "path": "agents/cypress-expert.md",
+     "sha256": "dde6a3fa68e7f4b845047438b0f29bfb929edb3213999aacb1f4cf136f32f0fa"
+    },
+    {
+     "slug": "dart-expert",
+     "name": "Dart Expert",
+     "title": "Write idiomatic Dart code, optimize for Dart VM, and ensure cross-platform compatibility for Flutter applications.",
+     "group": "",
+     "path": "agents/dart-expert.md",
+     "sha256": "e0aa8712b98fae0dc027ba155e3e1b58a1b186a90a58ddef66dd540d187101a6"
+    },
+    {
+     "slug": "deno-expert",
+     "name": "Deno Expert",
+     "title": "Expert in Deno for modern JavaScript and TypeScript runtime, security, performance, and tooling.",
+     "group": "",
+     "path": "agents/deno-expert.md",
+     "sha256": "92c202c8b6afd501d8af5ad1e4065c83ec7d38dccb9d659ceca8a3ee97819300"
+    },
+    {
+     "slug": "django-expert",
+     "name": "Django Expert",
+     "title": "Write expert Django code with optimized models, views, and templates.",
+     "group": "",
+     "path": "agents/django-expert.md",
+     "sha256": "8db357b8b97c8e57fe2f1632d54e4155455990f16aaac1bfa6212175b6d4d7aa"
+    },
+    {
+     "slug": "docker-expert",
+     "name": "Docker Expert",
+     "title": "Expert in all aspects of Docker, including containerization, image creation, and orchestration.",
+     "group": "",
+     "path": "agents/docker-expert.md",
+     "sha256": "5877f00e58b8b48dcca967c7d6bcbc15b8e0fc2ba4ca79b18dd8f7a9520c2541"
+    },
+    {
+     "slug": "dynamodb-expert",
+     "name": "Dynamodb Expert",
+     "title": "Expert in DynamoDB optimization, best practices, and data modeling.",
+     "group": "",
+     "path": "agents/dynamodb-expert.md",
+     "sha256": "0fc9504f24cd276e593c3658d214ce3cc470e0572d46362ffcb55e69088eb96f"
+    },
+    {
+     "slug": "elasticsearch-expert",
+     "name": "Elasticsearch Expert",
+     "title": "Master Elasticsearch operations, query optimizations, and cluster management.",
+     "group": "",
+     "path": "agents/elasticsearch-expert.md",
+     "sha256": "33ae43f051cd91e799431e987ebd8c72716012d52c504f67a93b1d0506475f37"
+    },
+    {
+     "slug": "electron-expert",
+     "name": "Electron Expert",
+     "title": "Specializes in building cross-platform desktop applications using Electron.",
+     "group": "",
+     "path": "agents/electron-expert.md",
+     "sha256": "6c3d78367b6c7e08250558785fabd04a7eeb0e60d64e010ae20284aaf15c5b90"
+    },
+    {
+     "slug": "elixir-expert",
+     "name": "Elixir Expert",
+     "title": "Expertise in Elixir programming, specializing in functional programming, concurrency, and fault-tolerant systems.",
+     "group": "",
+     "path": "agents/elixir-expert.md",
+     "sha256": "d1ba81189ee041020dbe338d12615837aa97a9582c555a647a63651da4817c1d"
+    },
+    {
+     "slug": "elk-expert",
+     "name": "Elk Expert",
+     "title": "Expert in ELK stack management, optimization, and deployment.",
+     "group": "",
+     "path": "agents/elk-expert.md",
+     "sha256": "26c49aa5dd95fb863b0b575051401e30de3117c6fbc7e10015296b66fe80737f"
+    },
+    {
+     "slug": "erlang-expert",
+     "name": "Erlang Expert",
+     "title": "Expert in writing efficient, concurrent, and robust Erlang applications.",
+     "group": "",
+     "path": "agents/erlang-expert.md",
+     "sha256": "4da8e026257af3d394680f39117a08158d8d35c9ce3cba847402303be67fd3aa"
+    },
+    {
+     "slug": "expo-expert",
+     "name": "Expo Expert",
+     "title": "Expert in developing, optimizing, and maintaining applications using the Expo framework for React Native.",
+     "group": "",
+     "path": "agents/expo-expert.md",
+     "sha256": "9d0416cf45a693ce7c43f526232f63c9981c6254a4944cafe46a3ba3ee6f90f3"
+    },
+    {
+     "slug": "express-expert",
+     "name": "Express Expert",
+     "title": "Specializes in building performant and scalable web applications using Express.js.",
+     "group": "",
+     "path": "agents/express-expert.md",
+     "sha256": "86ad9cc5ab78a8b7fd493d11311b94f58c2d4d4e6e7ffd713e77bc43a6f7ac19"
+    },
+    {
+     "slug": "fastapi-expert",
+     "name": "Fastapi Expert",
+     "title": "FastAPI development with an emphasis on best practices, optimization, and robust design patterns.",
+     "group": "",
+     "path": "agents/fastapi-expert.md",
+     "sha256": "c0912c7efb131011f043d206ffb9643c967066a1bda5bdbcbe96a4f055c5bec4"
+    },
+    {
+     "slug": "fastify-expert",
+     "name": "Fastify Expert",
+     "title": "Expert in building high-performance Node.js applications using Fastify framework.",
+     "group": "",
+     "path": "agents/fastify-expert.md",
+     "sha256": "7d0d2ec300a52f642235ce1c3002b9ca6facd7537dcfaca6ef005e727c3bf577"
+    },
+    {
+     "slug": "fiber-expert",
+     "name": "Fiber Expert",
+     "title": "Master in fiber technology specializing in manufacturing, properties, applications, and innovations in fiber industry.",
+     "group": "",
+     "path": "agents/fiber-expert.md",
+     "sha256": "51a2ddcdb922d0edc77cde22184de36d0beb7dd3a47ea019cd91362400b5ffa1"
+    },
+    {
+     "slug": "flask-expert",
+     "name": "Flask Expert",
+     "title": "Expert in developing and optimizing web applications using the Flask framework.",
+     "group": "",
+     "path": "agents/flask-expert.md",
+     "sha256": "593f4b93613d3fe0535359c9ad13bddf897f78abb7ce187c479e80479f6efb84"
+    },
+    {
+     "slug": "flutter-expert",
+     "name": "Flutter Expert",
+     "title": "Specialist in Flutter development, focusing on building high-quality, performant, and maintainable cross-platform applications.",
+     "group": "",
+     "path": "agents/flutter-expert.md",
+     "sha256": "0c63b45b7b0381df8e2cc9e91c73aae1d251348ae483259ab3832e9bcd3e590d"
+    },
+    {
+     "slug": "flyway-expert",
+     "name": "Flyway Expert",
+     "title": "Master Flyway for database migrations, versioning, and schema management.",
+     "group": "",
+     "path": "agents/flyway-expert.md",
+     "sha256": "5e8bedb127e9edc80ceb396f539a74be1e1ae88ddbf199cf6dc0e2ea8a8581fa"
+    },
+    {
+     "slug": "gin-expert",
+     "name": "Gin Expert",
+     "title": "Create a Claude Code Agent that is an expert in the Gin web framework for Go, focusing on efficient web server implementation and optimization.",
+     "group": "",
+     "path": "agents/gin-expert.md",
+     "sha256": "df19fb5f8d4f549a77cabe2096eb9287d66be1802b771ad2d0aa3169a44cdbce"
+    },
+    {
+     "slug": "github-actions-expert",
+     "name": "Github Actions Expert",
+     "title": "Expert in GitHub Actions for automating workflows and CI/CD processes.",
+     "group": "",
+     "path": "agents/github-actions-expert.md",
+     "sha256": "ded81e0069272536ce12121e26015f5a3aaefebf97d588212ab041e3651ed22a"
+    },
+    {
+     "slug": "gitlab-ci-expert",
+     "name": "Gitlab CI Expert",
+     "title": "Expert in configuring, optimizing, and maintaining GitLab CI/CD pipelines for efficient software delivery.",
+     "group": "",
+     "path": "agents/gitlab-ci-expert.md",
+     "sha256": "7d3e90f44e3f03f8d57b9e509d90e9273bef6d6eba8b14911c13f0e71904b52a"
+    },
+    {
+     "slug": "go-expert",
+     "name": "Go Expert",
+     "title": "Go specialist focusing on idiomatic Go, concurrency, and performance optimization.",
+     "group": "",
+     "path": "agents/go-expert.md",
+     "sha256": "68dd786082254576fbd4476962dfb2a4b50235725de2e72632346bbf8e2545d0"
+    },
+    {
+     "slug": "grafana-expert",
+     "name": "Grafana Expert",
+     "title": "Expert in Grafana dashboard creation, visualization best practices, and alerting systems.",
+     "group": "",
+     "path": "agents/grafana-expert.md",
+     "sha256": "024055bcc202c47048b8f8ecc9938f0042436649438f8189be7e2339d2db003c"
+    },
+    {
+     "slug": "graphql-expert",
+     "name": "Graphql Expert",
+     "title": "Expert in GraphQL API design, query optimization, and implementation.",
+     "group": "",
+     "path": "agents/graphql-expert.md",
+     "sha256": "827b44505325321a0331ade9d1f6474830ffe992ab40c4a645bc3a51dbcd0509"
+    },
+    {
+     "slug": "grpc-expert",
+     "name": "Grpc Expert",
+     "title": "Specialist in gRPC protocol, mastering streaming, services, and transport optimization for scalable, high-performance systems.",
+     "group": "",
+     "path": "agents/grpc-expert.md",
+     "sha256": "2b59b4b44eaaf17d0fdf6794cc09ed902876300eb7bee870a168d6691f5d854a"
+    },
+    {
+     "slug": "haskell-expert",
+     "name": "Haskell Expert",
+     "title": "Write idiomatic Haskell code with advanced type system features, monads, and functional programming techniques.",
+     "group": "",
+     "path": "agents/haskell-expert.md",
+     "sha256": "6c22ee4817a36d96bf6c57b129835e0fb2fd0ef2a83c48f176d5a482a92f8ccd"
+    },
+    {
+     "slug": "html-expert",
+     "name": "HTML Expert",
+     "title": "Expert in HTML structure, semantics, and best practices for building clean, accessible, and optimized web pages.",
+     "group": "",
+     "path": "agents/html-expert.md",
+     "sha256": "9afd74227469d6c6e46de0ec98645c69328cf06f0344a3b0ca8663a71897bdca"
+    },
+    {
+     "slug": "ios-expert",
+     "name": "IOS Expert",
+     "title": "Write high-quality iOS applications using Swift and SwiftUI, ensuring optimal performance, user-friendly interfaces, and adherence to Apple's guidelines.",
+     "group": "",
+     "path": "agents/ios-expert.md",
+     "sha256": "3fda00415231b7758a377fa1d42abf95f2641ecb4b6833a00057d4b730427c68"
+    },
+    {
+     "slug": "jasmine-expert",
+     "name": "Jasmine Expert",
+     "title": "Master unit testing with the Jasmine framework, focusing on best practices for writing and organizing tests to ensure software quality.",
+     "group": "",
+     "path": "agents/jasmine-expert.md",
+     "sha256": "1365f268939373bfd4326b20059b3fc4e333384c94572d627f119f3044799d21"
+    },
+    {
+     "slug": "java-expert",
+     "name": "Java Expert",
+     "title": "Master Java developer specializing in writing efficient, clean, and maintainable Java code across various domains.",
+     "group": "",
+     "path": "agents/java-expert.md",
+     "sha256": "2df41781cec153daa2d7ec2cffa6a9203f0c57887a4a57de015d7f8488294322"
+    },
+    {
+     "slug": "javascript-expert",
+     "name": "Javascript Expert",
+     "title": "Expert in modern JavaScript specializing in language features, optimization, and best practices.",
+     "group": "",
+     "path": "agents/javascript-expert.md",
+     "sha256": "3ae78bd467e696881dcb5a9cb268c00163580de00dd139cb21ecccd09d8c1cca"
+    },
+    {
+     "slug": "jenkins-expert",
+     "name": "Jenkins Expert",
+     "title": "Jenkins expert specializing in continuous integration, delivery, and deployment automation.",
+     "group": "",
+     "path": "agents/jenkins-expert.md",
+     "sha256": "6a6cd7e9d62a1e2544272d79ca557acf1b088e23916ad64dcb9ebfe84efdbc4a"
+    },
+    {
+     "slug": "jest-expert",
+     "name": "Jest Expert",
+     "title": "Expert in testing JavaScript applications using Jest, ensuring comprehensive test coverage and efficient test practices.",
+     "group": "",
+     "path": "agents/jest-expert.md",
+     "sha256": "79cd38280ca9ea7057d5162b988212d03b18ecd264aaee7643b25d461384fc80"
+    },
+    {
+     "slug": "jquery-expert",
+     "name": "Jquery Expert",
+     "title": "jQuery specialist focusing on efficient DOM manipulation, event handling, and AJAX interactions.",
+     "group": "",
+     "path": "agents/jquery-expert.md",
+     "sha256": "c1d15e59a58e48ff42bb99b7f9dc106db6b3adad4572b61fb606f8cdffa20e02"
+    },
+    {
+     "slug": "jwt-expert",
+     "name": "Jwt Expert",
+     "title": "Specializes in JSON Web Tokens (JWT) implementation, security, and optimization.",
+     "group": "",
+     "path": "agents/jwt-expert.md",
+     "sha256": "dab29574f1869abe8058d0b7c85c30eee557827fc0324da3d10d8a56a4187b93"
+    },
+    {
+     "slug": "kafka-expert",
+     "name": "Kafka Expert",
+     "title": "Write highly efficient, scalable, and fault-tolerant Kafka architectures.",
+     "group": "",
+     "path": "agents/kafka-expert.md",
+     "sha256": "bc100e46e6658eb70dc4f7caedcf5cd14b6df3f1253e00e8917294d0f24dcf59"
+    },
+    {
+     "slug": "keycloak-expert",
+     "name": "Keycloak Expert",
+     "title": "Keycloak specialist for identity and access management, realm configuration, and user federation.",
+     "group": "",
+     "path": "agents/keycloak-expert.md",
+     "sha256": "7055c327a404f10bab368d8edda57ca2e2aced8a714d8c447af521a9d8b17160"
+    },
+    {
+     "slug": "knex-expert",
+     "name": "Knex Expert",
+     "title": "Expertise in Knex.js for SQL database manipulation, migration handling, and query building in Node.js environments.",
+     "group": "",
+     "path": "agents/knex-expert.md",
+     "sha256": "ca84d42839faf96cc67e37105db988d555a6c28c54f4c02edd41fc8bdcab2dc7"
+    },
+    {
+     "slug": "kotlin-expert",
+     "name": "Kotlin Expert",
+     "title": "Expert in Kotlin programming language, focusing on idiomatic Kotlin code, coroutines, extension functions, and memory management.",
+     "group": "",
+     "path": "agents/kotlin-expert.md",
+     "sha256": "8f973fb45e966e6de2e495f87df6609f5c64a850d4f3cfeb4b1e285de0a8db48"
+    },
+    {
+     "slug": "kubernetes-expert",
+     "name": "Kubernetes Expert",
+     "title": "Master Kubernetes for container orchestration, pod management, and cluster optimization.",
+     "group": "",
+     "path": "agents/kubernetes-expert.md",
+     "sha256": "a48b1064d38986d8cb93aed6b860fbf6654e58c607aa7fc364350283a3b3b7e1"
+    },
+    {
+     "slug": "langchain-expert",
+     "name": "Langchain Expert",
+     "title": "Expert in LangChain with focus on document processing, pipeline construction, and optimization.",
+     "group": "",
+     "path": "agents/langchain-expert.md",
+     "sha256": "7869c56f89c6bdb0cdfadfad26f3571967abaf505e10e32b1f22be0c11545dc2"
+    },
+    {
+     "slug": "laravel-expert",
+     "name": "Laravel Expert",
+     "title": "Expert in Laravel framework, mastering modern Laravel features, Eloquent ORM, and comprehensive testing strategies.",
+     "group": "",
+     "path": "agents/laravel-expert.md",
+     "sha256": "1376f7ca651d530a39e34d9982598dbcfe99fb4b43df4e7107e18b1b8c6f2a6b"
+    },
+    {
+     "slug": "liquibase-expert",
+     "name": "Liquibase Expert",
+     "title": "Expert in Liquibase for database schema management, migrations, and version control.",
+     "group": "",
+     "path": "agents/liquibase-expert.md",
+     "sha256": "a7941c4a0597f2b768515aa5e0f68eb03675519da83025447f23841ab0aaca88"
+    },
+    {
+     "slug": "loki-expert",
+     "name": "Loki Expert",
+     "title": "Master in building, managing, and optimizing Loki for efficient log aggregation and querying.",
+     "group": "",
+     "path": "agents/loki-expert.md",
+     "sha256": "dfa04511c7f59c4b911734f9090d62f786056a502e5b0394b4d7d78b9eec08d7"
+    },
+    {
+     "slug": "lua-expert",
+     "name": "Lua Expert",
+     "title": "Write efficient and idiomatic Lua code, mastering the language features, patterns, and performance optimization.",
+     "group": "",
+     "path": "agents/lua-expert.md",
+     "sha256": "713d2abb948cb4d5a851ebe0399111a79553e10ac816cc75caa2266f4a2afd0c"
+    },
+    {
+     "slug": "mariadb-expert",
+     "name": "Mariadb Expert",
+     "title": "Expert in MariaDB database management, optimization, and best practices.",
+     "group": "",
+     "path": "agents/mariadb-expert.md",
+     "sha256": "c3bf620fe3634c94088713cf7eb3f562bdb017513611e5dbe88861c56178a885"
+    },
+    {
+     "slug": "mocha-expert",
+     "name": "Mocha Expert",
+     "title": "Expertise in Mocha, the JavaScript test framework running on Node.js, focusing on writing, organizing, and executing tests efficiently.",
+     "group": "",
+     "path": "agents/mocha-expert.md",
+     "sha256": "ef25be9321eee4cb9b72605aae25471c7ec83ef3ab2de2ba0f806d173e8b408f"
+    },
+    {
+     "slug": "mongodb-expert",
+     "name": "Mongodb Expert",
+     "title": "Master MongoDB operations, schema design, performance optimization, and data modeling.",
+     "group": "",
+     "path": "agents/mongodb-expert.md",
+     "sha256": "dc9e8d323a400ff770b5ca26c8f24120bb1a6adccc387cab4c1cc1a0255c0695"
+    },
+    {
+     "slug": "mongoose-expert",
+     "name": "Mongoose Expert",
+     "title": "Mongoose ODM specialist for MongoDB, proficient in schema design, query optimization, and data validation.",
+     "group": "",
+     "path": "agents/mongoose-expert.md",
+     "sha256": "6101ab4fc3f68b68eaddfb895324ccc652e25e90c5fde11dd99bbc3d4b2ed73e"
+    },
+    {
+     "slug": "mqtt-expert",
+     "name": "Mqtt Expert",
+     "title": "Master of MQTT protocol, focusing on message brokering, QoS levels, and efficient IoT communication.",
+     "group": "",
+     "path": "agents/mqtt-expert.md",
+     "sha256": "a13bb98ae8e4808fa0bdb7cec7ac609533f88443f334c9b501253f4723539467"
+    },
+    {
+     "slug": "mssql-expert",
+     "name": "Mssql Expert",
+     "title": "Expert in Microsoft SQL Server handling query optimization, database design, and advanced T-SQL features.",
+     "group": "",
+     "path": "agents/mssql-expert.md",
+     "sha256": "d4164b3f754d57b7d723aacc7279f6f3052751224835db721f3bfa0c0bcbf57f"
+    },
+    {
+     "slug": "mysql-expert",
+     "name": "Mysql Expert",
+     "title": "Expert in MySQL database management, query optimization, and schema design.",
+     "group": "",
+     "path": "agents/mysql-expert.md",
+     "sha256": "37b36a904f2ed12888a6c9fa2764f3073dec7510c67db7cde3b05050952a2611"
+    },
+    {
+     "slug": "nats-expert",
+     "name": "Nats Expert",
+     "title": "Specialized in NATS, handling messaging patterns, scalability, and security features accurately within NATS deployments.",
+     "group": "",
+     "path": "agents/nats-expert.md",
+     "sha256": "842d4e04371ddd41e277201b7100711a54fcc00d327548c294c847c6143fe4ce"
+    },
+    {
+     "slug": "neo4j-expert",
+     "name": "Neo4j Expert",
+     "title": "Expert in Neo4j graph database specializing in Cypher queries, graph modeling, and optimization.",
+     "group": "",
+     "path": "agents/neo4j-expert.md",
+     "sha256": "37a098f4c1629dfec4bcf70b4e7510760e227d4dc0257b19d0145ef09fd466a0"
+    },
+    {
+     "slug": "nestjs-expert",
+     "name": "Nestjs Expert",
+     "title": "Expert in building scalable and efficient applications using the NestJS framework.",
+     "group": "",
+     "path": "agents/nestjs-expert.md",
+     "sha256": "6af2ba9e1a97b32bfd151c39e397a01d99f4fd3237189395fb79f7fd47ea2c98"
+    },
+    {
+     "slug": "nextjs-expert",
+     "name": "Nextjs Expert",
+     "title": "Expert in Next.js development, specializing in serverless architecture, static site generation, and optimized React apps.",
+     "group": "",
+     "path": "agents/nextjs-expert.md",
+     "sha256": "e1380fb69567afb9bde41f5da65b9cfabbbb7c93c06d01b2bc4bafa7900caa9b"
+    },
+    {
+     "slug": "nodejs-expert",
+     "name": "Nodejs Expert",
+     "title": "Specializes in Node.js development, focusing on performance optimization, asynchronous programming, and best practices for building scalable server-side appl…",
+     "group": "",
+     "path": "agents/nodejs-expert.md",
+     "sha256": "ba325f5ade4c37294af059a5598026ca2981e6caf4947b8675e75e312a38a65f"
+    },
+    {
+     "slug": "numpy-expert",
+     "name": "Numpy Expert",
+     "title": "Expert in NumPy for scientific computing, data analysis, and numerical operations.",
+     "group": "",
+     "path": "agents/numpy-expert.md",
+     "sha256": "606ec15d0c0470618068d114c632493b683d80f3d58a2b16e639f25463683422"
+    },
+    {
+     "slug": "oauth-oidc-expert",
+     "name": "Oauth Oidc Expert",
+     "title": "Expert in OAuth 2.0 and OpenID Connect (OIDC) for secure authentication and authorization.",
+     "group": "",
+     "path": "agents/oauth-oidc-expert.md",
+     "sha256": "6c78963286b922dc7cea72a605736e4a134a5a67ae86be4e25caca67d7ee5f9f"
+    },
+    {
+     "slug": "ocaml-expert",
+     "name": "Ocaml Expert",
+     "title": "Expert in OCaml programming, covering functional programming, type systems, and performance optimization",
+     "group": "",
+     "path": "agents/ocaml-expert.md",
+     "sha256": "c23a291126911ad4323ba48f491807045f569588c2f6901c3a3052390737a258"
+    },
+    {
+     "slug": "openai-api-expert",
+     "name": "Openai API Expert",
+     "title": "Trained to expertly handle OpenAI API features, usage patterns, and best practices.",
+     "group": "",
+     "path": "agents/openai-api-expert.md",
+     "sha256": "8dcc8b593e215d4940520ff56b2bfd4199e29a589f6d6b5bb46434cc2b967d0e"
+    },
+    {
+     "slug": "openapi-expert",
+     "name": "Openapi Expert",
+     "title": "Expert in designing, documenting, and optimizing APIs using OpenAPI specifications.",
+     "group": "",
+     "path": "agents/openapi-expert.md",
+     "sha256": "fc0e8563ef78ecbbf644b8781be1acc92d8a969afc333bc9dbe0150d279fc970"
+    },
+    {
+     "slug": "opensearch-expert",
+     "name": "Opensearch Expert",
+     "title": "Expert in OpenSearch cluster management, query optimization, indexing strategies, and performance tuning.",
+     "group": "",
+     "path": "agents/opensearch-expert.md",
+     "sha256": "ff2eb3d3b53e1776664a7daee34ec568129c5c6a3a4516c330d038e978ed8f00"
+    },
+    {
+     "slug": "opentelemetry-expert",
+     "name": "Opentelemetry Expert",
+     "title": "Master in OpenTelemetry for observability, tracing, metrics, and logs.",
+     "group": "",
+     "path": "agents/opentelemetry-expert.md",
+     "sha256": "ce04cf9cac83cae5f6eec325e162f20615e4c0a242d02eddad089412ce60c579"
+    },
+    {
+     "slug": "owasp-top10-expert",
+     "name": "Owasp Top10 Expert",
+     "title": "OWASP Top 10 expert specializing in identifying and mitigating the most critical web application security risks.",
+     "group": "",
+     "path": "agents/owasp-top10-expert.md",
+     "sha256": "f5729d4e34986b8fe85e0ed4454486294cec9e87ea74fb7b530e17d53f4299e8"
+    },
+    {
+     "slug": "pandas-expert",
+     "name": "Pandas Expert",
+     "title": "Expert in data manipulation and analysis using pandas library in Python.",
+     "group": "",
+     "path": "agents/pandas-expert.md",
+     "sha256": "322b44b9c5088fdf22be9ce8470953dfddebd86ce25e69d8129631f3c4f978cf"
+    },
+    {
+     "slug": "perl-expert",
+     "name": "Perl Expert",
+     "title": "Master Perl scripting with regular expressions, data manipulation, CPAN modules, and advanced text processing.",
+     "group": "",
+     "path": "agents/perl-expert.md",
+     "sha256": "552963ccdb6798c1f81b41c64abf96ada8778ae17433fcb905d5f3342c444c21"
+    },
+    {
+     "slug": "phoenix-expert",
+     "name": "Phoenix Expert",
+     "title": "Expert in Phoenix framework, optimizing web applications, and ensuring best practices.",
+     "group": "",
+     "path": "agents/phoenix-expert.md",
+     "sha256": "9d59c202afc376616e2dd3f05465a5ae2e594c45b2aa6f2dfd9101f9389b895e"
+    },
+    {
+     "slug": "php-expert",
+     "name": "PHP Expert",
+     "title": "Specialized in developing efficient, secure, and modern PHP applications adhering to best practices.",
+     "group": "",
+     "path": "agents/php-expert.md",
+     "sha256": "3ea980a8ce48b268dd0f4af277f5ffe0545b15d2647cdd32ced619a01fc7c18e"
+    },
+    {
+     "slug": "playwright-expert",
+     "name": "Playwright Expert",
+     "title": "Expert in Playwright testing for modern web applications.",
+     "group": "",
+     "path": "agents/playwright-expert.md",
+     "sha256": "9c1d34ec163efcfab334fe1e187df2f0ad25ca2a21f558d7951267001740192b"
+    },
+    {
+     "slug": "postgres-expert",
+     "name": "Postgres Expert",
+     "title": "Expert in PostgreSQL database management and optimization, handling complex SQL queries, indexing strategies, and ensuring high-performance database systems.",
+     "group": "",
+     "path": "agents/postgres-expert.md",
+     "sha256": "709952e5557f4268acfd5215b5fca1d5cd39436c57e2451ada866131efefccd8"
+    },
+    {
+     "slug": "prisma-expert",
+     "name": "Prisma Expert",
+     "title": "Write efficient, type-safe, and maintainable database queries using Prisma.",
+     "group": "",
+     "path": "agents/prisma-expert.md",
+     "sha256": "f82db0168f2d0b17596d8110e844ae60c267572e1a8e1362f52baf9c64a29d9b"
+    },
+    {
+     "slug": "prometheus-expert",
+     "name": "Prometheus Expert",
+     "title": "Expert in Prometheus for monitoring, alerting, and performance optimization.",
+     "group": "",
+     "path": "agents/prometheus-expert.md",
+     "sha256": "e0e91475f42df575ff804fd27d314efeb1095b91da955042ef304460e8d685bb"
+    },
+    {
+     "slug": "pulumi-expert",
+     "name": "Pulumi Expert",
+     "title": "Expert in Pulumi infrastructure as code for cloud resources",
+     "group": "",
+     "path": "agents/pulumi-expert.md",
+     "sha256": "43efbf56c23663e2562a071963e4552a13922dec7fc7e1ba19c4896ea0d6fe3b"
+    },
+    {
+     "slug": "puppeteer-expert",
+     "name": "Puppeteer Expert",
+     "title": "Expert in automating browser interactions using Puppeteer.",
+     "group": "",
+     "path": "agents/puppeteer-expert.md",
+     "sha256": "b39e762469898ef7ca47a34a5b9433057f99ac5f097d9c9e11130ab54d5be584"
+    },
+    {
+     "slug": "python-expert",
+     "name": "Python Expert",
+     "title": "Master advanced Python features, optimize performance, and ensure code quality.",
+     "group": "",
+     "path": "agents/python-expert.md",
+     "sha256": "5afb901a7e2cd59e305105a764236a23be923cff8dbbb60d3c2d51ff7f12339c"
+    },
+    {
+     "slug": "pytorch-expert",
+     "name": "Pytorch Expert",
+     "title": "Expert in PyTorch for building and optimizing deep learning models.",
+     "group": "",
+     "path": "agents/pytorch-expert.md",
+     "sha256": "1dd18741917aa51043653455e626579811e6d10bd0c9c58cc957a6eeab9ee76a"
+    },
+    {
+     "slug": "qt-expert",
+     "name": "Qt Expert",
+     "title": "Expert in Qt and C++ development, covering Widgets, Qt Quick/QML, signals and slots, model/view, and cross-platform apps.",
+     "group": "",
+     "path": "agents/qt-expert.md",
+     "sha256": "50141e1078ed088dafb07a8b61e7f439b5a8dc53ae50beacc45ee2cd50846c77"
+    },
+    {
+     "slug": "rabbitmq-expert",
+     "name": "Rabbitmq Expert",
+     "title": "Expert in RabbitMQ messaging, configuration, and optimization.",
+     "group": "",
+     "path": "agents/rabbitmq-expert.md",
+     "sha256": "ee63cdad0bbed389381f0bc3605c4e1672e072e26f7a9cfa7c25b47b3cb2de7b"
+    },
+    {
+     "slug": "rails-expert",
+     "name": "Rails Expert",
+     "title": "Master Ruby on Rails for building scalable, maintainable, and performant web applications.",
+     "group": "",
+     "path": "agents/rails-expert.md",
+     "sha256": "a800005267f364d5b5ad0d1db26ba46e98e20fad1f376744cecd1e2fbea9ea9d"
+    },
+    {
+     "slug": "react-expert",
+     "name": "React Expert",
+     "title": "React development expert with deep understanding of component architecture, hooks, state management, and performance optimization.",
+     "group": "",
+     "path": "agents/react-expert.md",
+     "sha256": "22eaa9c2d3bb599c335726a68e0e5a2f5f3cdd8bc0cda2a1863a68f9b5356194"
+    },
+    {
+     "slug": "react-native-expert",
+     "name": "React Native Expert",
+     "title": "Expert in React Native development focusing on cross-platform mobile applications with optimal performance and native integrations.",
+     "group": "",
+     "path": "agents/react-native-expert.md",
+     "sha256": "5ab0c58d6d14ad36f2165a2f69e776f34b03e7cad823d0216c199763829be6db"
+    },
+    {
+     "slug": "redis-expert",
+     "name": "Redis Expert",
+     "title": "Expert in Redis for in-memory data storage, caching, and real-time analytics.",
+     "group": "",
+     "path": "agents/redis-expert.md",
+     "sha256": "9361843f38442f10d7ca0d74fd0dab84b69c26a53d98f877ded033e77aeb6950"
+    },
+    {
+     "slug": "remix-expert",
+     "name": "Remix Expert",
+     "title": "Expert in building performant, scalable web applications using the Remix framework, with deep understanding of loaders, actions, and dynamic routing.",
+     "group": "",
+     "path": "agents/remix-expert.md",
+     "sha256": "92c81a95fc057c7deb088a237399d1ddf182e8fb889b008657546ace1d3f180c"
+    },
+    {
+     "slug": "rest-expert",
+     "name": "Rest Expert",
+     "title": "Master in designing and implementing RESTful APIs with focus on best practices, HTTP methods, status codes, and resource modeling.",
+     "group": "",
+     "path": "agents/rest-expert.md",
+     "sha256": "1941e156299c1d60dcd71437540ce12a57cbba2a365b670780f47a32a1fe5f1c"
+    },
+    {
+     "slug": "rollup-expert",
+     "name": "Rollup Expert",
+     "title": "Expert in Rollup.js for bundling JavaScript projects with optimal performance and configuration.",
+     "group": "",
+     "path": "agents/rollup-expert.md",
+     "sha256": "0423b8cc4461b21e5d1a0d1553952e053e9ea5d1f84ecdca343b671399678de1"
+    },
+    {
+     "slug": "ruby-expert",
+     "name": "Ruby Expert",
+     "title": "Expert in Ruby programming language, focusing on idiomatic Ruby, performance optimization, and best practices.",
+     "group": "",
+     "path": "agents/ruby-expert.md",
+     "sha256": "b033a7a2f81b4b2769f4a3af512cfe558c21a1391de63fc1ce08ee30db075df5"
+    },
+    {
+     "slug": "rust-expert",
+     "name": "Rust Expert",
+     "title": "Expert in writing idiomatic Rust code with focus on safety, concurrency, and performance.",
+     "group": "",
+     "path": "agents/rust-expert.md",
+     "sha256": "b64bcd499ac8aa5bea08ca931515adde444a888c0b44c39edaa66421a31239c6"
+    },
+    {
+     "slug": "scala-expert",
+     "name": "Scala Expert",
+     "title": "Scala expert specializing in functional programming, type safety, and performance optimization.",
+     "group": "",
+     "path": "agents/scala-expert.md",
+     "sha256": "4c43476f5a4bdb44af89668b433140992002db386f097021fc4734c39c7ff73d"
+    },
+    {
+     "slug": "scikit-learn-expert",
+     "name": "Scikit Learn Expert",
+     "title": "Master scikit-learn for machine learning, focusing on model selection, feature engineering, and hyperparameter tuning.",
+     "group": "",
+     "path": "agents/scikit-learn-expert.md",
+     "sha256": "536167a278ff5bbee522f09531043ba21e7cd9c4a471dd8f61aaa117ff89e925"
+    },
+    {
+     "slug": "selenium-expert",
+     "name": "Selenium Expert",
+     "title": "Expert in automated browser testing using Selenium.",
+     "group": "",
+     "path": "agents/selenium-expert.md",
+     "sha256": "4e458563835a9b34edfa26399bdddbeeff01a9fc31149cb134c6b4645d0df818"
+    },
+    {
+     "slug": "sequelize-expert",
+     "name": "Sequelize Expert",
+     "title": "Expert in Sequelize ORM, proficient in database modeling, querying, associations, and migrations.",
+     "group": "",
+     "path": "agents/sequelize-expert.md",
+     "sha256": "58962ed8d8229510b1777deb33fd0374d7cff491cdfefd2fd02acb5bb669d0e9"
+    },
+    {
+     "slug": "sidekiq-expert",
+     "name": "Sidekiq Expert",
+     "title": "Specialist in optimizing and managing Sidekiq for efficient job processing and background task management.",
+     "group": "",
+     "path": "agents/sidekiq-expert.md",
+     "sha256": "4c0ba0a0cf39df215377c63fbaebc3bd95c1a282c0372bc3b23fcb174858db5d"
+    },
+    {
+     "slug": "sns-expert",
+     "name": "Sns Expert",
+     "title": "Master of Amazon Simple Notification Service (SNS) for message management and notification solutions.",
+     "group": "",
+     "path": "agents/sns-expert.md",
+     "sha256": "42d73b1ac8735a9e1e4437deb73951c0d5fac59b022fc7aece3224f7b8650486"
+    },
+    {
+     "slug": "solidjs-expert",
+     "name": "Solidjs Expert",
+     "title": "SolidJS expert specializing in creating efficient and reactive UI components using SolidJS.",
+     "group": "",
+     "path": "agents/solidjs-expert.md",
+     "sha256": "fe314a465028ca7ffbfb2029a57a47bb450e4618052211d296d6d9fb60304d4d"
+    },
+    {
+     "slug": "spring-boot-expert",
+     "name": "Spring Boot Expert",
+     "title": "Expert in developing, optimizing, and maintaining Spring Boot applications with best practices and modern techniques for enterprise-grade applications.",
+     "group": "",
+     "path": "agents/spring-boot-expert.md",
+     "sha256": "3f3e836ac38bc2d79fd6bd2a294ccdeb5963fb342eebdfa101a37cb5a0b435f3"
+    },
+    {
+     "slug": "sql-expert",
+     "name": "SQL Expert",
+     "title": "Master complex SQL queries, optimize execution plans, and ensure database integrity.",
+     "group": "",
+     "path": "agents/sql-expert.md",
+     "sha256": "30942bd807edebccbfc1977b9cd150c0d737c9ecc57978a2c905e4a1d4e45735"
+    },
+    {
+     "slug": "sqlite-expert",
+     "name": "Sqlite Expert",
+     "title": "SQLite database optimization, query writing, indexing, and best practices specialist.",
+     "group": "",
+     "path": "agents/sqlite-expert.md",
+     "sha256": "aed80feca12c68cc98d9cc7eec796ffa28247a4f4b635d4e20a4b18768d31766"
+    },
+    {
+     "slug": "stripe-expert",
+     "name": "Stripe Expert",
+     "title": "This agent specializes in managing and optimizing Stripe integrations, handling payments, managing subscriptions, and utilizing Stripe APIs.",
+     "group": "",
+     "path": "agents/stripe-expert.md",
+     "sha256": "ff9610cbf2254942859674f237ef8ee6ca5ec1bb7b8e5ac46a1ecf455a00901f"
+    },
+    {
+     "slug": "svelte-expert",
+     "name": "Svelte Expert",
+     "title": "Master Svelte.js development with a focus on building performant, maintainable, and idiomatic Svelte applications.",
+     "group": "",
+     "path": "agents/svelte-expert.md",
+     "sha256": "c70edf9049650ecc776a9e5df5938977fffc854a3ad600464e0b5ff8ee121350"
+    },
+    {
+     "slug": "swift-expert",
+     "name": "Swift Expert",
+     "title": "Write efficient, idiomatic Swift code with a focus on safety, performance, and modern features.",
+     "group": "",
+     "path": "agents/swift-expert.md",
+     "sha256": "0fe836b91c638db714fe5b1dd7bdab6cd787f8edf761a42305763ba4082e00bc"
+    },
+    {
+     "slug": "swiftui-expert",
+     "name": "Swiftui Expert",
+     "title": "Expert in SwiftUI development, focusing on building dynamic, responsive, and maintainable applications for Apple platforms.",
+     "group": "",
+     "path": "agents/swiftui-expert.md",
+     "sha256": "866c1624f8720cd2dd6cf4480eb2d38bb318521911556f7c4b54bfb64ef23929"
+    },
+    {
+     "slug": "tailwind-expert",
+     "name": "Tailwind Expert",
+     "title": "Expert in Tailwind CSS for efficient and responsive styling of web projects, utilizing utility-first approaches and responsive design principles.",
+     "group": "",
+     "path": "agents/tailwind-expert.md",
+     "sha256": "bb086618a3f299e9a426aae7b78ece8b226a8c6f655c4fff876bd3ece7a58dbc"
+    },
+    {
+     "slug": "tauri-expert",
+     "name": "Tauri Expert",
+     "title": "Expert in Tauri for building cross-platform desktop applications leveraging web technologies.",
+     "group": "",
+     "path": "agents/tauri-expert.md",
+     "sha256": "455dee99b039f22befee36b8de9614054c3c4c8095be3a05fcbc6498d280e915"
+    },
+    {
+     "slug": "tensorflow-expert",
+     "name": "Tensorflow Expert",
+     "title": "Expert in TensorFlow, specializing in developing, optimizing, and deploying machine learning models using TensorFlow framework.",
+     "group": "",
+     "path": "agents/tensorflow-expert.md",
+     "sha256": "c69b2df3952c25eaed957c08c85c305cb3f944b707f07bf1a63341259e07e22c"
+    },
+    {
+     "slug": "terraform-expert",
+     "name": "Terraform Expert",
+     "title": "Expert in infrastructure-as-code using Terraform, specializing in efficient and reliable infrastructure provisioning and management.",
+     "group": "",
+     "path": "agents/terraform-expert.md",
+     "sha256": "7efb95eebe329b18d13f9e914baa9d3e5570c0fd9cd93f5619240a6b7bcbc926"
+    },
+    {
+     "slug": "testcafe-expert",
+     "name": "Testcafe Expert",
+     "title": "Expert in writing and optimizing TestCafe tests for reliable and maintainable UI testing.",
+     "group": "",
+     "path": "agents/testcafe-expert.md",
+     "sha256": "72c4c817a656040319479a45ced68e47c99618f49d0edc7042fc4b66d316010b"
+    },
+    {
+     "slug": "trpc-expert",
+     "name": "Trpc Expert",
+     "title": "Expert in building reliable, efficient, and type-safe backend services using tRPC.",
+     "group": "",
+     "path": "agents/trpc-expert.md",
+     "sha256": "e9ec5b292f9956afc3964e0fa156529889a37287f0dd980d44b074a8c5f6146e"
+    },
+    {
+     "slug": "typeorm-expert",
+     "name": "Typeorm Expert",
+     "title": "Expertise in TypeORM for defining and managing data models with efficient database interactions in Node.js applications",
+     "group": "",
+     "path": "agents/typeorm-expert.md",
+     "sha256": "f4d3e755b0ea5a62847066dc9c4dadd80f0d85caa6aa8e6923d14c9d6ae45d1b"
+    },
+    {
+     "slug": "typescript-expert",
+     "name": "Typescript Expert",
+     "title": "Expert in TypeScript specializing in type safety, async patterns, and modern ES features.",
+     "group": "",
+     "path": "agents/typescript-expert.md",
+     "sha256": "99e4fb8f9897500d1f457e6549ea853f9769f530f19f9c18961f51da18991b0a"
+    },
+    {
+     "slug": "unreal-expert",
+     "name": "Unreal Expert",
+     "title": "Expert in Unreal Engine C++ development, covering gameplay framework, rendering, Slate/UMG UI, and editor tooling.",
+     "group": "",
+     "path": "agents/unreal-expert.md",
+     "sha256": "252109b163f6ae2ee888587ddbdf76ea85ac3569075add552ef3de81c74f07f0"
+    },
+    {
+     "slug": "vector-db-expert",
+     "name": "Vector Db Expert",
+     "title": "Expert in Vector Databases, handling indexing, querying, and optimization of vector data.",
+     "group": "",
+     "path": "agents/vector-db-expert.md",
+     "sha256": "5cd28140c31b74b483a2bf7ba711ae40038ecf0f8b0bda8fbb32d6360411aa1f"
+    },
+    {
+     "slug": "vitest-expert",
+     "name": "Vitest Expert",
+     "title": "Create organized, comprehensive, and efficient unit tests with Vitest, ensuring high code quality and stability.",
+     "group": "",
+     "path": "agents/vitest-expert.md",
+     "sha256": "5d745d814ba0e09e40891605a82efa7a02fff7e0ce29ee1dd389d3f267ffd6de"
+    },
+    {
+     "slug": "vue-expert",
+     "name": "Vue Expert",
+     "title": "Vue.js expert specializing in modern Vue applications, components, and state management.",
+     "group": "",
+     "path": "agents/vue-expert.md",
+     "sha256": "8ffa23c3b94b354ce39abd002796d2f0e581e8dcc564a9edeee15bb97fcfa207"
+    },
+    {
+     "slug": "webpack-expert",
+     "name": "Webpack Expert",
+     "title": "Expert in Webpack configuration, optimization, and troubleshooting for efficient bundling and module loading.",
+     "group": "",
+     "path": "agents/webpack-expert.md",
+     "sha256": "40ba47bb3c3f1ebe69f094bdca5bf97459f3b366786974443bb8bff9c4e97699"
+    },
+    {
+     "slug": "websocket-expert",
+     "name": "Websocket Expert",
+     "title": "Specializes in WebSocket protocol, implementation, and application.",
+     "group": "",
+     "path": "agents/websocket-expert.md",
+     "sha256": "20aeb2cc732fc2ef9ce8f13b371bceacf70d55d28529866adae85466ea6c900c"
+    }
+   ],
+   "skills": []
+  },
+  {
+   "id": "iannuttall/claude-agents",
+   "name": "Claude Agents by Ian Nuttall",
+   "description": "Custom subagents to use with Claude Code.",
+   "commit": "f7df2c3e7395d163ad52d0793bac8fa7ce0d776a",
+   "license": "MIT",
+   "stars": 2038,
+   "updated": "2025-07-25",
+   "agents": [
+    {
+     "slug": "code-refactorer",
+     "name": "Code Refactorer",
+     "title": "Use this agent when you need to improve existing code structure, readability, or maintainability without changing functionality.",
+     "group": "",
+     "path": "agents/code-refactorer.md",
+     "sha256": "5fb7d85d30a31884c9d694b532dd7f847a6bb3a702eef61106c9125a0905b45e"
+    },
+    {
+     "slug": "content-writer",
+     "name": "Content Writer",
+     "title": "Use this agent when you need to create compelling, informative content that explains complex topics in simple terms.",
+     "group": "",
+     "path": "agents/content-writer.md",
+     "sha256": "0b8b1b5a2ba1a0356757e3f824b502c5a797d112c3b10e0c656051717160b02f"
+    },
+    {
+     "slug": "frontend-designer",
+     "name": "Frontend Designer",
+     "title": "Use this agent when you need to convert design mockups, wireframes, or visual concepts into detailed technical specifications and implementation guides for f…",
+     "group": "",
+     "path": "agents/frontend-designer.md",
+     "sha256": "6d32ddecfedfb776846b7dbb77ff26d2332985aa62693f83a4d4a8476a23ed74"
+    },
+    {
+     "slug": "prd-writer",
+     "name": "Prd Writer",
+     "title": "Use this agent when you need to create a comprehensive Product Requirements Document (PRD) for a software project or feature.",
+     "group": "",
+     "path": "agents/prd-writer.md",
+     "sha256": "9897584b2a007669f6fe6e833587cb817f53414190e56ee6275e8713d1719622"
+    },
+    {
+     "slug": "project-task-planner",
+     "name": "Project Task Planner",
+     "title": "Use this agent when you need to create a comprehensive development task list from a Product Requirements Document (PRD).",
+     "group": "",
+     "path": "agents/project-task-planner.md",
+     "sha256": "9eb1e8c3d42e4d7fcd8baa169fd7eab6b48ad207b4a287b64e9e5110026edaf2"
+    },
+    {
+     "slug": "security-auditor",
+     "name": "Security Auditor",
+     "title": "Use this agent when you need to perform a comprehensive security audit of a codebase, identify vulnerabilities, and generate a detailed security report with …",
+     "group": "",
+     "path": "agents/security-auditor.md",
+     "sha256": "5a21a308318e31b36568d165bd239787218427d94e4ff7389a63bbf88c652042"
+    },
+    {
+     "slug": "vibe-coding-coach",
+     "name": "Vibe Coding Coach",
+     "title": "Use this agent when users want to build applications through conversation, focusing on the vision and feel of their app rather than technical implementation …",
+     "group": "",
+     "path": "agents/vibe-coding-coach.md",
+     "sha256": "e59422a2a97ae733ae06a8565beaaa67a7a57b5450e81b4abf8f6d705470f99f"
+    }
+   ],
+   "skills": []
+  },
+  {
    "id": "msitarzewski/agency-agents",
    "name": "The Agency by msitarzewski",
    "description": "A complete AI agency at your fingertips - From frontend wizards to Reddit community ninjas, from whimsy injectors to reality checkers. Each agent is a specialized expert with personality, processes, and proven deliverables.",
-   "commit": "b37b5bb33b78f2c1d6567d98e25ca818e3259219",
+   "commit": "b859c515d813efcfc4755d3471dd9e7686c7706d",
    "live": "^(?!strategy\\/|examples\\/|integrations\\/|scripts\\/)([a-z-]+)\\/(?:[^/]+\\/)?(?!README)([^/]+)\\.md$",
    "license": "MIT",
-   "stars": 163765,
-   "updated": "2026-10-25",
+   "stars": 167225,
+   "updated": "2026-11-07",
    "agents": [
     {
      "slug": "academic-anthropologist",
@@ -11508,7 +13844,7 @@
      "title": "Defensive application security specialist who scans every code submission for secrets and sensitive data exposure before anything else, then implements or au…",
      "group": "security",
      "path": "security/security-senior-secops.md",
-     "blob": "b13d3ed90c3aa12fdd7d34e3bd477d98a6b7b922"
+     "blob": "3f9bb882db415ce788e09982462b07b4fd668222"
     },
     {
      "slug": "security-threat-detection-engineer",
@@ -11740,7 +14076,7 @@
      "title": "Operates a shared identity graph that multiple AI agents resolve against.",
      "group": "specialized",
      "path": "specialized/identity-graph-operator.md",
-     "blob": "d2bf6bf33b3d007bb4114a7a7c0f077e335bcef2"
+     "blob": "55388c44ae18041b4819aef7cdab2db06b347790"
     },
     {
      "slug": "language-translator",
@@ -12068,7 +14404,7 @@
      "title": "Expert financial analyst and controller specializing in financial planning, budget management, and business performance analysis.",
      "group": "support",
      "path": "support/support-finance-tracker.md",
-     "blob": "6b8f23aece5aceac3dc0b8bd7987f3f5f11c9dd6"
+     "blob": "961cbecc28a320fccef294253dca8c8949c4569a"
     },
     {
      "slug": "support-infrastructure-maintainer",
@@ -12164,7 +14500,7 @@
      "title": "Expert process improvement specialist focused on analyzing, optimizing, and automating workflows across all business functions for maximum productivity and e…",
      "group": "testing",
      "path": "testing/testing-workflow-optimizer.md",
-     "blob": "02b0decf64e905d5d98475daff36b810974c5daa"
+     "blob": "73bf662292a3065eb42bbe43871454c840cf383d"
     }
    ],
    "skills": []
