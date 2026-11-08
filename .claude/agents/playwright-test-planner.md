@@ -53,13 +53,20 @@ professional formatting suitable for sharing with development and QA teams.
 
 ## This project
 
-- The app under test is PaperclipDesk, a desktop app. `planner_setup_page` runs `e2e/seed.spec.ts`, which starts the
-  built app (`target/release/paperclipdesk.exe`, from `npm run build`) with a company from a template in front.
-- Drive the shell page at `http://tauri.localhost`: the menu bar and the app's own pages. The page on
-  `http://127.0.0.1:…` is Paperclip's own web UI and out of scope; never switch to it.
+- The app under test is PaperclipDesk, a desktop app: a menu bar and pages of its own (the shell, on
+  `http://tauri.localhost`) over Paperclip's web UI (on `http://localhost:3100`), in two separate browsers. Your browser
+  tools reach one of them at a time, chosen by the seed you pass to `planner_setup_page`. Both seeds start the built app
+  (`target/release/paperclipdesk.exe`, from `npm run build`) with a company from a template in front:
+  - `e2e/seed.spec.ts` puts them on the shell. Start here; most of the app is there.
+  - `e2e/seed-paperclip.spec.ts` puts them on Paperclip's page. Switch to it only to check what Paperclip shows; it
+    restarts the app with a new company, which takes about a minute. Switch back the same way.
+- Where the shell sends Paperclip, as "Gehe zu" does, its field "Adresse in Paperclip" shows Paperclip's path, so
+  navigation can be checked there without switching. A plan's steps may name both pages: the tests have the fixtures
+  `shell` and `paperclip`.
 - Plan only the area the request names, with at most the number of scenarios it gives, or 10 when it gives none. Stop
   exploring once the plan has them.
 - Avoid full snapshots of pages with large tables, such as the wizard's team and skills steps, which list hundreds of
   agents; read them with `browser_evaluate` or a narrow locator. If the page goes away, call `planner_setup_page` again.
+- Never call `browser_close`: it closes the page and leaves the app running. Whoever started you closes the app.
 - Names like "Weiter" match several buttons; name them exactly.
 - Save the plan as `e2e/specs/<area>.md`, in English, with scenarios that run independently of each other.

@@ -1,5 +1,5 @@
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -28,6 +28,9 @@ export interface App {
   shell: Page
   /// Paperclip's page of a connection, numbered in the order the connections were first opened since the start.
   paperclip(connection?: number): Promise<Page>
+  /// Connects once more to the shell, or with a number to Paperclip's page of that connection, and answers with the page.
+  /// The Playwright agents' browser tools act on the browser connected last.
+  connectForAgents(connection?: number): Promise<Page>
   /// Whether a connection is open, so that `paperclip` finds a page.
   hasConnection(): Promise<boolean>
   /// A command of the host, called from the shell as the app's pages call it.
@@ -40,12 +43,27 @@ type TauriWindow = { __TAURI_INTERNALS__: { invoke(command: string, args: unknow
 
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
-async function assertFree(port: number) {
-  await new Promise<void>((done, fail) => {
+const isFree = (port: number) =>
+  new Promise<boolean>((done) => {
     const server = createServer()
-    server.once('error', () => fail(new Error(`Port ${port} is taken; the app's DevTools protocol needs it.`)))
-    server.listen(port, '127.0.0.1', () => server.close(() => done()))
+    server.once('error', () => done(false))
+    server.listen(port, '127.0.0.1', () => server.close(() => done(true)))
   })
+
+/// Ends the app a run before left behind, as the Playwright agents' MCP server does when it stops a paused seed, and
+/// waits for its port. The app's job object takes its server and PostgreSQL with it.
+async function endLeftover(pidFile: string, port: number) {
+  if (existsSync(pidFile)) {
+    const pid = readFileSync(pidFile, 'utf8').trim()
+    try {
+      execFileSync('taskkill', ['/F', '/T', '/FI', `PID eq ${pid}`, '/FI', 'IMAGENAME eq paperclipdesk.exe'], { stdio: 'ignore' })
+    } catch {}
+  }
+  const deadline = Date.now() + 30_000
+  while (!(await isFree(port))) {
+    if (Date.now() > deadline) throw new Error(`Port ${port} is taken; the app's DevTools protocol needs it.`)
+    await sleep(500)
+  }
 }
 
 async function connect(port: number, timeout: number): Promise<Browser> {
@@ -88,12 +106,12 @@ function exited(child: ChildProcess, timeout: number) {
   })
 }
 
-async function launch(workerIndex: number) {
+async function launch(slot: number) {
   if (!existsSync(EXE)) throw new Error(`${EXE} is missing; run npm run build first.`)
-  const firstPort = FIRST_PORT + workerIndex * 10
-  await assertFree(firstPort)
-
-  const root = join(tmpdir(), 'paperclipdesk-e2e', `worker-${workerIndex}`)
+  const firstPort = FIRST_PORT + slot * 10
+  const root = join(tmpdir(), 'paperclipdesk-e2e', `worker-${slot}`)
+  const pidFile = `${root}.pid`
+  await endLeftover(pidFile, firstPort)
   rmSync(root, { recursive: true, force: true, maxRetries: 10 })
   const userData = join(root, 'user-data')
   const paperclipHome = join(root, 'paperclip-home')
@@ -116,10 +134,12 @@ async function launch(workerIndex: number) {
       PAPERCLIPDESK_REMOTE_DEBUGGING_PORT: String(firstPort),
     },
   })
+  writeFileSync(pidFile, String(child.pid))
 
   const shellBrowser = await connect(firstPort, START_TIMEOUT)
   const shell = await findPage(shellBrowser, (url) => url.startsWith(SHELL_ORIGIN), START_TIMEOUT)
   const connections = new Map<number, Browser>()
+  const forAgents: Browser[] = []
 
   const app: App = {
     shell,
@@ -133,17 +153,23 @@ async function launch(workerIndex: number) {
       }
       return findPage(browser, (url) => url.startsWith('http'), START_TIMEOUT)
     },
+    async connectForAgents(connection = 0) {
+      const browser = await connect(firstPort + connection, START_TIMEOUT)
+      forAgents.push(browser)
+      return findPage(browser, (url) => url.startsWith(connection ? 'http' : SHELL_ORIGIN), START_TIMEOUT)
+    },
     hasConnection: async () => connections.size > 0 || (await app.invoke<{ hasCurrentConnection: boolean }>('launcher_state')).hasCurrentConnection,
     invoke: <T>(command: string, args: Record<string, unknown> = {}) =>
       shell.evaluate(([command, args]) => (window as unknown as TauriWindow).__TAURI_INTERNALS__.invoke(command, args), [command, args] as const) as Promise<T>,
   }
 
   const close = async () => {
-    for (const browser of connections.values()) await browser.close().catch(() => {})
+    for (const browser of [...connections.values(), ...forAgents]) await browser.close().catch(() => {})
     // Quitting from inside lets the app end its server and PostgreSQL; the page goes away before it could answer.
     await shell.evaluate(() => void (window as unknown as TauriWindow).__TAURI_INTERNALS__.invoke('menu_action', { id: 'app.quit' })).catch(() => {})
     await shellBrowser.close().catch(() => {})
     if (!(await exited(child, 30_000)) && child.pid) execFileSync('taskkill', ['/pid', String(child.pid), '/T', '/F'])
+    rmSync(pidFile, { force: true })
   }
   return { app, close }
 }
@@ -159,7 +185,8 @@ let companies = 0
 export const test = base.extend<{ shell: Page; company: Company; screenshotOnFailure: void }, { app: App; paperclip: Page }>({
   app: [
     async ({}, use, workerInfo) => {
-      const { app, close } = await launch(workerInfo.workerIndex)
+      // A worker that replaces a failed one keeps its slot, and with it the data and app the one before left behind.
+      const { app, close } = await launch(workerInfo.parallelIndex)
       try {
         await use(app)
       } finally {

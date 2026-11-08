@@ -186,9 +186,12 @@ the app's window: each action shows a pointer, a frame around its element and it
 
 The Playwright agents for Claude Code (planner, generator, healer in `.claude/agents`, their MCP server in `.mcp.json`)
 start from `e2e/seed.spec.ts`, which leaves the local server running with a company from the template in front, and
-keep their plans in `e2e/specs`. `npx playwright init-agents --loop=claude` renews them after a Playwright update; it
-writes a seed and `specs` to the root again and drops `-c e2e` from `.mcp.json`, so both need undoing, and it
-overwrites the planner's section "This project", which keeps it on the shell and to a scope.
+keep their plans in `e2e/specs`. Their browser tools act on one browser, the one the seed connected to last: the seed
+ends by connecting to the shell again, and `e2e/seed-paperclip.spec.ts` to Paperclip's page. Switching seeds starts
+the app anew; `e2e/app.ts` ends the one a stopped run left behind. The seed stays paused after an agent is done and the
+app keeps running; close its window then. `npx playwright init-agents --loop=claude` renews them after a Playwright
+update; it writes a seed and `specs` to the root again and drops `-c e2e` from `.mcp.json`, so both need undoing, and it
+overwrites the planner's section "This project", which tells it about the two seeds and keeps it to a scope.
 
 What lies outside the webviews is out of reach: the tray, Windows dialogs and the system browser. Whether keys sent over
 the protocol reach `shortcuts.rs` is untried. A screenshot shows one webview, never the shell drawn over Paperclip.

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { TEMPLATE_AGENTS, api, createCompany, expect, test } from './app'
+import { type Company, TEMPLATE_AGENTS, api, createCompany, expect, test } from './app'
 
 interface Agent {
   id: string
@@ -16,6 +16,12 @@ interface AgentSkills {
 }
 
 const agentsOf = async (paperclip: Page, company: string) => (await api<Agent[]>(paperclip, `/api/companies/${company}/agents`)).filter((agent) => agent.status !== 'terminated')
+
+// Every company of the template has the same agents, so a page still showing the one before would look right.
+async function openTeam(shell: Page, company: Company, view: 'Team' | 'Skill-Matrix') {
+  await shell.getByRole('button', { name: view, exact: true }).click()
+  await expect(shell.getByRole('combobox', { name: 'Firma' })).toHaveText(company.name)
+}
 
 test('starts the local server and shows Paperclip', async ({ paperclip, shell }) => {
   await expect(paperclip).toHaveURL(/^http:\/\/(localhost|127\.0\.0\.1):\d+\//)
@@ -35,8 +41,7 @@ test('creates a company from a template of its own', async ({ app, paperclip, sh
 
 test('lists every agent of the company in the team overview', async ({ company, paperclip, shell }) => {
   const agents = await agentsOf(paperclip, company.id)
-  await shell.getByRole('button', { name: 'Team', exact: true }).click()
-  await expect(shell.getByText(company.name)).toBeVisible()
+  await openTeam(shell, company, 'Team')
   for (const agent of agents) await expect(shell.getByText(agent.name, { exact: true }).first()).toBeVisible()
 })
 
@@ -46,7 +51,7 @@ test('changes the model of an agent in the team overview', async ({ company, pap
   const other = models.find((model) => model.id !== agent.adapterConfig?.model)
   test.skip(!other, `Paperclip lists no other model for ${agent.adapterType}.`)
 
-  await shell.getByRole('button', { name: 'Team', exact: true }).click()
+  await openTeam(shell, company, 'Team')
   await shell.getByLabel(`Modell von ${agent.name}`).click()
   await shell.getByRole('option', { name: other!.label, exact: true }).click()
   await expect.poll(async () => (await agentsOf(paperclip, company.id)).find((known) => known.id === agent.id)?.adapterConfig?.model).toBe(other!.id)
@@ -68,7 +73,7 @@ test('gives a skill in the skill matrix and takes it away', async ({ company, pa
   test.skip(!pick, 'No agent of the company can take another skill.')
   const { agent, skill } = pick!
 
-  await shell.getByRole('button', { name: 'Skill-Matrix', exact: true }).click()
+  await openTeam(shell, company, 'Skill-Matrix')
   const box = shell.getByLabel(`${skill.name ?? skill.slug ?? skill.key} bei ${agent.name}`, { exact: true })
   await box.click()
   await expect.poll(() => held(agent)).toContain(skill.key)
