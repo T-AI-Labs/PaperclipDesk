@@ -12,6 +12,14 @@ const FIRST_PORT = 9470
 const START_TIMEOUT = 60_000
 // Pages of a connected browser keep Playwright's default of waiting forever.
 const ACTION_TIMEOUT = 15_000
+/// Draws a pointer, a marker and a frame on what each action touches, live in the app, and gives every action time to be seen.
+const SHOW_ACTIONS = process.env.E2E_SHOW_ACTIONS === '1'
+const ACTION_STYLE = {
+  point: 'width: 22px; height: 22px; border-radius: 50%; background: rgba(225, 29, 72, .6)',
+  highlight: 'outline: 3px solid rgb(225, 29, 72); background: rgba(225, 29, 72, .12)',
+  title: 'font-size: 16px',
+}
+const shown = new WeakSet<Page>()
 
 export interface App {
   /// The menu bar and the app's own pages.
@@ -56,6 +64,10 @@ async function findPage(browser: Browser, matches: (url: string) => boolean, tim
     const page = browser.contexts().flatMap((context) => context.pages()).find((page) => matches(page.url()))
     if (page) {
       page.setDefaultTimeout(ACTION_TIMEOUT)
+      if (SHOW_ACTIONS && !shown.has(page)) {
+        shown.add(page)
+        await page.screencast.showActions({ duration: 800, style: ACTION_STYLE })
+      }
       return page
     }
     if (Date.now() > deadline) throw new Error(`No page found; open: ${browser.contexts().flatMap((context) => context.pages()).map((page) => page.url()).join(', ')}`)
