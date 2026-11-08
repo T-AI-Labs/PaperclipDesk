@@ -41,6 +41,7 @@ const current: MenuVariant = {
       { kind: 'label', label: text('In diese Firma laden') },
       item('shell.merge', text('Vorlage …'), inFront !== undefined),
       item('shell.add_agents', text('Agent aus dem Katalog …'), inFront !== undefined),
+      item('shell.find_agent', text('Agent für eine Aufgabe finden …'), inFront !== undefined),
       item('shell.add_skills', text('Skills hinzufügen …'), inFront !== undefined),
       item('shell.add_instructions', text('Anweisungen …'), inFront !== undefined),
       item('shell.compose', text('Mit Claude zusammenstellen …'), inFront !== undefined),

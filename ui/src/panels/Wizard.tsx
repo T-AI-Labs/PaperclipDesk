@@ -121,7 +121,7 @@ export default function Wizard({ snapshot, assistant, onDone, onDraft }: { snaps
           }}
         />
       )}
-      {step === 'team' && <TeamStep draft={draft} onChange={setDraft} />}
+      {step === 'team' && <TeamStep draft={draft} assistant={assistant} onChange={setDraft} />}
       {step === 'skills' && <SkillsStep draft={draft} onChange={setDraft} />}
       {step === 'create' && <CreateStep draft={draft} snapshot={snapshot} onDone={onDone} />}
       </div>

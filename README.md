@@ -57,12 +57,15 @@ Before the company is created, you choose which AI its agents work with: a stand
 
 **New company …** in the **Desk** menu opens a wizard that puts a new company together instead of taking a template whole. It starts from a name, a purpose and goals, takes agents of any template or of your own, sets whom each one reports to with the org chart beside it, and adds or removes skills; Paperclip checks the result before it creates the company. An optional AI assistant proposes the whole company from a description and asks back when something essential is missing. It runs through your own Claude Code and its subscription and gets only what you wrote and the template catalog.
 
+In the team step, **Find for a task** looks for the agent a job needs among every agent of the templates and collections. Describe the task, and Claude names the best candidates with how well each fits; pick up to four and compare them side by side, with where each comes from, its license, stars, skills and full instructions, and let Claude weigh their strengths and weaknesses for the task and recommend one. **Find an agent for a task …** in the **Desk** menu does the same for the company in front. Without the AI assistant the comparison works as well, without Claude's verdict.
+
 ## TL;DR
 
 - **No terminal, no browser tab.** PaperclipDesk downloads the [Paperclip](https://docs.paperclip.ing/) server, starts it with its database and ends it when you close the window.
 - **Local or remote, several at once.** Run Paperclip on this PC, connect to one that already runs on another machine, or keep several remotes open side by side and switch between them with the connection button at the right of the menu bar. Each connection keeps its own login.
 - **Paperclip's actions in a real menu bar.** Create issues and agents and jump to the inbox, approvals or costs from the menu bar; type in the address field to find any of it.
 - **Your team at a glance.** **Team** lists every agent with its model, changeable in place, status, skills, instructions and cost. **Skill matrix** gives skills to agents with one click.
+- **The right agent for the job.** Describe a task and Claude picks the fitting agents from more than a thousand; compare them side by side, instructions included, and take the best one.
 - **Compose with Claude.** Say what the company should be able to do. Claude proposes skills, models, capabilities and instructions, you see what goes out before anything is sent, and only what you accept changes.
 - **Settings without leaving Paperclip.** The gear at the right of the menu bar holds the view, the appearance and the app's options, and opens panels over Paperclip for the local server and your remotes.
 - **You stay in control of the server.** See its version, edit its configuration, restart or reinstall it, or reset it with a backup of the old data.
@@ -105,7 +108,7 @@ The menus at the left are about the Paperclip in front; Paperclip's own pages op
 | --- | --- |
 | **Go to** | **Dashboard**, **Inbox**, **Issues**, **Goals**, **Agents**, **Approvals**, **Costs**, **Company settings**, **Manage companies …** |
 | **New** | **New issue …**, **New agent …**, **Search …** |
-| **Desk** | The app's own pages: **New company …**, see [The company wizard](#the-company-wizard), **New company from template …**, see [A company from a template](#a-company-from-a-template), **Team overview**, **Skill matrix**, and loading into the company in front: **Template …**, **Agent from the catalog …**, **Add skills …**, **Instructions …**, **Compose with Claude …** |
+| **Desk** | The app's own pages: **New company …**, see [The company wizard](#the-company-wizard), **New company from template …**, see [A company from a template](#a-company-from-a-template), **Team overview**, **Skill matrix**, and loading into the company in front: **Template …**, **Agent from the catalog …**, **Find an agent for a task …**, **Add skills …**, **Instructions …**, **Compose with Claude …** |
 | **Help** | **Paperclip documentation**, **Report a problem …**, **Troubleshooting** with **Log**, **Open data folder** and **Developer tools**, **About PaperclipDesk** with the project page and the third-party licenses |
 
 At the right sit the connection button, the bell and the gear. The bell lists what waits in Paperclip's inbox for the company in front, read once a minute and opening the entry in Paperclip on a click, and the app's own recent messages, its errors and warnings and those of the local server among them. An error also pops up at the top right with its cause and a button to the log, unless **Show errors as notifications** in the gear is off.

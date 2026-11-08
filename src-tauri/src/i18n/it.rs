@@ -167,4 +167,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "Componi con Claude …",
     "La connessione non trasmette più nulla.",
     "Estrazione del server Paperclip … {} di {} file",
+    "Trova un agente per un compito …",
 ];

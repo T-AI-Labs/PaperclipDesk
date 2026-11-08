@@ -452,13 +452,13 @@ function TeamTable({ teams, agents }: { teams: TemplateTeam[]; agents: TemplateA
 }
 
 /// One template in full: its goals, its agents, hierarchy, teams and skills, and the import beside them.
-export default function TemplateDetails({ mode, team, picked, snapshot, icon, summary, onBack, onDone }: { mode: Mode; team: Team | null; picked: Picked; snapshot: Snapshot; icon: React.ReactNode; summary: React.ReactNode; onBack: () => void; onDone: () => void }) {
+export default function TemplateDetails({ mode, team, picked, initialPicks = null, snapshot, icon, summary, onBack, onDone }: { mode: Mode; team: Team | null; picked: Picked; initialPicks?: string[] | null; snapshot: Snapshot; icon: React.ReactNode; summary: React.ReactNode; onBack: () => void; onDone: () => void }) {
   const { contents, error } = useContents(picked, snapshot.hasCurrentConnection)
   const models = useAgentModels(snapshot.hasCurrentConnection)
   const collection = picked.kind === 'collection' ? picked.collection : null
   const [tab, setTab] = useState(mode === 'add-skills' ? 'skills' : 'agents')
   // Taking a template into a company leaves out its top at first: the company has one already.
-  const [ownPicks, setPicks] = useState<string[] | null>(null)
+  const [ownPicks, setPicks] = useState<string[] | null>(initialPicks)
   const agentPicks = mode === 'merge' || mode === 'add-agents'
   const pickable = (agentPicks ? contents?.agents : contents?.skills)?.map((row) => row.slug) ?? []
   const defaults = mode === 'merge' && contents && contents.agents.length > 1 ? contents.agents.filter((agent) => agent.reportsTo !== null).map((agent) => agent.slug) : []

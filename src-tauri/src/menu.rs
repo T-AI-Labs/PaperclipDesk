@@ -24,6 +24,7 @@ const SHELL_COMPOSE: &str = "shell.compose";
 const SHELL_WIZARD: &str = "shell.wizard";
 const SHELL_MERGE: &str = "shell.merge";
 const SHELL_ADD_AGENTS: &str = "shell.add_agents";
+const SHELL_FIND_AGENT: &str = "shell.find_agent";
 const SHELL_ADD_SKILLS: &str = "shell.add_skills";
 pub const RECENT_CONNECTIONS: usize = 5;
 const ZOOM_STEP: f64 = 0.1;
@@ -139,6 +140,7 @@ pub fn build(client: &Client) -> Vec<Menu> {
         label(i18n::t("In diese Firma laden")),
         into_current(SHELL_MERGE, i18n::t("Vorlage …").to_owned()),
         into_current(SHELL_ADD_AGENTS, i18n::t("Agent aus dem Katalog …").to_owned()),
+        into_current(SHELL_FIND_AGENT, i18n::t("Agent für eine Aufgabe finden …").to_owned()),
         into_current(SHELL_ADD_SKILLS, i18n::t("Skills hinzufügen …").to_owned()),
         into_current(SHELL_ADD_INSTRUCTIONS, i18n::t("Anweisungen …").to_owned()),
         into_current(SHELL_COMPOSE, i18n::t("Mit Claude zusammenstellen …").to_owned()),

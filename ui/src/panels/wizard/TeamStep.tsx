@@ -5,10 +5,12 @@ import DataTable from '@/components/data-table'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { type TemplateAgent } from '@/lib/client'
 import { t } from '@/i18n'
 import { TEMPLATES, TEMPLATE_CATEGORIES, type TemplateCategory } from '../catalog'
 import { type Collection, useCollections } from '../collections'
+import { AgentFinder } from '../AgentFinder'
 import OrgChart from '../OrgChart'
 import { type Draft, type DraftAgent, type Origin, addAgent, addOwnAgent, chartAgents, possibleBosses, removeAgent, updateAgent } from './compose'
 
@@ -87,8 +89,14 @@ function AgentPicker({ draft, onChange }: { draft: Draft; onChange: (draft: Draf
   )
 }
 
+function TaskFinder({ draft, assistant, onChange }: { draft: Draft; assistant: boolean; onChange: (draft: Draft) => void }) {
+  const boss = draft.agents.find((agent) => agent.reportsTo === null)?.slug ?? null
+  const taken = new Set(draft.agents.flatMap((agent) => (agent.origin ? [`${agent.origin.template}/${agent.origin.slug}`] : [])))
+  return <AgentFinder assistant={assistant} taken={taken} takeLabel={t('In den Entwurf')} takenLabel={t('Im Entwurf')} onTake={(candidate) => onChange(addAgent(draft, candidate.origin, candidate.agent, boss))} />
+}
+
 /// Who is in the company and whom each one reports to, with the org chart beside it.
-export default function TeamStep({ draft, onChange }: { draft: Draft; onChange: (draft: Draft) => void }) {
+export default function TeamStep({ draft, assistant, onChange }: { draft: Draft; assistant: boolean; onChange: (draft: Draft) => void }) {
   const collections = useCollections()
   const templateName = (id: string) => [...TEMPLATES, ...collections].find((template) => template.id === id)?.name ?? id
   const names = new Map(draft.agents.map((agent) => [agent.slug, agent.name || agent.slug]))
@@ -160,7 +168,19 @@ export default function TeamStep({ draft, onChange }: { draft: Draft; onChange: 
             />
           )}
         </section>
-        <AgentPicker draft={draft} onChange={onChange} />
+        <Tabs defaultValue="list" className="flex min-h-0 flex-col gap-2">
+          <TabsList>
+            <TabsTrigger value="list">{t('Aus der Liste')}</TabsTrigger>
+            <TabsTrigger value="task">{t('Für eine Aufgabe finden')}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="list">
+            <AgentPicker draft={draft} onChange={onChange} />
+          </TabsContent>
+          {/* Kept while the list is shown, so the task, Claude's answer and the choice are still there on the way back. */}
+          <TabsContent value="task" forceMount className="data-[state=inactive]:hidden">
+            <TaskFinder draft={draft} assistant={assistant} onChange={onChange} />
+          </TabsContent>
+        </Tabs>
       </div>
       <div className="min-w-0 self-start rounded-md border p-3 xl:sticky xl:top-0">
         <span className="mb-2 block text-sm font-medium">{t('Organigramm')}</span>
