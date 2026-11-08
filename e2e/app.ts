@@ -12,8 +12,10 @@ const FIRST_PORT = 9470
 const START_TIMEOUT = 60_000
 // Pages of a connected browser keep Playwright's default of waiting forever.
 const ACTION_TIMEOUT = 15_000
-/// Draws a pointer, a marker and a frame on what each action touches, live in the app, and gives every action time to be seen.
-const SHOW_ACTIONS = process.env.E2E_SHOW_ACTIONS === '1'
+/// Draws a pointer, a marker and a frame on what each action touches, live in the app, and waits after each: `1` for a
+/// second, a larger number for that many milliseconds, `0` or nothing to run at full speed.
+const SHOW_ACTIONS = Number(process.env.E2E_SHOW_ACTIONS ?? 0)
+const ACTION_PAUSE = SHOW_ACTIONS > 1 ? SHOW_ACTIONS : 1_000
 const ACTION_STYLE = {
   point: 'width: 22px; height: 22px; border-radius: 50%; background: rgba(225, 29, 72, .6)',
   highlight: 'outline: 3px solid rgb(225, 29, 72); background: rgba(225, 29, 72, .12)',
@@ -66,7 +68,7 @@ async function findPage(browser: Browser, matches: (url: string) => boolean, tim
       page.setDefaultTimeout(ACTION_TIMEOUT)
       if (SHOW_ACTIONS && !shown.has(page)) {
         shown.add(page)
-        await page.screencast.showActions({ duration: 800, style: ACTION_STYLE })
+        await page.screencast.showActions({ duration: ACTION_PAUSE, style: ACTION_STYLE })
       }
       return page
     }
@@ -226,6 +228,8 @@ export async function createCompany(app: App, paperclip: Page, name: string) {
   const id = (await find())!.id
   // Paperclip imports in the background and names the company before its agents are in.
   await expect.poll(async () => (await api<unknown[]>(paperclip, `/api/companies/${id}/agents`)).length, { timeout: 120_000 }).toBe(TEMPLATE_AGENTS)
+  // The app learns of the end a moment later and then closes the template page, and with it a panel opened meanwhile.
+  await expect(shell.getByLabel('Name der neuen Firma')).toBeHidden({ timeout: 120_000 })
   return id
 }
 

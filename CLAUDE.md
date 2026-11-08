@@ -180,8 +180,9 @@ shell and, once a connection is open, to its Paperclip webview. The data stays t
 the whole run. A test asks for what it needs as a fixture, `paperclip` for the running local server or `company` for a
 company of its own from the template, and gets it alone as well as in the whole run; it acts through the app where that
 is what it tests and checks the result through Paperclip's API. A failing test attaches
-screenshots of both webviews to the report in `e2e/playwright-report`. `E2E_SHOW_ACTIONS=1` lets one watch a run in
-the app's window: each action shows a pointer, a frame around its element and its title, and waits a moment.
+screenshots of both webviews to the report in `e2e/playwright-report`. `E2E_SHOW_ACTIONS` lets one watch a run in
+the app's window: each action shows a pointer, a frame around its element and its title, and waits a second after
+`1`, or as many milliseconds as a larger number says. The VS Code extension passes it through `playwright.env`.
 
 The Playwright agents for Claude Code (planner, generator, healer in `.claude/agents`, their MCP server in `.mcp.json`)
 start from `e2e/seed.spec.ts`, which leaves the local server running with a company from the template in front, and
