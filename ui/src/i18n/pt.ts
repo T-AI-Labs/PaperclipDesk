@@ -572,4 +572,8 @@ export const pt: Catalogue = [
   'O Claude também recomenda',
   'Aplicar {count} propostas',
   'Isto requer o assistente de IA. Ative-o na engrenagem em App → Assistente de IA.',
+  'Os agentes deste modelo já estão no rascunho.',
+  'Descartar o rascunho?',
+  'A empresa ainda não foi criada; o nome, os objetivos e a equipe do rascunho serão perdidos.',
+  'Continuar editando',
 ]

@@ -19,6 +19,12 @@ async function addOwnAgent(shell: Page, name: string) {
 const next = (shell: Page) => shell.getByRole('button', { name: 'Weiter', exact: true }).click()
 const back = (shell: Page) => shell.getByRole('button', { name: 'Zurück', exact: true }).click()
 
+async function discard(shell: Page) {
+  await shell.getByRole('button', { name: 'Schließen' }).click()
+  await shell.getByRole('alertdialog').getByRole('button', { name: 'Verwerfen' }).click()
+  await expect(shell.getByLabel('Name der neuen Firma')).toBeHidden()
+}
+
 test('creates a company from own agents', async ({ paperclip, shell }) => {
   const name = `Wizard ${Date.now()}`
   await openWizard(shell, name)
@@ -65,20 +71,37 @@ test('keeps the draft between steps and asks for a new check after a change', as
   await expect(shell.getByText('2 Agenten · 0 Skills')).toBeVisible()
   await expect(shell.getByRole('button', { name: 'Prüfen' })).toBeVisible()
   await expect(shell.getByRole('button', { name: 'Firma anlegen' })).toBeHidden()
-  await shell.getByRole('button', { name: 'Schließen' }).click()
+  await discard(shell)
 })
 
-test('closing the wizard discards the draft and creates nothing', async ({ paperclip, shell }) => {
+test("takes a template's agents only once", async ({ paperclip, shell }) => {
+  void paperclip
+  await openWizard(shell, `Wizard ${Date.now()}`)
+  await shell.getByRole('button', { name: 'Übernehmen', exact: true }).click()
+  await expect(shell.getByRole('button', { name: 'Übernehmen', exact: true })).toBeDisabled()
+  await expect(shell.getByText('Die Agenten dieser Vorlage sind schon im Entwurf.')).toBeVisible()
+  await discard(shell)
+})
+
+test('closing the wizard asks before it discards the draft, and creates nothing', async ({ paperclip, shell }) => {
   const name = `Wizard ${Date.now()}`
   await openWizard(shell, name)
   await next(shell)
   await addOwnAgent(shell, 'Temp')
   await shell.getByRole('button', { name: 'Schließen' }).click()
+  await shell.getByRole('alertdialog').getByRole('button', { name: 'Weiter bearbeiten' }).click()
+  await expect(shell.getByRole('alertdialog')).toBeHidden()
+  await expect(shell.getByText('Team im Entwurf · 1')).toBeVisible()
+  await shell.keyboard.press('Escape')
+  await expect(shell.getByRole('alertdialog')).toBeVisible()
+  await shell.getByRole('alertdialog').getByRole('button', { name: 'Verwerfen' }).click()
   await expect(shell.getByLabel('Name der neuen Firma')).toBeHidden()
   expect(await companiesNamed(paperclip, name)).toHaveLength(0)
 
   await shell.getByRole('menuitem', { name: 'Desk' }).click()
   await shell.getByRole('menuitem', { name: 'Neue Firma …', exact: true }).click()
   await expect(shell.getByLabel('Name der neuen Firma')).toHaveValue('')
+  // An empty draft has nothing to lose, so it closes without asking.
   await shell.getByRole('button', { name: 'Schließen' }).click()
+  await expect(shell.getByLabel('Name der neuen Firma')).toBeHidden()
 })

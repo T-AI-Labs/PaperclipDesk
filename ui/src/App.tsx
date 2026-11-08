@@ -1,9 +1,10 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, CircleAlert, Download, LoaderCircle, RefreshCw, ScrollText, X } from 'lucide-react'
 import { record, toast } from '@/lib/notifications'
 
 import { IconTile } from '@/components/icon-tile'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -69,6 +70,10 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [panel, setPanel] = useState<Panel | null>(null)
+  // The wizard's draft exists nowhere else, so leaving the wizard asks first once the user has begun one.
+  const draftBegun = useRef(false)
+  const onDraft = useCallback((begun: boolean) => void (draftBegun.current = begun), [])
+  const [leaving, setLeaving] = useState<(() => void) | null>(null)
   // A page the user opened shows at once; the host's next snapshot confirms it.
   const [pending, setPending] = useState<LauncherPage | null>(null)
   const updater = useUpdater(settings?.check_updates_on_start)
@@ -119,12 +124,18 @@ export default function App() {
   // The room above Paperclip is asked for before the menu that opened the panel gives its own back.
   function openPanel(next: Panel) {
     void holdOverlay('panel', true)
-    setPanel(next)
+    if (next === 'wizard') setPanel(next)
+    else leavePanel(() => setPanel(next))
   }
 
   function closePanel() {
     setPanel(null)
     void holdOverlay('panel', false)
+  }
+
+  function leavePanel(leave: () => void) {
+    if (draftBegun.current) setLeaving(() => leave)
+    else leave()
   }
 
   const fullPanel = isFullView(panel) ? panel : null
@@ -133,7 +144,7 @@ export default function App() {
   useEffect(() => {
     if (!fullPanel) return
     const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('[data-state=open][role=dialog], [data-radix-popper-content-wrapper]')) closePanel()
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('[data-state=open][role=dialog], [data-radix-popper-content-wrapper]')) leavePanel(closePanel)
     }
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
@@ -216,7 +227,7 @@ export default function App() {
           update={updater.available ? updater.version : null}
           onPanel={openPanel}
           // Going elsewhere from the menu leaves the company being planned; the page in front would hide where the user went.
-          onNavigate={() => fullPanel && closePanel()}
+          onNavigate={() => fullPanel && leavePanel(closePanel)}
           {...props}
         />
       )}
@@ -225,13 +236,13 @@ export default function App() {
         <section aria-label={t(PANEL_TITLES[fullPanel])} className="relative z-20 flex min-h-0 min-w-0 flex-1 flex-col bg-background">
           <header className="flex h-12 shrink-0 items-center gap-3 border-b px-6">
             <h1 className="flex-1 truncate font-heading text-base font-semibold tracking-tight">{t(PANEL_TITLES[fullPanel])}</h1>
-            <Button size="icon-sm" variant="ghost" aria-label={t('Schließen')} title={t('Schließen')} onClick={closePanel}>
+            <Button size="icon-sm" variant="ghost" aria-label={t('Schließen')} title={t('Schließen')} onClick={() => leavePanel(closePanel)}>
               <X />
             </Button>
           </header>
           <div className="flex min-h-0 flex-1 flex-col gap-4 px-6 py-4">
             <Suspense fallback={<LoaderCircle className="size-4 animate-spin text-muted-foreground" />}>
-              {fullPanel === 'wizard' ? <Wizard snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} /> : fullPanel === 'team' || fullPanel === 'skill-matrix' ? <Team snapshot={snapshot} view={fullPanel} onView={openPanel} onDone={closePanel} /> : fullPanel === 'add-instructions' ? <LoadInstructions snapshot={snapshot} onDone={closePanel} /> : fullPanel === 'compose' ? <CompanyAssistant snapshot={snapshot} enabled={settings.assistant === 'claude_code'} /> : <Templates key={fullPanel} mode={fullPanel} snapshot={snapshot} onDone={closePanel} />}
+              {fullPanel === 'wizard' ? <Wizard snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} onDraft={onDraft} /> : fullPanel === 'team' || fullPanel === 'skill-matrix' ? <Team snapshot={snapshot} view={fullPanel} onView={openPanel} onDone={closePanel} /> : fullPanel === 'add-instructions' ? <LoadInstructions snapshot={snapshot} onDone={closePanel} /> : fullPanel === 'compose' ? <CompanyAssistant snapshot={snapshot} enabled={settings.assistant === 'claude_code'} /> : <Templates key={fullPanel} mode={fullPanel} snapshot={snapshot} onDone={closePanel} />}
             </Suspense>
           </div>
         </section>
@@ -282,6 +293,17 @@ export default function App() {
           </div>
         </SheetContent>
       </Sheet>
+
+      <AlertDialog open={leaving !== null} onOpenChange={(isOpen) => !isOpen && setLeaving(null)}>
+        <AlertDialogContent>
+          <AlertDialogTitle>{t('Entwurf verwerfen?')}</AlertDialogTitle>
+          <AlertDialogDescription>{t('Die Firma ist noch nicht angelegt; Name, Ziele und Team des Entwurfs gehen verloren.')}</AlertDialogDescription>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('Weiter bearbeiten')}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => leaving?.()}>{t('Verwerfen')}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

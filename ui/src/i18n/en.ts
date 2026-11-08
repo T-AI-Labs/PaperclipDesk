@@ -572,4 +572,8 @@ export const en: Catalogue = [
   'Claude also advises',
   'Apply {count} proposals',
   'This needs the AI assistant. Turn it on in the gear under App → AI assistant.',
+  "This template's agents are in the draft already.",
+  'Discard the draft?',
+  "The company isn't created yet; the draft's name, goals and team will be lost.",
+  'Keep editing',
 ]

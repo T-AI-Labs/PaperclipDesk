@@ -572,4 +572,8 @@ export const es: Catalogue = [
   'Claude también aconseja',
   'Aplicar {count} propuestas',
   'Esto requiere el asistente de IA. Actívalo en el engranaje, en App → Asistente de IA.',
+  'Los agentes de esta plantilla ya están en el borrador.',
+  '¿Descartar el borrador?',
+  'La empresa aún no está creada; se perderán el nombre, los objetivos y el equipo del borrador.',
+  'Seguir editando',
 ]

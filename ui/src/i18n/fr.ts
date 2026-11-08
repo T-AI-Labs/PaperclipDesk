@@ -572,4 +572,8 @@ export const fr: Catalogue = [
   'Claude conseille aussi',
   'Appliquer {count} propositions',
   'Cela nécessite l’assistant IA. Activez-le dans l’engrenage sous App → Assistant IA.',
+  'Les agents de ce modèle sont déjà dans le brouillon.',
+  'Abandonner le brouillon ?',
+  "L'entreprise n'est pas encore créée ; le nom, les objectifs et l'équipe du brouillon seront perdus.",
+  'Continuer à modifier',
 ]

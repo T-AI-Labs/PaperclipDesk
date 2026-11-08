@@ -572,4 +572,8 @@ export const it: Catalogue = [
   'Claude consiglia anche',
   'Applica {count} proposte',
   'Serve l’assistente IA. Attivalo nell’ingranaggio in App → Assistente IA.',
+  'Gli agenti di questo modello sono già nella bozza.',
+  'Scartare la bozza?',
+  "L'azienda non è ancora creata; nome, obiettivi e team della bozza andranno persi.",
+  'Continua a modificare',
 ]

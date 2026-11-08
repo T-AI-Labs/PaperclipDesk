@@ -571,6 +571,10 @@ export const de = [
   'Außerdem rät Claude',
   '{count} Vorschläge übernehmen',
   'Dafür braucht es den KI-Assistenten. Einschalten im Zahnrad unter App → KI-Assistent.',
+  'Die Agenten dieser Vorlage sind schon im Entwurf.',
+  'Entwurf verwerfen?',
+  'Die Firma ist noch nicht angelegt; Name, Ziele und Team des Entwurfs gehen verloren.',
+  'Weiter bearbeiten',
 ] as const
 
 export type Message = (typeof de)[number]

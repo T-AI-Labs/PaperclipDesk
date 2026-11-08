@@ -47,7 +47,7 @@ function AgentPicker({ draft, onChange }: { draft: Draft; onChange: (draft: Draf
         rowKey={(entry) => entry.key}
         text={(entry) => entry.text}
         searchLabel={t('{count} Agenten aus Vorlagen und Sammlungen durchsuchen …', { count: entries.length })}
-        onRowClick={(entry) => onChange(addAgent(draft, entry.template, entry.agent, boss))}
+        onRowClick={(entry) => !taken.has(entry.key) && onChange(addAgent(draft, entry.template, entry.agent, boss))}
         columns={[
           { id: 'add', header: '', className: 'w-8', cell: (entry) => (taken.has(entry.key) ? <Check aria-label={t('Im Entwurf')} className="size-4 text-primary" /> : <Plus aria-hidden className="size-4 text-muted-foreground group-hover:text-foreground" />) },
           { id: 'name', header: t('Name'), sort: (entry) => entry.agent.name, className: 'font-medium', cell: (entry) => entry.agent.name },

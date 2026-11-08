@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -32,9 +32,10 @@ const TEXTAREA = 'w-full resize-y rounded-lg border border-input bg-transparent 
 function BasicsStep({ draft, assistant, onChange, onProposal }: { draft: Draft; assistant: boolean; onChange: (draft: Draft) => void; onProposal: (draft: Draft) => void }) {
   const [template, setTemplate] = useState(BY_STARS[0]?.id ?? '')
   const picked = TEMPLATES.find((known) => known.id === template)
+  const taken = draft.agents.some((agent) => agent.origin?.template === template)
 
   function take() {
-    if (!picked) return
+    if (!picked || taken) return
     // A second template's top reports to the top of what is there, so the company keeps one head.
     const boss = draft.agents.find((agent) => agent.reportsTo === null)?.slug ?? null
     const next = addTemplate(draft, picked, boss)
@@ -72,10 +73,11 @@ function BasicsStep({ draft, assistant, onChange, onProposal }: { draft: Draft; 
               ))}
             </SelectContent>
           </Select>
-          <Button size="sm" variant="outline" onClick={take}>
+          <Button size="sm" variant="outline" disabled={taken} onClick={take}>
             <Plus /> {t('Übernehmen')}
           </Button>
         </div>
+        {taken && <span className="text-xs text-muted-foreground">{t('Die Agenten dieser Vorlage sind schon im Entwurf.')}</span>}
         {draft.agents.length > 0 && <span className="text-xs text-muted-foreground">{t('{count} Agenten im Entwurf.', { count: draft.agents.length })}</span>}
       </div>
     </div>
@@ -83,8 +85,13 @@ function BasicsStep({ draft, assistant, onChange, onProposal }: { draft: Draft; 
 }
 
 /// Builds a new company step by step from agents of any template, and creates it in the Paperclip in front.
-export default function Wizard({ snapshot, assistant, onDone }: { snapshot: Snapshot; assistant: boolean; onDone: () => void }) {
+export default function Wizard({ snapshot, assistant, onDone, onDraft }: { snapshot: Snapshot; assistant: boolean; onDone: () => void; onDraft: (begun: boolean) => void }) {
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
+  const begun = draft.name.trim() !== '' || draft.description.trim() !== '' || draft.goals.length > 0 || draft.agents.length > 0
+  useEffect(() => {
+    onDraft(begun)
+    return () => onDraft(false)
+  }, [begun, onDraft])
   const [step, setStep] = useState<Step>('basics')
   const index = STEPS.findIndex(({ id }) => id === step)
   const reachable = (id: Step) => id === 'basics' || (draft.name.trim() !== '' && (id === 'team' || draft.agents.length > 0))
