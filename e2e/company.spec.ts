@@ -80,3 +80,29 @@ test('gives a skill in the skill matrix and takes it away', async ({ company, pa
   await box.click()
   await expect.poll(() => held(agent)).not.toContain(skill.key)
 })
+
+test('searches the team overview', async ({ company, shell }) => {
+  await openTeam(shell, company, 'Team')
+  const rows = shell.getByRole('table').getByRole('rowgroup').nth(1).getByRole('row')
+  const search = shell.getByRole('textbox', { name: 'Agenten durchsuchen' })
+  await expect(rows).toHaveCount(TEMPLATE_AGENTS)
+
+  await search.fill('lead')
+  await expect(rows).toHaveCount(2)
+  await expect(rows.nth(0)).toContainText('Lead')
+  await expect(rows.nth(1)).toContainText('Lead')
+  await search.fill('zzzz')
+  await expect(shell.getByText('Keine Treffer')).toBeVisible()
+  await search.fill('')
+  await expect(rows).toHaveCount(TEMPLATE_AGENTS)
+})
+
+test("opens an agent's instructions in Paperclip from the team overview", async ({ company, paperclip, shell }) => {
+  await openTeam(shell, company, 'Team')
+  await shell.getByRole('row', { name: /^Scriptwriter Scriptwriter / }).getByRole('cell').first().click()
+  await shell.getByRole('dialog').getByRole('button', { name: 'In Paperclip öffnen' }).click()
+
+  await expect(paperclip).toHaveURL(/\/agents\/scriptwriter\/instructions$/)
+  await expect(paperclip.getByRole('heading', { name: 'Instructions' }).first()).toBeVisible()
+  await expect(shell.getByRole('region', { name: 'Team-Übersicht' })).toBeHidden()
+})
