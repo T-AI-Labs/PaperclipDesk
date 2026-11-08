@@ -177,8 +177,9 @@ Environment variables move the data. **Use them for every test run**, so a test 
 `npm run e2e` runs Playwright against the real app: `e2e/app.ts` starts `target/release/paperclipdesk.exe` with fresh
 data under `%TEMP%\paperclipdesk-e2e`, German texts and no update check, and connects over the DevTools protocol to the
 shell and, once a connection is open, to its Paperclip webview. The data stays there until the next run. One app serves
-the whole run, so the tests in a file run in order and build on each other; they fill the local server themselves,
-through the app where that is what they test and through Paperclip's API to check the result. A failing test attaches
+the whole run. A test asks for what it needs as a fixture, `paperclip` for the running local server or `company` for a
+company of its own from the template, and gets it alone as well as in the whole run; it acts through the app where that
+is what it tests and checks the result through Paperclip's API. A failing test attaches
 screenshots of both webviews to the report in `e2e/playwright-report`.
 
 The Playwright agents for Claude Code (planner, generator, healer in `.claude/agents`, their MCP server in `.mcp.json`)

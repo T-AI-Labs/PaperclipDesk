@@ -134,7 +134,15 @@ async function launch(workerIndex: number) {
   return { app, close }
 }
 
-export const test = base.extend<{ shell: Page; screenshotOnFailure: void }, { app: App }>({
+export interface Company {
+  id: string
+  name: string
+}
+
+let companies = 0
+
+// A test names what it needs and gets it, alone as in the whole run: the app, Paperclip with the local server, a company of its own.
+export const test = base.extend<{ shell: Page; company: Company; screenshotOnFailure: void }, { app: App; paperclip: Page }>({
   app: [
     async ({}, use, workerInfo) => {
       const { app, close } = await launch(workerInfo.workerIndex)
@@ -146,7 +154,12 @@ export const test = base.extend<{ shell: Page; screenshotOnFailure: void }, { ap
     },
     { scope: 'worker', timeout: 180_000 },
   ],
+  paperclip: [async ({ app }, use) => use(await openLocal(app)), { scope: 'worker', timeout: 180_000 }],
   shell: async ({ app }, use) => use(app.shell),
+  company: async ({ app, paperclip }, use) => {
+    const name = `E2E ${Date.now()}-${++companies}`
+    await use({ id: await createCompany(app, paperclip, name), name })
+  },
   // The Playwright agents drive `page`; without this it would be a browser of Playwright's own instead of the app.
   page: async ({ app }, use) => use(app.shell),
   // The pages belong to the app, not to Playwright, so its own screenshot option does not reach them.
@@ -162,7 +175,17 @@ export const test = base.extend<{ shell: Page; screenshotOnFailure: void }, { ap
 })
 
 /// Paperclip's own API, asked from its page so it runs with that page's session.
-export const api = <T>(paperclip: Page, path: string) => paperclip.evaluate((path) => fetch(path).then((response) => response.json()), path) as Promise<T>
+export async function api<T>(paperclip: Page, path: string): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return (await paperclip.evaluate((path) => fetch(path).then((response) => response.json()), path)) as T
+    } catch (error) {
+      // The app moves Paperclip to another company by navigating it, which ends a request under way.
+      if (attempt === 3 || !String(error).includes('Execution context was destroyed')) throw error
+      await paperclip.waitForLoadState()
+    }
+  }
+}
 
 /// Starts the local server from the welcome page, unless a connection is open already, and answers with Paperclip's page.
 export async function openLocal(app: App) {
@@ -177,7 +200,7 @@ export async function openLocal(app: App) {
 export const TEMPLATE_AGENTS = 9
 
 /// Creates a company from PaperclipDesk's own template on the template page and answers with its id once Paperclip has all its agents.
-export async function createCompany(app: App, name: string) {
+export async function createCompany(app: App, paperclip: Page, name: string) {
   const { shell } = app
   await shell.getByRole('menuitem', { name: 'Desk' }).click()
   await shell.getByRole('menuitem', { name: 'Neue Firma aus Vorlage …' }).click()
@@ -186,7 +209,6 @@ export async function createCompany(app: App, name: string) {
   await shell.getByLabel('Name der neuen Firma').fill(name)
   await shell.getByRole('button', { name: 'Als neue Firma importieren' }).click()
 
-  const paperclip = await app.paperclip()
   const find = async () => (await api<{ id: string; name: string }[]>(paperclip, '/api/companies')).find((company) => company.name === name)
   await expect.poll(find, { timeout: 120_000 }).toBeDefined()
   const id = (await find())!.id
