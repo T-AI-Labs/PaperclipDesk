@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { type Browser, type Page, test as base, chromium } from '@playwright/test'
+import { type Browser, type Page, test as base, chromium, expect } from '@playwright/test'
 
 /// Built by `npm run build`; it loads its pages from the bundle and the server staged under build/.
 const EXE = resolve(__dirname, '..', 'target', 'release', 'paperclipdesk.exe')
@@ -147,6 +147,8 @@ export const test = base.extend<{ shell: Page; screenshotOnFailure: void }, { ap
     { scope: 'worker', timeout: 180_000 },
   ],
   shell: async ({ app }, use) => use(app.shell),
+  // The Playwright agents drive `page`; without this it would be a browser of Playwright's own instead of the app.
+  page: async ({ app }, use) => use(app.shell),
   // The pages belong to the app, not to Playwright, so its own screenshot option does not reach them.
   screenshotOnFailure: [
     async ({ app }, use, testInfo) => {
@@ -159,4 +161,38 @@ export const test = base.extend<{ shell: Page; screenshotOnFailure: void }, { ap
   ],
 })
 
-export { expect } from '@playwright/test'
+/// Paperclip's own API, asked from its page so it runs with that page's session.
+export const api = <T>(paperclip: Page, path: string) => paperclip.evaluate((path) => fetch(path).then((response) => response.json()), path) as Promise<T>
+
+/// Starts the local server from the welcome page, unless a connection is open already, and answers with Paperclip's page.
+export async function openLocal(app: App) {
+  if (!(await app.hasConnection())) {
+    await app.shell.getByRole('button', { name: 'Lokal starten' }).click()
+    await expect.poll(() => app.hasConnection(), { timeout: 120_000 }).toBe(true)
+  }
+  return app.paperclip()
+}
+
+/// The 9 agents of PaperclipDesk's own template "AI Review Studio".
+export const TEMPLATE_AGENTS = 9
+
+/// Creates a company from PaperclipDesk's own template on the template page and answers with its id once Paperclip has all its agents.
+export async function createCompany(app: App, name: string) {
+  const { shell } = app
+  await shell.getByRole('menuitem', { name: 'Desk' }).click()
+  await shell.getByRole('menuitem', { name: 'Neue Firma aus Vorlage …' }).click()
+  await shell.getByPlaceholder('Vorlage, Agent oder Skill suchen …').fill('AI Review Studio')
+  await shell.getByText('AI Review Studio', { exact: true }).click()
+  await shell.getByLabel('Name der neuen Firma').fill(name)
+  await shell.getByRole('button', { name: 'Als neue Firma importieren' }).click()
+
+  const paperclip = await app.paperclip()
+  const find = async () => (await api<{ id: string; name: string }[]>(paperclip, '/api/companies')).find((company) => company.name === name)
+  await expect.poll(find, { timeout: 120_000 }).toBeDefined()
+  const id = (await find())!.id
+  // Paperclip imports in the background and names the company before its agents are in.
+  await expect.poll(async () => (await api<unknown[]>(paperclip, `/api/companies/${id}/agents`)).length, { timeout: 120_000 }).toBe(TEMPLATE_AGENTS)
+  return id
+}
+
+export { expect }

@@ -1,10 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './app'
-
-interface Company {
-  id: string
-  name: string
-}
+import { TEMPLATE_AGENTS, api, createCompany, expect, openLocal, test } from './app'
 
 interface Agent {
   id: string
@@ -23,34 +18,20 @@ interface AgentSkills {
 const COMPANY = `E2E Studio ${Date.now()}`
 let companyId = ''
 
-/// Paperclip's own API, asked from its page so it runs with that page's session.
-const api = <T>(paperclip: Page, path: string) => paperclip.evaluate((path) => fetch(path).then((response) => response.json()), path) as Promise<T>
 const agentsOf = async (paperclip: Page) => (await api<Agent[]>(paperclip, `/api/companies/${companyId}/agents`)).filter((agent) => agent.status !== 'terminated')
 
 test.describe.configure({ mode: 'serial' })
 
 test('starts the local server and shows Paperclip', async ({ app, shell }) => {
-  await shell.getByRole('button', { name: 'Lokal starten' }).click()
-  await expect.poll(() => app.hasConnection(), { timeout: 120_000 }).toBe(true)
-  const paperclip = await app.paperclip()
+  await expect(shell.getByRole('button', { name: 'Lokal starten' })).toBeVisible()
+  const paperclip = await openLocal(app)
   await expect(paperclip).toHaveURL(/^http:\/\/(localhost|127\.0\.0\.1):\d+\//)
   await expect(shell.getByRole('menuitem', { name: 'Lokal' })).toBeVisible()
 })
 
 test('creates a company from a template of its own', async ({ app, shell }) => {
-  await shell.getByRole('menuitem', { name: 'Desk' }).click()
-  await shell.getByRole('menuitem', { name: 'Neue Firma aus Vorlage …' }).click()
-  await shell.getByPlaceholder('Vorlage, Agent oder Skill suchen …').fill('AI Review Studio')
-  await shell.getByText('AI Review Studio', { exact: true }).click()
-  await shell.getByLabel('Name der neuen Firma').fill(COMPANY)
-  await shell.getByRole('button', { name: 'Als neue Firma importieren' }).click()
-
-  const paperclip = await app.paperclip()
-  const company = async () => (await api<Company[]>(paperclip, '/api/companies')).find((company) => company.name === COMPANY)
-  await expect.poll(company, { timeout: 120_000 }).toBeDefined()
-  companyId = (await company())!.id
-  // Paperclip imports in the background and names the company before its agents are in.
-  await expect.poll(async () => (await agentsOf(paperclip)).length, { timeout: 120_000 }).toBe(9)
+  companyId = await createCompany(app, COMPANY)
+  expect(await agentsOf(await app.paperclip())).toHaveLength(TEMPLATE_AGENTS)
 
   // Over Paperclip the shell is only the menu bar, so the toast is read back from the bell.
   await shell.getByRole('menuitem', { name: /^Benachrichtigungen/ }).click()

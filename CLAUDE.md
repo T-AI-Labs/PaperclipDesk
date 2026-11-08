@@ -181,6 +181,11 @@ the whole run, so the tests in a file run in order and build on each other; they
 through the app where that is what they test and through Paperclip's API to check the result. A failing test attaches
 screenshots of both webviews to the report in `e2e/playwright-report`.
 
+The Playwright agents for Claude Code (planner, generator, healer in `.claude/agents`, their MCP server in `.mcp.json`)
+start from `e2e/seed.spec.ts`, which leaves the local server running with a company from the template in front, and
+keep their plans in `e2e/specs`. `npx playwright init-agents --loop=claude` renews them after a Playwright update; it
+writes a seed and `specs` to the root again and drops `-c e2e` from `.mcp.json`, so both need undoing.
+
 What lies outside the webviews is out of reach: the tray, Windows dialogs and the system browser. Whether keys sent over
 the protocol reach `shortcuts.rs` is untried. A screenshot shows one webview, never the shell drawn over Paperclip.
 
