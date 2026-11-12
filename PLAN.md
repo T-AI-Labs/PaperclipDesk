@@ -15,8 +15,8 @@ and commands are to be checked again against the n8n version the work starts wit
 - **Local or remote, like Paperclip.** Each Paperclip connection can have one n8n next to it: a remote n8n by its URL,
   or a local one the app starts. The local Paperclip pairs with the local n8n by default.
 - **Connect n8n, do not bundle it.** n8n is under the Sustainable Use License: use for one's own business is free, but
-  distributing it is allowed only free of charge for non-commercial purposes. The app ships no n8n. A local n8n is one
-  the user installed (`npm i -g n8n`), which the app finds and starts the way it starts the local Paperclip.
+  distributing it is allowed only free of charge for non-commercial purposes. The app ships no n8n. A local n8n runs
+  from n8n's official Docker image, which the user's own Docker engine pulls from n8n's registry (step 3).
 - **n8n gets its own webview, shown as a tab of the connection.** One webview per open origin, its own browser profile,
   locked to its origin, no capability: hard rules 1 and 3 apply unchanged.
 - **Paperclip stays the source of truth.** n8n triggers and carries out; tasks, agents and approvals live in Paperclip.
@@ -49,30 +49,51 @@ shortcuts).
 
 The gear, the connection chip and the tab switch stay on the right as now.
 
-## Step 3: a local n8n
+## Step 3: a local n8n in Docker
 
-- The app looks for `n8n.cmd` on the PATH (npm's global folder) and shows its version; without one it explains how to
-  install it and offers the remote way instead.
-- It starts n8n as a child process with a free port from 5678 on, waits for `/healthz`, and ends it with the app; hard
-  rule 5 applies, including a PID file for an n8n left behind by a crash.
-- Environment: `N8N_PORT`, `N8N_USER_FOLDER`, `N8N_DIAGNOSTICS_ENABLED=false` and
-  `N8N_VERSION_NOTIFICATIONS_ENABLED=false`, so the app's n8n sends no telemetry (hard rule 8).
-- Data: an existing `~/.n8n` is used as it is, as the app does with an existing Paperclip CLI home; otherwise
-  `%APPDATA%\Paperclip\n8n`. A new environment variable moves it for test runs, and
-  `PAPERCLIPDESK_REQUIRE_ISOLATED_DATA` covers it.
-- Its log joins the app's log page as a third source.
+A local n8n runs in a container, not from npm. n8n 2.47.4 warns at start that running outside a container is
+deprecated and that future versions will require the official Docker image; its internal task runner mode is
+deprecated as well.
+
+- **Engine:** the app looks for the `docker` CLI and a running engine (`docker version`), e.g. Docker Desktop or
+  Rancher Desktop with moby, and shows the engine's version. Without one it explains how to get one and offers the
+  remote way instead. The app neither installs nor starts the engine.
+- **Images:** `docker.io/n8nio/n8n` and the task runner `ghcr.io/n8n-io/runners`, both at the version the app
+  supports, pulled by digest (`<image>:<version>@sha256:…`) with the digests compiled into the app (hard rule 4). The
+  setup says how large the download is before it pulls.
+- **Containers:** one n8n and one runner container per connection on a network of their own, named and labelled after
+  the connection (`paperclipdesk.connection=<id>`). n8n's port is published on `127.0.0.1` only, on a free port from
+  5678 on; the app waits for `/healthz`. The runner talks to n8n's task broker on that network with
+  `N8N_RUNNERS_MODE=external` and an `N8N_RUNNERS_AUTH_TOKEN` the app generates and keeps in the Windows credential
+  store.
+- **Lifetime (hard rule 5):** the engine, not the app, owns the containers, so the job object does not end them. The
+  app stops the connection's containers on exit and, at start, stops and removes any container with its label that a
+  crash left behind.
+- **Environment:** `N8N_DIAGNOSTICS_ENABLED=false` and `N8N_VERSION_NOTIFICATIONS_ENABLED=false`, so the app's n8n
+  sends no telemetry (hard rule 8). When the connection's MCP switch is on, also `N8N_MCP_MANAGED_BY_ENV=true` and
+  `N8N_MCP_ACCESS_ENABLED=true`, which turn on the instance MCP server at `/mcp-server/http` without a click in n8n
+  (tried with n8n 2.47.4 started through npx, not yet in a container).
+- **Data:** a named volume per connection (`paperclipdesk-n8n-<id>`) mounted at `/home/node/.n8n`, not a bind mount of
+  a Windows folder: n8n's SQLite database on a Windows path inside the engine's VM is slow and its file locking is
+  unreliable. Test runs use volumes with their own prefix, and `PAPERCLIPDESK_REQUIRE_ISOLATED_DATA` covers it. An
+  existing `~/.n8n` from an npm install is not mounted; the app offers to move its workflows and credentials over with
+  step 4's export and import.
+- **Uninstall (hard rule 6):** the uninstaller removes the app's containers, network and volumes by label when an
+  engine is running, and otherwise names what is left and how to remove it.
+- **Log:** `docker logs --follow` of the n8n container joins the app's log page as a third source.
 
 ## Step 4: backup and restore
 
 Gear → **n8n backup …** opens a panel; a combined backup per company is the goal, n8n alone comes first.
 
-- **Local n8n:** n8n's own commands, run by the app with the instance's `N8N_USER_FOLDER`:
-  - `n8n export:workflow --backup --output=<folder>` and `n8n export:credentials --backup --output=<folder>`;
-    credentials stay encrypted, so the backup also takes the encryption key from the instance's `config` file.
+- **Local n8n:** n8n's own commands, run inside the connection's n8n container:
+  - `docker exec <container> n8n export:workflow --backup --output=<folder>` and `n8n export:credentials --backup
+    --output=<folder>`, then `docker cp` to the host; credentials stay encrypted, so the backup also takes the
+    encryption key from the `config` file in the volume.
   - The folder is zipped to a place the user picks, with a note that the archive holds the key to all credentials
     and is to be kept like a password.
-  - Restore: `n8n import:workflow --separate --input=<folder>` and `n8n import:credentials …`, with n8n stopped
-    while it runs.
+  - Restore: with the n8n container stopped, a one-off container of the same image on the same volume runs
+    `n8n import:workflow --separate --input=<folder>` and `n8n import:credentials …`.
 - **Remote n8n:** n8n's public API with an API key the user creates in n8n (kept in the Windows credential store, like
   the GitHub token): workflows, tags, variables and data tables. n8n's API never hands out the secrets of credentials,
   so a remote backup holds their names and types only, and a restore asks for the secrets again. The panel says so
@@ -108,8 +129,12 @@ and release notes; an agency: mail and CRM). The company wizard offers them in i
 
 ## Costs and risks
 
-- Memory: one more WebView2 renderer per open n8n tab, roughly 150 to 250 MB; a local n8n needs another 300 to 600 MB
-  and takes a while to start the first time. Estimates, not measured.
+- Memory: one more WebView2 renderer per open n8n tab, roughly 150 to 250 MB; a local n8n needs another 300 to 600 MB,
+  plus the Docker engine's VM unless the user runs one anyway. Estimates, not measured.
+- Docker is a prerequisite the app cannot provide; without an engine only a remote n8n is possible.
+- Hard rule 8 grows: pulling the images talks to docker.io and ghcr.io, only when the user sets up a local n8n or
+  changes its version. The rule in `CLAUDE.md` is extended when this is built.
+- A crash of the app leaves the containers running until its next start, because the job object cannot reach them.
 - Licence: as long as the app neither ships nor modifies n8n, the user's own use is covered by n8n's licence; a
   release that bundles n8n is ruled out.
 - n8n's routes and CLI change between versions; the menus and the backup check the version they run against.
@@ -121,8 +146,10 @@ and release notes; an agency: mail and CRM). The company wizard offers them in i
 - How a Paperclip API key for n8n is best created: by the board through Paperclip's UI, or by the app through the REST
   API.
 - Whether n8n's MCP server can be offered to Paperclip's Claude Code agents per company without the user editing
-  configuration files.
+  configuration files. Turning it on needs no click (step 3); an MCP access key still has to be created in n8n.
 - Which n8n version is the oldest the menus and the backup support.
+- Whether newer n8n versions come from a signed list with their image digests, like `server-versions.json`, or only
+  with an app release.
 
 ## Agno: not now
 
