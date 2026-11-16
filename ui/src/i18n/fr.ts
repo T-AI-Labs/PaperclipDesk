@@ -642,4 +642,11 @@ export const fr: Catalogue = [
   'Les règles du contrôle ne trouvent rien à redire à cette entreprise.',
   'Vers la matrice des skills',
   'Contrôle de l’entreprise',
+  'Évaluer avec Claude',
+  'Claude lit {company} dans son ensemble et dit où l’entreprise coince et ce qui la rend meilleure ou moins chère.',
+  'Noms, rôles, lignes hiérarchiques, modèles, skills, capacités, statut et coûts de {count} agents',
+  'les constats du contrôle de l’entreprise',
+  'Faire évaluer',
+  'Avis de Claude',
+  'Suggestions',
 ]

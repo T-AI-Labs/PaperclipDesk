@@ -138,7 +138,7 @@ function AgentDetails({ agent, onOpenInPaperclip }: { agent: RosterAgent; onOpen
 }
 
 /// Every agent of the company in front at a glance, read through Paperclip's page: as a list with the model changeable in place, or as a matrix of its skills.
-export default function Team({ snapshot, view, onView, onDone }: { snapshot: Snapshot; view: TeamView; onView: (view: TeamView) => void; onDone: () => void }) {
+export default function Team({ snapshot, view, onView, onReview, onDone }: { snapshot: Snapshot; view: TeamView; onView: (view: TeamView) => void; onReview: () => void; onDone: () => void }) {
   const company = snapshot.companies.find((known) => known.current)?.id ?? null
   const [roster, setRoster] = useState<Roster | null>(null)
   const [failed, setFailed] = useState<{ company: string | null; text: string } | null>(null)
@@ -304,7 +304,7 @@ export default function Team({ snapshot, view, onView, onDone }: { snapshot: Sna
           <p className="text-sm text-muted-foreground">{t('Diese Firma hat noch keine Agenten.')}</p>
         </>
       ) : view === 'company-check' && roster ? (
-        <CompanyCheck roster={roster} controls={controls} onOpen={(agent) => setOpened(agent.id)} onSkillMatrix={() => onView('skill-matrix')} />
+        <CompanyCheck roster={roster} controls={controls} onOpen={(agent) => setOpened(agent.id)} onSkillMatrix={() => onView('skill-matrix')} onReview={onReview} />
       ) : view === 'skill-matrix' ? (
         <SkillMatrix
           agents={agents}

@@ -642,4 +642,11 @@ export const pt: Catalogue = [
   'As regras da verificação não encontram nada a apontar nesta empresa.',
   'Para a matriz de skills',
   'Verificação da empresa',
+  'Avaliar com o Claude',
+  'O Claude lê {company} como um todo e diz onde a empresa falha e o que a torna melhor ou mais barata.',
+  'Nomes, funções, linhas de reporte, modelos, skills, capacidades, estado e custo de {count} agentes',
+  'as constatações da verificação da empresa',
+  'Pedir avaliação',
+  'Parecer do Claude',
+  'Sugestões',
 ]

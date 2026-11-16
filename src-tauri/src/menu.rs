@@ -20,6 +20,7 @@ const SHELL_TEMPLATES: &str = "shell.templates";
 const SHELL_TEAM: &str = "shell.team";
 const SHELL_SKILL_MATRIX: &str = "shell.skill_matrix";
 const SHELL_COMPANY_CHECK: &str = "shell.company_check";
+const SHELL_COMPANY_REVIEW: &str = "shell.company_review";
 const SHELL_ADD_INSTRUCTIONS: &str = "shell.add_instructions";
 const SHELL_COMPOSE: &str = "shell.compose";
 const SHELL_WIZARD: &str = "shell.wizard";
@@ -139,6 +140,7 @@ pub fn build(client: &Client) -> Vec<Menu> {
         into_current(SHELL_TEAM, i18n::t("Team-Übersicht").to_owned()),
         into_current(SHELL_SKILL_MATRIX, i18n::t("Skill-Matrix").to_owned()),
         into_current(SHELL_COMPANY_CHECK, i18n::t("Firmencheck").to_owned()),
+        into_current(SHELL_COMPANY_REVIEW, i18n::t("Mit Claude bewerten …").to_owned()),
         label(i18n::t("In diese Firma laden")),
         into_current(SHELL_MERGE, i18n::t("Vorlage …").to_owned()),
         into_current(SHELL_ADD_AGENTS, i18n::t("Agent aus dem Katalog …").to_owned()),

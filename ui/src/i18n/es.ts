@@ -642,4 +642,11 @@ export const es: Catalogue = [
   'Las reglas de la revisión no encuentran nada que objetar a esta empresa.',
   'A la matriz de skills',
   'Revisión de la empresa',
+  'Evaluar con Claude',
+  'Claude lee {company} en su conjunto y dice dónde falla la empresa y qué la hace mejor o más barata.',
+  'Nombres, funciones, líneas de reporte, modelos, skills, capacidades, estado y coste de {count} agentes',
+  'los hallazgos de la revisión de la empresa',
+  'Pedir evaluación',
+  'Valoración de Claude',
+  'Sugerencias',
 ]

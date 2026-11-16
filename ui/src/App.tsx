@@ -49,11 +49,12 @@ const PANEL_TITLES: Record<Panel, Message> = {
   'company-check': 'Firmencheck',
   'add-instructions': 'Anweisungen laden',
   compose: 'Mit Claude zusammenstellen',
+  'company-review': 'Mit Claude bewerten',
   shortcuts: 'Tastenkürzel',
 }
 
 /// Panels with tables wide enough to need the whole window below the menu bar.
-const FULL_VIEW = ['templates', 'merge', 'add-agents', 'find-agent', 'add-skills', 'wizard', 'team', 'skill-matrix', 'company-check', 'add-instructions', 'compose'] as const satisfies readonly Panel[]
+const FULL_VIEW = ['templates', 'merge', 'add-agents', 'find-agent', 'add-skills', 'wizard', 'team', 'skill-matrix', 'company-check', 'add-instructions', 'compose', 'company-review'] as const satisfies readonly Panel[]
 const isFullView = (panel: Panel | null): panel is (typeof FULL_VIEW)[number] => FULL_VIEW.some((full) => full === panel)
 
 type Loaded ={ snapshot: Snapshot; settings: Settings } | { error: string }
@@ -245,7 +246,7 @@ export default function App() {
           </header>
           <div className="flex min-h-0 flex-1 flex-col gap-4 px-6 py-4">
             <Suspense fallback={<LoaderCircle className="size-4 animate-spin text-muted-foreground" />}>
-              {fullPanel === 'wizard' ? <Wizard snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} onDraft={onDraft} /> : fullPanel === 'team' || fullPanel === 'skill-matrix' || fullPanel === 'company-check' ? <Team snapshot={snapshot} view={fullPanel} onView={openPanel} onDone={closePanel} /> : fullPanel === 'add-instructions' ? <LoadInstructions snapshot={snapshot} onDone={closePanel} /> : fullPanel === 'compose' ? <CompanyAssistant snapshot={snapshot} enabled={settings.assistant === 'claude_code'} /> : fullPanel === 'find-agent' ? <FindAgent snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} /> : <Templates key={fullPanel} mode={fullPanel} snapshot={snapshot} onDone={closePanel} />}
+              {fullPanel === 'wizard' ? <Wizard snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} onDraft={onDraft} /> : fullPanel === 'team' || fullPanel === 'skill-matrix' || fullPanel === 'company-check' ? <Team snapshot={snapshot} view={fullPanel} onView={openPanel} onReview={() => openPanel('company-review')} onDone={closePanel} /> : fullPanel === 'add-instructions' ? <LoadInstructions snapshot={snapshot} onDone={closePanel} /> : fullPanel === 'compose' || fullPanel === 'company-review' ? <CompanyAssistant snapshot={snapshot} enabled={settings.assistant === 'claude_code'} review={fullPanel === 'company-review'} /> : fullPanel === 'find-agent' ? <FindAgent snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} /> : <Templates key={fullPanel} mode={fullPanel} snapshot={snapshot} onDone={closePanel} />}
             </Suspense>
           </div>
         </section>

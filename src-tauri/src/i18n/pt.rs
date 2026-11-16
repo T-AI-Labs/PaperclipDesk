@@ -169,4 +169,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "Descompactando o servidor do Paperclip … {} de {} arquivos",
     "Encontrar um agente para uma tarefa …",
     "Verificação da empresa",
+    "Avaliar com o Claude …",
 ];

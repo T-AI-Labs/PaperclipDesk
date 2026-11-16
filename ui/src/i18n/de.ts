@@ -641,6 +641,13 @@ export const de = [
   'Die Regeln des Checks finden an dieser Firma nichts auszusetzen.',
   'Zur Skill-Matrix',
   'Firmencheck',
+  'Mit Claude bewerten',
+  'Claude liest {company} als Ganzes und sagt, wo die Firma hakt und was sie besser oder günstiger macht.',
+  'Namen, Rollen, Berichtslinien, Modelle, Skills, Fähigkeiten, Status und Kosten von {count} Agenten',
+  'die Befunde des Firmenchecks',
+  'Bewerten lassen',
+  'Urteil von Claude',
+  'Vorschläge',
 ] as const
 
 export type Message = (typeof de)[number]

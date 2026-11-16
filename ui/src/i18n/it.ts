@@ -642,4 +642,11 @@ export const it: Catalogue = [
   'Le regole del controllo non trovano nulla da obiettare a questa azienda.',
   'Alla matrice delle skill',
   'Controllo dell’azienda',
+  'Valuta con Claude',
+  'Claude legge {company} nel suo insieme e dice dove l’azienda si inceppa e cosa la rende migliore o più economica.',
+  'Nomi, ruoli, linee di riporto, modelli, skill, capacità, stato e costi di {count} agenti',
+  'i risultati del controllo dell’azienda',
+  'Fai valutare',
+  'Giudizio di Claude',
+  'Suggerimenti',
 ]

@@ -288,9 +288,16 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   search_skills: () => wait(600).then(() => []),
   assistant_available: () => true,
   ask_assistant: ({ prompt }) =>
-    String(prompt).includes('fit an existing company')
+    String(prompt).includes('fit an existing company') || String(prompt).includes('Review an existing company')
       ? wait(800).then(() =>
           JSON.stringify({
+            verdict: String(prompt).includes('Review an existing company') ? 'A small company that a strong CEO holds together. Research and engineering have no clear hand-over, and the CEO does routine work on the most expensive model.' : undefined,
+            findings: String(prompt).includes('Review an existing company')
+              ? [
+                  { severity: 'warning', title: 'No hand-over from research to engineering', why: 'Nothing says who turns a finding into a task for the engineer.', agents: ['research-lead', 'engineer'] },
+                  { severity: 'hint', title: 'The CEO plans and reports alike', why: 'Reporting could go to a cheaper agent.', agents: ['ceo'] },
+                ]
+              : undefined,
             suggestions: [
               { kind: 'skill', agent: 'research-lead', skill: 'local/planning', on: true, why: 'Research plans its own work.' },
               { kind: 'model', agent: 'ceo', model: 'claude-sonnet-5-5', why: 'The CEO mostly delegates.' },

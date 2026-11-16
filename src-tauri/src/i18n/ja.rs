@@ -169,4 +169,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "Paperclip サーバーを展開中 … {} / {} ファイル",
     "タスクに合うエージェントを探す …",
     "会社チェック",
+    "Claude で評価 …",
 ];

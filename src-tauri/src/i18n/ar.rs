@@ -169,4 +169,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "جارٍ فك ضغط خادم Paperclip … {} من {} ملفات",
     "العثور على وكيل لمهمة …",
     "فحص الشركة",
+    "التقييم مع Claude …",
 ];

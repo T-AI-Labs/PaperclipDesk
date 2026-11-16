@@ -642,4 +642,11 @@ export const en: Catalogue = [
   'The check’s rules find nothing wrong with this company.',
   'To the skill matrix',
   'Company check',
+  'Review with Claude',
+  'Claude reads {company} as a whole and says where the company falls short and what makes it better or cheaper.',
+  'Names, roles, reporting lines, models, skills, capabilities, status and cost of {count} agents',
+  'the findings of the company check',
+  'Have it reviewed',
+  'Claude’s verdict',
+  'Suggestions',
 ]
