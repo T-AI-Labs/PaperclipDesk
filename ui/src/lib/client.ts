@@ -386,6 +386,8 @@ export interface RosterAgent {
   urlKey: string
   title: string | null
   role: string | null
+  /// The id of the agent this one reports to; null at the top.
+  reportsTo: string | null
   status: string
   adapterType: string
   /// Empty for the adapter's default.

@@ -168,4 +168,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "接続からデータが届かなくなりました。",
     "Paperclip サーバーを展開中 … {} / {} ファイル",
     "タスクに合うエージェントを探す …",
+    "会社チェック",
 ];

@@ -13,10 +13,13 @@ import { toast } from '@/lib/notifications'
 import { type Message, t } from '@/i18n'
 import CompanyPicker from './CompanyPicker'
 import NeedsPaperclip from './NeedsPaperclip'
+import CompanyCheck from './CompanyCheck'
 import SkillMatrix from './SkillMatrix'
 import { adapterName } from './agent-models'
 
 const DEFAULT_MODEL = '__default'
+
+export type TeamView = 'team' | 'skill-matrix' | 'company-check'
 
 const STATUS: Record<string, { label: Message; variant: 'default' | 'secondary' | 'outline' | 'destructive' }> = {
   active: { label: 'Aktiv', variant: 'default' },
@@ -135,7 +138,7 @@ function AgentDetails({ agent, onOpenInPaperclip }: { agent: RosterAgent; onOpen
 }
 
 /// Every agent of the company in front at a glance, read through Paperclip's page: as a list with the model changeable in place, or as a matrix of its skills.
-export default function Team({ snapshot, view, onView, onDone }: { snapshot: Snapshot; view: 'team' | 'skill-matrix'; onView: (view: 'team' | 'skill-matrix') => void; onDone: () => void }) {
+export default function Team({ snapshot, view, onView, onDone }: { snapshot: Snapshot; view: TeamView; onView: (view: TeamView) => void; onDone: () => void }) {
   const company = snapshot.companies.find((known) => known.current)?.id ?? null
   const [roster, setRoster] = useState<Roster | null>(null)
   const [failed, setFailed] = useState<{ company: string | null; text: string } | null>(null)
@@ -260,9 +263,10 @@ export default function Team({ snapshot, view, onView, onDone }: { snapshot: Sna
   // Outside the table too: a company without agents has none, and the way back to another company must stay.
   const controls = company && (
     <>
-      <ToggleGroup type="single" variant="outline" size="sm" value={view} onValueChange={(next) => (next === 'team' || next === 'skill-matrix') && onView(next)}>
+      <ToggleGroup type="single" variant="outline" size="sm" value={view} onValueChange={(next) => (next === 'team' || next === 'skill-matrix' || next === 'company-check') && onView(next)}>
         <ToggleGroupItem value="team">{t('Liste')}</ToggleGroupItem>
         <ToggleGroupItem value="skill-matrix">{t('Skill-Matrix')}</ToggleGroupItem>
+        <ToggleGroupItem value="company-check">{t('Firmencheck')}</ToggleGroupItem>
       </ToggleGroup>
       <CompanyPicker companies={snapshot.companies} />
       <Button
@@ -299,6 +303,8 @@ export default function Team({ snapshot, view, onView, onDone }: { snapshot: Sna
           <div className="flex justify-end gap-2">{controls}</div>
           <p className="text-sm text-muted-foreground">{t('Diese Firma hat noch keine Agenten.')}</p>
         </>
+      ) : view === 'company-check' && roster ? (
+        <CompanyCheck roster={roster} controls={controls} onOpen={(agent) => setOpened(agent.id)} onSkillMatrix={() => onView('skill-matrix')} />
       ) : view === 'skill-matrix' ? (
         <SkillMatrix
           agents={agents}

@@ -168,4 +168,5 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "连接不再传输任何数据。",
     "正在解压 Paperclip 服务器 … {} / {} 个文件",
     "为任务查找代理 …",
+    "公司检查",
 ];

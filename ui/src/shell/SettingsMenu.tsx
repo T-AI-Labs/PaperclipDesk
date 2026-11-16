@@ -22,7 +22,7 @@ import { ACCENTS, type ColorScheme, THEMES, type ThemePreset } from '@/lib/theme
 import { cn } from '@/lib/utils'
 import { LANGUAGES, t } from '@/i18n'
 
-export type Panel = 'server' | 'remotes' | 'updates' | 'templates' | 'merge' | 'add-agents' | 'find-agent' | 'add-skills' | 'wizard' | 'team' | 'skill-matrix' | 'add-instructions' | 'compose' | 'shortcuts'
+export type Panel = 'server' | 'remotes' | 'updates' | 'templates' | 'merge' | 'add-agents' | 'find-agent' | 'add-skills' | 'wizard' | 'team' | 'skill-matrix' | 'company-check' | 'add-instructions' | 'compose' | 'shortcuts'
 
 interface Props extends PageProps {
   zoomPercent: number

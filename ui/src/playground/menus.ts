@@ -38,6 +38,7 @@ const current: MenuVariant = {
       { kind: 'label', label: text('Firma im Blick') },
       item('shell.team', text('Team-Übersicht'), inFront !== undefined),
       item('shell.skill_matrix', text('Skill-Matrix'), inFront !== undefined),
+      item('shell.company_check', text('Firmencheck'), inFront !== undefined),
       { kind: 'label', label: text('In diese Firma laden') },
       item('shell.merge', text('Vorlage …'), inFront !== undefined),
       item('shell.add_agents', text('Agent aus dem Katalog …'), inFront !== undefined),
