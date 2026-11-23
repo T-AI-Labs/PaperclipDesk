@@ -99,7 +99,7 @@ The company wizard ("Desk" -> "Neue Firma …") fills the shell window under the
     - expect: Name, description, '2 Agenten · 0 Skills' (no 'aus …' suffix) and button 'Prüfen'; no 'Weiter' button
   5. Click 'Prüfen'
     - expect: Within a few seconds: 'Paperclip kann die Firma so anlegen: 2 Agenten, 0 Skills.'
-    - expect: Section 'KI der Agenten' lists both agents with default 'Claude Code' / 'Claude Sonnet 5'
+    - expect: Section 'KI der Agenten' lists both agents with default 'Claude Code' / 'Claude Opus 5.5'
     - expect: Button 'Firma anlegen' is enabled; the 'Prüfen' button is gone
   6. Click 'Firma anlegen'
     - expect: Wizard closes within a few seconds; toast 'Firma „<unique>“ angelegt.' (also in the bell)
