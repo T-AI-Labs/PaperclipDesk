@@ -156,7 +156,6 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "API キー",
     "リビジョン",
     "Desk",
-    "会社を作る",
     "会社の概要",
     "チーム概要",
     "この会社に読み込む",

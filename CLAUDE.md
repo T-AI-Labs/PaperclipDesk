@@ -23,8 +23,8 @@ stays the one place where companies, agents and tasks live; other tools connect 
 
 Several remotes can be open at once, next to the one local server. One connection is in front; the others stay open
 with their webviews hidden; the connection chip at the right of the menu bar switches between them. The shell draws the
-menu bar: at the left the menus, Paperclip's pages and the app's own in Desk, and pinned entries for the team overview and the skill matrix; the connection, the bell and the gear at the
-right. No menu switches companies: Paperclip has its own switcher, and the app's pages that work on one company name it at their top. While Paperclip is the main view, the shell is only that bar and the connection in front fills the window below
+menu bar: at the left the menus, the companies to switch between in Firma, Paperclip's pages and the app's own in Desk; the connection, the bell and the gear at the
+right. The menu Firma switches companies like Paperclip's own switcher, and the app's pages that work on one company name it at their top. While Paperclip is the main view, the shell is only that bar and the connection in front fills the window below
 it; while a menu or a panel is open, the shell lies over Paperclip, see-through wherever it draws nothing. For the app's own pages the shell fills the
 window. The host owns all state, the entries of the menu bar included. It sends the shell a snapshot whenever something
 changes, and the shell renders what the snapshot says.

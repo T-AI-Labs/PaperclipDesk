@@ -122,7 +122,6 @@ function snapshot(): Snapshot {
     currentProfileId: state.connected ? 'local_embedded' : null,
     openConnections: state.connected ? [{ key: 'local', profileId: 'local_embedded', name: 'Lokal', local: true, front: true }] : [],
     menu: variant.menus(context),
-    menuPins: variant.pins(context),
     companies: context.companies,
     connectionMenu: variant.connection(context),
     zoomPercent: state.zoom,

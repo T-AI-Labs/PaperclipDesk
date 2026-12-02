@@ -156,7 +156,6 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "API 密钥",
     "修订版本",
     "Desk",
-    "创建公司",
     "公司概览",
     "团队概览",
     "载入此公司",

@@ -156,7 +156,6 @@ pub const CATALOG: [&str; super::de::MESSAGES.len()] = [
     "Clés d'API",
     "Révisions",
     "Desk",
-    "Créer une entreprise",
     "L’entreprise en un coup d’œil",
     "Vue de l’équipe",
     "Charger dans cette entreprise",

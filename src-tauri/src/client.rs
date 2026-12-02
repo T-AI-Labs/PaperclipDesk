@@ -162,8 +162,6 @@ pub struct Snapshot {
     current_profile_id: Option<String>,
     open_connections: Vec<OpenConnection>,
     menu: Vec<crate::menu::Menu>,
-    /// One-click entries right of the menus.
-    menu_pins: Vec<crate::menu::Pin>,
     /// The companies of the Paperclip in front, for the pages of the app that work on one of them.
     companies: Vec<crate::menu::CompanyChoice>,
     /// What the connection chip at the right of the menu bar offers.
@@ -380,7 +378,6 @@ impl Client {
     pub fn snapshot(&self) -> Snapshot {
         let menu = crate::menu::build(self);
         let connection_menu = crate::menu::connection_entries(self);
-        let menu_pins = crate::menu::pins(self);
         let companies = crate::menu::company_choices(self);
         let paperclip_path = self.paperclip_webview().filter(|_| self.settings.lock().unwrap().show_address_bar).and_then(|webview| webview.url().ok()).map(|address| address[url::Position::BeforePath..].to_owned());
         let launcher = self.launcher.lock().unwrap();
@@ -413,7 +410,6 @@ impl Client {
                 })
                 .collect(),
             menu,
-            menu_pins,
             companies,
             connection_menu,
             zoom_percent: self.zoom_percent(),

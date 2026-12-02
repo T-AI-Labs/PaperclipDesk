@@ -221,7 +221,6 @@ export default function App() {
       {snapshot.menuBarShown && (
         <MenuBar
           menus={snapshot.menu}
-          pins={snapshot.menuPins}
           companies={snapshot.companies}
           connectionMenu={snapshot.connectionMenu}
           connectionName={snapshot.currentConnectionName}

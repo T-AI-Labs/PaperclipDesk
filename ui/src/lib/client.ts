@@ -73,12 +73,6 @@ export interface Menu {
   entries: MenuEntry[]
 }
 
-export interface MenuPin {
-  id: string
-  label: string
-  enabled: boolean
-}
-
 export interface CompanyChoice {
   id: string
   name: string
@@ -112,8 +106,6 @@ export interface Snapshot {
   openConnections: OpenConnection[]
   /// The menus at the left of the menu bar, about the Paperclip in front.
   menu: Menu[]
-  /// One-click entries right of the menus.
-  menuPins: MenuPin[]
   /// The companies of the Paperclip in front, for the pages of the app that work on one of them.
   companies: CompanyChoice[]
   /// What the connection chip at the right of the menu bar offers.
