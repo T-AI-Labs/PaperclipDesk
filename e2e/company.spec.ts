@@ -19,7 +19,8 @@ const agentsOf = async (paperclip: Page, company: string) => (await api<Agent[]>
 
 // Every company of the template has the same agents, so a page still showing the one before would look right.
 async function openTeam(shell: Page, company: Company, view: 'Team' | 'Skill-Matrix') {
-  await shell.getByRole('button', { name: view, exact: true }).click()
+  await shell.getByRole('menuitem', { name: 'Desk' }).click()
+  await shell.getByRole('menuitem', { name: view === 'Team' ? 'Team-Übersicht' : 'Skill-Matrix', exact: true }).click()
   await expect(shell.getByRole('combobox', { name: 'Firma' })).toHaveText(company.name)
 }
 
