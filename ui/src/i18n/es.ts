@@ -362,7 +362,7 @@ export const es: Catalogue = [
   'Sustituye a los {count} agentes del borrador.',
   'Desactivado',
   'Suscripción de Claude mediante Claude Code',
-  'Claude Code no está instalado.',
+  '{name} no está instalado.',
   'Ayuda en los asistentes con preguntas y propuestas. La app da a la IA tu descripción, tus respuestas y el catálogo de plantillas y, al componer o evaluar, también lo que te muestra de la empresa antes de enviar.',
   'Nueva empresa',
   'Cerrar',
@@ -664,4 +664,8 @@ export const es: Catalogue = [
   'En el plan gratuito, Google puede usar lo que envías para mejorar sus productos; al componer y evaluar, eso incluye las instrucciones de tus agentes.',
   'De dónde vienen las respuestas',
   'Falta la clave',
+  'Suscripción de ChatGPT o cuenta de OpenAI mediante la CLI de Codex',
+  'Cuenta de Google mediante la CLI de Gemini',
+  'Cuenta para tu suscripción de ChatGPT o tu saldo de OpenAI.',
+  'Una cuenta de Google incluye una cuota gratuita.',
 ]

@@ -361,7 +361,7 @@ export const de = [
   'Ersetzt die {count} Agenten im Entwurf.',
   'Aus',
   'Claude-Abo über Claude Code',
-  'Claude Code ist nicht installiert.',
+  '{name} ist nicht installiert.',
   'Hilft in den Assistenten mit Fragen und Vorschlägen. Die App gibt der KI deine Beschreibung, deine Antworten und den Vorlagenkatalog, beim Zusammenstellen und Bewerten auch, was sie dir vor dem Senden aus der Firma zeigt.',
   'Neue Firma',
   'Schließen',
@@ -663,6 +663,10 @@ export const de = [
   'Im kostenlosen Tarif darf Google nutzen, was du sendest, um seine Produkte zu verbessern; beim Zusammenstellen und Bewerten gehören die Anweisungen deiner Agenten dazu.',
   'Woher die Antworten kommen',
   'Schlüssel fehlt',
+  'ChatGPT-Abo oder OpenAI-Konto über die Codex CLI',
+  'Google-Konto über die Gemini CLI',
+  'Zählt gegen dein ChatGPT-Abo oder dein OpenAI-Guthaben.',
+  'Mit einem Google-Konto gibt es ein kostenloses Kontingent.',
 ] as const
 
 export type Message = (typeof de)[number]

@@ -362,7 +362,7 @@ export const zh: Catalogue = [
   '将替换草稿中的 {count} 个代理。',
   '关闭',
   '通过 Claude Code 使用 Claude 订阅',
-  '未安装 Claude Code。',
+  '未安装 {name}。',
   '在向导中通过提问和建议提供帮助。应用会向 AI 提供你的描述、回答和模板目录,编排或评估时还会提供发送前向你展示的公司内容。',
   '新公司',
   '关闭',
@@ -664,4 +664,8 @@ export const zh: Catalogue = [
   '在免费层级中,Google 可能会使用你发送的内容来改进其产品;编排和评估时,这包括你的代理的指令。',
   '答案来源',
   '缺少密钥',
+  '通过 Codex CLI 使用 ChatGPT 订阅或 OpenAI 账户',
+  '通过 Gemini CLI 使用 Google 账户',
+  '计入你的 ChatGPT 订阅或 OpenAI 额度。',
+  'Google 账户附带免费配额。',
 ]

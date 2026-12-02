@@ -362,7 +362,7 @@ export const en: Catalogue = [
   'Replaces the {count} agents in the draft.',
   'Off',
   'Claude subscription through Claude Code',
-  'Claude Code is not installed.',
+  '{name} is not installed.',
   'Helps in the assistants with questions and proposals. The app gives the AI your description, your answers and the template catalog, and when composing or reviewing also what it shows you from the company before sending.',
   'New company',
   'Close',
@@ -664,4 +664,8 @@ export const en: Catalogue = [
   'On the free tier Google may use what you send to improve its products; when composing and reviewing, that includes your agents’ instructions.',
   'Where the answers come from',
   'Key missing',
+  'ChatGPT subscription or OpenAI account through the Codex CLI',
+  'Google account through the Gemini CLI',
+  'Counts against your ChatGPT subscription or OpenAI credit.',
+  'A Google account comes with a free quota.',
 ]
