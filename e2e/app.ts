@@ -243,7 +243,7 @@ export const TEMPLATE_AGENTS = 9
 /// Creates a company from PaperclipDesk's own template on the template page and answers with its id once Paperclip has all its agents.
 export async function createCompany(app: App, paperclip: Page, name: string) {
   const { shell } = app
-  await shell.getByRole('menuitem', { name: 'Desk' }).click()
+  await shell.getByRole('menuitem', { name: 'Firma', exact: true }).click()
   await shell.getByRole('menuitem', { name: 'Neue Firma aus Vorlage …' }).click()
   await shell.getByPlaceholder('Vorlage, Agent oder Skill suchen …').fill('AI Review Studio')
   await shell.getByText('AI Review Studio', { exact: true }).click()

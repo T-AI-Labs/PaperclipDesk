@@ -38,7 +38,7 @@ test('compares agents side by side with their instructions', async ({ company, s
 
 test("takes an agent from the comparison into the wizard's draft", async ({ paperclip, shell }) => {
   void paperclip
-  await shell.getByRole('menuitem', { name: 'Desk' }).click()
+  await shell.getByRole('menuitem', { name: 'Firma', exact: true }).click()
   await shell.getByRole('menuitem', { name: 'Neue Firma …', exact: true }).click()
   await shell.getByLabel('Name der neuen Firma').fill(`Finder ${Date.now()}`)
   await shell.getByRole('button', { name: 'Weiter', exact: true }).click()

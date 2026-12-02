@@ -6,7 +6,7 @@ import { api, expect, test } from './app'
 const companiesNamed = async (paperclip: Page, name: string) => (await api<{ id: string; name: string; description?: string }[]>(paperclip, '/api/companies')).filter((company) => company.name === name)
 
 async function openWizard(shell: Page, name: string) {
-  await shell.getByRole('menuitem', { name: 'Desk' }).click()
+  await shell.getByRole('menuitem', { name: 'Firma', exact: true }).click()
   await shell.getByRole('menuitem', { name: 'Neue Firma …', exact: true }).click()
   await shell.getByLabel('Name der neuen Firma').fill(name)
 }
@@ -98,7 +98,7 @@ test('closing the wizard asks before it discards the draft, and creates nothing'
   await expect(shell.getByLabel('Name der neuen Firma')).toBeHidden()
   expect(await companiesNamed(paperclip, name)).toHaveLength(0)
 
-  await shell.getByRole('menuitem', { name: 'Desk' }).click()
+  await shell.getByRole('menuitem', { name: 'Firma', exact: true }).click()
   await shell.getByRole('menuitem', { name: 'Neue Firma …', exact: true }).click()
   await expect(shell.getByLabel('Name der neuen Firma')).toHaveValue('')
   // An empty draft has nothing to lose, so it closes without asking.
