@@ -6,16 +6,28 @@ use tauri::Manager;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult};
 
 use crate::client::{Client, LauncherPage, LauncherView};
-use crate::companies;
+use crate::{companies, github};
 use crate::connection::types::LOCAL_PROFILE_ID;
 
 const RECENT_PREFIX: &str = "connection.recent.";
 const OPEN_PREFIX: &str = "connection.open.";
 const PAGE_PREFIX: &str = "paperclip.page.";
+/// Switches to a company; no menu names it any more, the pages of the app that work on one company do.
 const COMPANY_PREFIX: &str = "company.";
 /// Entries with these ids open a panel of the shell; the shell handles them itself and never hands them to `handle`.
 const SHELL_CONNECTIONS: &str = "shell.connections";
 const SHELL_TEMPLATES: &str = "shell.templates";
+const SHELL_TEAM: &str = "shell.team";
+const SHELL_SKILL_MATRIX: &str = "shell.skill_matrix";
+const SHELL_COMPANY_CHECK: &str = "shell.company_check";
+const SHELL_COMPANY_REVIEW: &str = "shell.company_review";
+const SHELL_ADD_INSTRUCTIONS: &str = "shell.add_instructions";
+const SHELL_COMPOSE: &str = "shell.compose";
+const SHELL_WIZARD: &str = "shell.wizard";
+const SHELL_MERGE: &str = "shell.merge";
+const SHELL_ADD_AGENTS: &str = "shell.add_agents";
+const SHELL_FIND_AGENT: &str = "shell.find_agent";
+const SHELL_ADD_SKILLS: &str = "shell.add_skills";
 pub const RECENT_CONNECTIONS: usize = 5;
 const ZOOM_STEP: f64 = 0.1;
 const DOCS_URL: &str = "https://docs.paperclip.ing/";
@@ -23,18 +35,26 @@ const REPOSITORY_URL: &str = "https://github.com/T-AI-Labs/PaperclipDesk";
 /// Written by `npm run licenses` and shipped as a resource next to the app.
 const LICENSES_FILE: &str = "THIRD_PARTY_LICENSES.txt";
 
-/// The project's own pages and the template pages the shell points to. They are built here, so the window never hands the app a URL to open.
+/// The project's own pages and the template sites the shell points to. They are built here, so the window never hands the app a URL to open.
 #[derive(Deserialize, Clone)]
 #[serde(rename_all = "snake_case")]
 pub enum ProjectLink {
     Repository,
     ReportIssue,
+    /// A template's page on clipmart.ai, by its slug.
+    ClipmartTemplate(String),
+    /// Where the user makes a token for the template search.
+    GithubTokens,
     /// A template's folder in Paperclip's catalog.
     Template(String),
     /// The GitHub repository a template was generated from, as owner/name.
     TemplateSource(String),
+    /// GitHub's own search for company packages, with the words of the template search.
+    GithubSearch(String),
     /// What changed in a version of the Paperclip server, before the user installs it.
     ServerRelease(String),
+    /// Where the user makes a key for a provider of the AI assistant, by its id.
+    AssistantKey(String),
 }
 
 /// A GitHub repository as owner/name, with nothing in it that leaves the repository's page.
@@ -54,9 +74,14 @@ pub fn open_project_link(client: &Client, link: ProjectLink) -> Result<(), Strin
             let versions = format!("\n\n---\nPaperclipDesk {}, Paperclip server {}", env!("CARGO_PKG_VERSION"), client.local_server_version().as_deref().unwrap_or("–"));
             tauri::Url::parse_with_params(&format!("{REPOSITORY_URL}/issues/new"), [("body", versions)]).map_err(|e| e.to_string())?.into()
         }
+        ProjectLink::ClipmartTemplate(slug) if !slug.is_empty() && slug.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') => format!("https://www.clipmart.ai/templates/{slug}"),
+        ProjectLink::ClipmartTemplate(_) => return Err(i18n::t("Diese Vorlage gibt es nicht.").to_owned()),
+        ProjectLink::GithubTokens => "https://github.com/settings/personal-access-tokens/new".to_owned(),
         ProjectLink::Template(template) => companies::template_url(&template)?,
         ProjectLink::TemplateSource(repository) => github_repository(&repository)?,
+        ProjectLink::GithubSearch(words) => github::search_page(&words),
         ProjectLink::ServerRelease(version) if crate::server_package::is_version(&version) => format!("https://github.com/paperclipai/paperclip/releases/tag/v{version}"),
+        ProjectLink::AssistantKey(source) => crate::assistant::key_url(&source)?,
         ProjectLink::ServerRelease(version) => return Err(i18n::f("Die Server-Version {} ist nicht verfügbar.", &[&version])),
     };
     tauri_plugin_opener::open_url(url, None::<&str>).map_err(|e| e.to_string())
@@ -100,6 +125,7 @@ pub fn build(client: &Client) -> Vec<Menu> {
 
     let known = client.known_companies();
     let current = known.as_ref().and_then(|known| known.current_company());
+    let into_current = |id: &str, label: String| Entry::Item { id: id.to_owned(), label, enabled: current.is_some(), checked: None };
     let mut company = match known.as_ref().and_then(|known| known.companies.as_ref()).filter(|companies| !companies.is_empty()) {
         Some(companies) => companies.iter().map(|company| check(format!("{COMPANY_PREFIX}{}", company.id), company.name.clone(), Some(company) == current)).chain([Entry::Separator]).collect(),
         None => vec![],
@@ -109,11 +135,59 @@ pub fn build(client: &Client) -> Vec<Menu> {
         page("companies", i18n::t("Firmen verwalten …")),
         page("company/settings", i18n::t("Firmeneinstellungen")),
         Entry::Separator,
-        // Works before a connection is open: the catalog is in the app, and the shell starts the local server once it needs one.
+        // Both work before a connection is open: the catalog is in the app, and the shell starts the local server once it needs one.
+        item(SHELL_WIZARD, i18n::t("Neue Firma …")),
         item(SHELL_TEMPLATES, i18n::t("Neue Firma aus Vorlage …")),
     ]);
 
-    let new = vec![action("paperclip.new_issue".into(), i18n::t("Neue Aufgabe …")), page("agents/new", i18n::t("Neuer Agent …")), Entry::Separator, action("paperclip.search".into(), i18n::t("Suchen …"))];
+    let new = vec![
+        action("paperclip.new_issue".into(), i18n::t("Neue Aufgabe …")),
+        page("agents/new", i18n::t("Neuer Agent …")),
+        Entry::Separator,
+        action("paperclip.search".into(), i18n::t("Suchen …")),
+    ];
+
+    // The app's own pages; Paperclip's menus around them lead to Paperclip's.
+    let desk = vec![
+        label(i18n::t("Firma im Blick")),
+        into_current(SHELL_TEAM, i18n::t("Team-Übersicht").to_owned()),
+        into_current(SHELL_SKILL_MATRIX, i18n::t("Skill-Matrix").to_owned()),
+        into_current(SHELL_COMPANY_CHECK, i18n::t("Firmencheck").to_owned()),
+        into_current(SHELL_COMPANY_REVIEW, i18n::t("Mit KI bewerten …").to_owned()),
+        label(i18n::t("In diese Firma laden")),
+        into_current(SHELL_MERGE, i18n::t("Vorlage …").to_owned()),
+        into_current(SHELL_ADD_AGENTS, i18n::t("Agent aus dem Katalog …").to_owned()),
+        into_current(SHELL_FIND_AGENT, i18n::t("Agent für eine Aufgabe finden …").to_owned()),
+        into_current(SHELL_ADD_SKILLS, i18n::t("Skills hinzufügen …").to_owned()),
+        into_current(SHELL_ADD_INSTRUCTIONS, i18n::t("Anweisungen …").to_owned()),
+        into_current(SHELL_COMPOSE, i18n::t("Mit KI zusammenstellen …").to_owned()),
+    ];
+
+    // Paperclip's page of an agent links only some of its sections, its instructions not at all.
+    let agent = |agent: &companies::Agent| {
+        let section = |section: &str, label: &str| page(&format!("agents/{}/{section}", agent.url_key), label);
+        Entry::Submenu {
+            label: agent.name.clone(),
+            entries: vec![
+                section("overview", i18n::t("Übersicht")),
+                section("instructions", i18n::t("Anweisungen")),
+                section("skills", i18n::t("Skills")),
+                Entry::Separator,
+                section("runtime", i18n::t("Laufzeit")),
+                section("secrets", i18n::t("Secrets")),
+                section("tools", i18n::t("Werkzeuge")),
+                section("channels", i18n::t("Kanäle")),
+                Entry::Separator,
+                section("permissions", i18n::t("Rechte")),
+                section("api-keys", i18n::t("API-Schlüssel")),
+                section("revisions", i18n::t("Versionen")),
+            ],
+        }
+    };
+    let agents = match known.as_ref().map(|known| &known.agents).filter(|agents| !agents.is_empty()) {
+        Some(agents) => Entry::Submenu { label: i18n::t("Agenten").to_owned(), entries: [page("agents", i18n::t("Alle Agenten")), Entry::Separator].into_iter().chain(agents.iter().map(agent)).collect() },
+        None => page("agents", i18n::t("Agenten")),
+    };
 
     let go = vec![
         label(i18n::t("Arbeit")),
@@ -123,7 +197,7 @@ pub fn build(client: &Client) -> Vec<Menu> {
         // Paperclip links its goals only behind an experimental setting; the page itself works without it.
         page("goals", i18n::t("Ziele")),
         label(i18n::t("Team")),
-        page("agents", i18n::t("Agenten")),
+        agents,
         page("approvals", i18n::t("Genehmigungen")),
         page("costs", i18n::t("Kosten")),
     ];
@@ -142,7 +216,21 @@ pub fn build(client: &Client) -> Vec<Menu> {
         item("help.about", i18n::t("Über PaperclipDesk")),
     ];
 
-    [(i18n::t("Firma"), company), (i18n::t("Neu"), new), (i18n::t("Gehe zu"), go), (i18n::t("Hilfe"), help)].into_iter().map(|(label, entries)| Menu { label: label.to_owned(), entries }).collect()
+    [(i18n::t("Firma"), company), (i18n::t("Neu"), new), (i18n::t("Gehe zu"), go), (i18n::t("Desk"), desk), (i18n::t("Hilfe"), help)].into_iter().map(|(label, entries)| Menu { label: label.to_owned(), entries }).collect()
+}
+
+/// A company of the Paperclip in front; its id goes after `company.` to switch to it.
+#[derive(Serialize, Clone, Debug)]
+pub struct CompanyChoice {
+    id: String,
+    name: String,
+    current: bool,
+}
+
+pub fn company_choices(client: &Client) -> Vec<CompanyChoice> {
+    let Some(known) = client.known_companies() else { return vec![] };
+    let current = known.current_company().map(|company| company.id.clone());
+    known.companies.into_iter().flatten().map(|company| CompanyChoice { current: current.as_ref() == Some(&company.id), id: company.id, name: company.name }).collect()
 }
 
 /// The places to connect to, the open ones ticked: an entry opens its connection or brings it to the front. Editing and managing below.

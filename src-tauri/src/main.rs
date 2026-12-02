@@ -1,9 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod alerts;
+mod assistant;
 mod client;
 mod companies;
 mod connection;
+mod credentials;
+mod github;
 mod i18n;
 mod instance;
 mod logs;
@@ -124,14 +127,45 @@ async fn import_company_template(
 ) -> Result<(), String> {
     let client = Arc::clone(&client);
     tauri::async_runtime::spawn_blocking(move || {
-        if !github_cli.is_empty() {
-            let token = companies::github_cli_token().ok_or_else(|| i18n::t("Die GitHub CLI hat kein Token geliefert. Melde dich mit „gh auth login“ an.").to_owned())?;
-            secrets.extend(github_cli.into_iter().map(|key| (key, token.clone())));
-        }
+        fill_from_github_cli(&mut secrets, github_cli)?;
         client.import_template(&source, name.as_deref(), &secrets, &adapters)
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+fn fill_from_github_cli(secrets: &mut HashMap<String, String>, keys: Vec<String>) -> Result<(), String> {
+    if !keys.is_empty() {
+        let token = companies::github_cli_token().ok_or_else(|| i18n::t("Die GitHub CLI hat kein Token geliefert. Melde dich mit „gh auth login“ an.").to_owned())?;
+        secrets.extend(keys.into_iter().map(|key| (key, token.clone())));
+    }
+    Ok(())
+}
+
+/// Imports agents or skills of a package into a company that exists; `github_cli` as for a new company.
+#[tauri::command]
+async fn add_to_company(
+    client: Shared<'_>,
+    source: companies::TemplateSource,
+    addition: companies::Addition,
+    mut secrets: HashMap<String, String>,
+    github_cli: Vec<String>,
+    adapters: HashMap<String, companies::AdapterOverride>,
+) -> Result<(), String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || {
+        fill_from_github_cli(&mut secrets, github_cli)?;
+        client.add_to_company(&source, &addition, &secrets, &adapters)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// The company Paperclip shows with its agents, for adding to it; `None` while it shows none.
+#[tauri::command]
+async fn company_in_front(client: Shared<'_>) -> Result<Option<companies::Team>, String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.company_in_front()).await.map_err(|e| e.to_string())?
 }
 
 /// Whether the GitHub CLI is installed and signed in, so a template's GitHub token can come from it.
@@ -140,10 +174,98 @@ async fn github_cli_signed_in() -> bool {
     tauri::async_runtime::spawn_blocking(|| companies::github_cli_token().is_some()).await.unwrap_or(false)
 }
 
+/// The agents of the company in front for the team overview; `None` while Paperclip shows no company.
+#[tauri::command]
+async fn team_overview(client: Shared<'_>) -> Result<Option<companies::Roster>, String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.team_overview()).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn agent_instruction_file(client: Shared<'_>, agent: String, path: String) -> Result<String, String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.agent_instruction_file(&agent, &path)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn set_agent_model(client: Shared<'_>, agent: String, model: String) -> Result<(), String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.set_agent_model(&agent, &model)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn set_agent_instruction_file(client: Shared<'_>, agent: String, path: String, content: String) -> Result<(), String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.set_agent_instruction_file(&agent, &path, &content)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn set_agent_capabilities(client: Shared<'_>, agent: String, capabilities: String) -> Result<(), String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.set_agent_capabilities(&agent, &capabilities)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn set_agent_skill(client: Shared<'_>, agent: String, skill: String, on: bool) -> Result<Vec<String>, String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.set_agent_skill(&agent, &skill, on)).await.map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 async fn adapter_options(client: Shared<'_>) -> Result<Vec<companies::AdapterOption>, String> {
     let client = Arc::clone(&client);
     tauri::async_runtime::spawn_blocking(move || client.adapter_options()).await.map_err(|e| e.to_string())?
+}
+
+/// A company package the user picks: a `.zip`, e.g. downloaded from Clipmart, or a folder. `None` when the user cancelled.
+#[tauri::command]
+async fn read_company_package(client: Shared<'_>, archive: bool) -> Result<Option<serde_json::Map<String, serde_json::Value>>, String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || {
+        let dialog = client.handle().dialog().file();
+        let dialog = match client.window() {
+            Some(window) => dialog.set_parent(&window),
+            None => dialog,
+        };
+        if !archive {
+            let Some(folder) = dialog.blocking_pick_folder() else { return Ok(None) };
+            return companies::read_package(&folder.into_path().map_err(|e| e.to_string())?).map(Some);
+        }
+        let Some(file) = dialog.add_filter("ZIP", &["zip"]).blocking_pick_file() else { return Ok(None) };
+        let unpacked = std::env::temp_dir().join(format!("PaperclipDesk-package-{}", uuid::Uuid::new_v4()));
+        let read = server_package::unpack(&file.into_path().map_err(|e| e.to_string())?, &unpacked)
+            .map_err(|e| i18n::f("Die ZIP-Datei ließ sich nicht entpacken: {}", &[&e]))
+            .and_then(|()| companies::read_package(&unpacked));
+        let _ = std::fs::remove_dir_all(&unpacked);
+        read.map(Some)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn preview_company_template(client: Shared<'_>, source: companies::TemplateSource) -> Result<companies::Preview, String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.preview_template(&source)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn company_template_files(client: Shared<'_>, source: companies::TemplateSource) -> Result<serde_json::Map<String, serde_json::Value>, String> {
+    let client = Arc::clone(&client);
+    tauri::async_runtime::spawn_blocking(move || client.template_files(&source)).await.map_err(|e| e.to_string())?
+}
+
+/// Files of a collection of agents and skills on GitHub, each checked against the checksum the shell names for it.
+#[tauri::command]
+async fn github_files(repository: String, commit: String, files: Vec<github::PinnedFile>) -> Result<serde_json::Map<String, serde_json::Value>, String> {
+    tauri::async_runtime::spawn_blocking(move || github::pinned_files(&repository, &commit, &files)).await.map_err(|e| e.to_string())?
+}
+
+/// The head of a collection's default branch, for one the wizard reads live instead of from the snapshot.
+#[tauri::command]
+async fn github_branch(client: Shared<'_>, repository: String) -> Result<github::Branch, String> {
+    let user_data = client.paths.user_data.clone();
+    tauri::async_runtime::spawn_blocking(move || github::branch(&repository, github::access(&user_data).map(|(token, _)| token).as_deref())).await.map_err(|e| e.to_string())?
 }
 
 /// The inbox of the company in front for the bell; `None` while no company is open.
@@ -157,6 +279,69 @@ async fn company_attention(client: Shared<'_>) -> Result<Option<companies::Atten
 async fn open_paperclip_path(client: Shared<'_>, path: String) -> Result<(), String> {
     let client = Arc::clone(&client);
     tauri::async_runtime::spawn_blocking(move || client.open_paperclip_path(&path)).await.map_err(|e| e.to_string())?
+}
+
+/// The sources the assistant can ask, with their models and whether each is ready: Claude Code installed or the key stored.
+#[tauri::command]
+async fn assistant_sources(client: Shared<'_>) -> Result<Vec<assistant::SourceInfo>, String> {
+    let user_data = client.paths.user_data.clone();
+    tauri::async_runtime::spawn_blocking(move || assistant::sources(&user_data)).await.map_err(|e| e.to_string())
+}
+
+/// Stores the API key of a provider in the Windows credential store, or removes it when `key` is empty.
+#[tauri::command]
+async fn set_assistant_key(client: Shared<'_>, source: String, key: String) -> Result<(), String> {
+    assistant::set_key(&client.paths.user_data, &source, &key)
+}
+
+/// Asks the assistant the user turned on; the shell writes the prompt and reads the JSON in the answer.
+#[tauri::command]
+async fn ask_assistant(client: Shared<'_>, prompt: String) -> Result<String, String> {
+    let (source, model) = {
+        let settings = client.settings.lock().unwrap();
+        (settings.assistant.clone(), settings.assistant_model.clone())
+    };
+    if source == assistant::OFF {
+        return Err(i18n::t("Der KI-Assistent ist in den Einstellungen ausgeschaltet.").to_owned());
+    }
+    let user_data = client.paths.user_data.clone();
+    tauri::async_runtime::spawn_blocking(move || assistant::ask(&user_data, &source, &model, &prompt)).await.map_err(|e| e.to_string())?
+}
+
+/// Searches GitHub for company packages beyond the catalog, with the token the user stored or that of the GitHub CLI.
+#[tauri::command]
+async fn search_templates(client: Shared<'_>, query: String) -> Result<Vec<github::Found>, String> {
+    let user_data = client.paths.user_data.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (token, _) = github::access(&user_data).ok_or_else(|| i18n::t("Für die Suche auf GitHub braucht es ein Token.").to_owned())?;
+        github::search(&token, &query)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Searches GitHub for repositories with skills, with the same token as the search for company packages.
+#[tauri::command]
+async fn search_skills(client: Shared<'_>, query: String) -> Result<Vec<github::FoundSkills>, String> {
+    let user_data = client.paths.user_data.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (token, _) = github::access(&user_data).ok_or_else(|| i18n::t("Für die Suche auf GitHub braucht es ein Token.").to_owned())?;
+        github::search_skills(&token, &query)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn github_access(client: Shared<'_>) -> Result<Option<github::Access>, String> {
+    let user_data = client.paths.user_data.clone();
+    tauri::async_runtime::spawn_blocking(move || github::access(&user_data).map(|(_, access)| access)).await.map_err(|e| e.to_string())
+}
+
+/// Stores the token for GitHub's search in the Windows credential store, or removes it when `token` is empty.
+#[tauri::command]
+async fn set_github_token(client: Shared<'_>, token: String) -> Result<(), String> {
+    credentials::write(&client.paths.user_data, github::TOKEN, &token)
 }
 
 #[tauri::command]
@@ -481,6 +666,7 @@ async fn get_about(client: Shared<'_>) -> Result<About, String> {
 fn main() -> anyhow::Result<()> {
     let env = DataEnv::from_process();
     let paths = DataPaths::resolve(&env)?;
+    let remote_debugging_port = paths::remote_debugging_port(&env, std::env::var(paths::REMOTE_DEBUGGING_PORT_ENV).ok().as_deref())?;
     let _log_guard = init_logging(&paths.log_dir())?;
     tracing::info!(version = env!("CARGO_PKG_VERSION"), user_data = %paths.user_data.display(), paperclip_home = %paths.paperclip_home.display(), "starting");
 
@@ -501,7 +687,7 @@ fn main() -> anyhow::Result<()> {
         .manage(updater::PendingUpdate::default())
         .setup(move |app| {
             alerts::connect(app.handle().clone());
-            let client = Client::new(app.handle().clone(), paths);
+            let client = Client::new(app.handle().clone(), paths, remote_debugging_port);
             app.manage(Arc::clone(&client));
             client.start();
             tray::sync(app.handle(), client.settings.lock().unwrap().show_tray);
@@ -522,10 +708,30 @@ fn main() -> anyhow::Result<()> {
             set_menu_open,
             record_shortcut,
             import_company_template,
+            add_to_company,
+            company_in_front,
             github_cli_signed_in,
+            preview_company_template,
+            company_template_files,
+            github_files,
+            github_branch,
             company_attention,
             adapter_options,
+            team_overview,
+            agent_instruction_file,
+            set_agent_model,
+            set_agent_skill,
+            set_agent_instruction_file,
+            set_agent_capabilities,
+            read_company_package,
             open_paperclip_path,
+            assistant_sources,
+            set_assistant_key,
+            ask_assistant,
+            search_templates,
+            search_skills,
+            github_access,
+            set_github_token,
             save_remote_profile,
             duplicate_profile,
             delete_profile,

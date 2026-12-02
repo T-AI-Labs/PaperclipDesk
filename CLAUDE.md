@@ -6,7 +6,7 @@ or connects to a remote one, and shows Paperclip's own web UI in a native window
 ## The goal
 
 PaperclipDesk exists to **create AI companies quickly and to run them professionally**. A feature belongs here when it
-serves one of the two: setting a company up (templates) or running it day to day
+serves one of the two: setting a company up (templates, the wizard, the assistant) or running it day to day
 (connections, the server, oversight, automation). An integration of another tool passes the same test, and Paperclip
 stays the one place where companies, agents and tasks live; other tools connect to it instead of keeping a second copy.
 
@@ -23,8 +23,8 @@ stays the one place where companies, agents and tasks live; other tools connect 
 
 Several remotes can be open at once, next to the one local server. One connection is in front; the others stay open
 with their webviews hidden; the connection chip at the right of the menu bar switches between them. The shell draws the
-menu bar: Paperclip's menus at the left, the first of them the company menu, the connection, the bell and the gear at the
-right. While Paperclip is the main view, the shell is only that bar and the connection in front fills the window below
+menu bar: at the left the menus, the companies to switch between in Firma, Paperclip's pages and the app's own in Desk; the connection, the bell and the gear at the
+right. The menu Firma switches companies like Paperclip's own switcher, and the app's pages that work on one company name it at their top. While Paperclip is the main view, the shell is only that bar and the connection in front fills the window below
 it; while a menu or a panel is open, the shell lies over Paperclip, see-through wherever it draws nothing. For the app's own pages the shell fills the
 window. The host owns all state, the entries of the menu bar included. It sends the shell a snapshot whenever something
 changes, and the shell renders what the snapshot says.
@@ -44,13 +44,15 @@ German: they are the keys of the translations, see [Translations](#translations)
 | Host | Tauri 2 (Rust) in `src-tauri`, WebView2, `unstable` feature for several webviews in one window |
 | UI | React 19, TypeScript, Vite, in `ui` |
 | UI kit | shadcn/ui on Radix, Tailwind v4 |
-| Tests | `cargo test` (host); the UI is type-checked and linted with oxlint |
+| Tests | `cargo test` (host); the UI is type-checked and linted with oxlint; Playwright drives the built app end to end |
 
 ## Commands
 
 ```bash
 npm run dev                 # the app from source, with hot reload
+npm run playground          # the shell in the browser against a fake host, for design decisions; see below
 npm run check               # clippy, Rust tests, UI build, lint: run it before every commit
+npm run e2e                 # the end-to-end tests against target/release/paperclipdesk.exe; run npm run build first, see below
 npm run build               # release build without an installer
 npm run dist                # release build with the NSIS installer
 npm run app:install         # build and copy to %LOCALAPPDATA%\PaperclipDesk, with a Start menu entry
@@ -60,7 +62,7 @@ npm run prepare-server-ui   # build Paperclip's web UI into the staged server
 npm run pack-server         # pack the staged server into the archive a release build downloads
 npm run server-catalog      # sign and publish the list of server packages the app may install; needs gh and SERVER_CATALOG_SIGNING_KEY
 npm run licenses            # rewrite THIRD_PARTY_LICENSES.txt; needs cargo-license
-npm run catalog             # read Paperclip's template catalog into ui/src/panels/templates.json and the avatars of its sources into icons.json; needs a GitHub token or gh
+npm run catalog             # read Paperclip's template catalog into ui/src/panels/templates.json and Clipmart's free templates into clipmart.json, the collections of agents and skills into collections.json and Clipmart's icon into icons.json; needs a GitHub token or gh
 ```
 
 `prepare-server` and `prepare-server-ui` are needed once before the first `npm run dev`, and again after the pinned
@@ -75,11 +77,17 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
 | --- | --- |
 | `src-tauri/src/client.rs` | The state of the window, the layout of the webviews, starting and stopping connections |
 | `src-tauri/src/main.rs` | The commands the shell may call |
-| `src-tauri/src/menu.rs` | What is in the menu bar and what its entries do; `ui/src/shell/MenuBar.tsx` draws it, `SettingsMenu.tsx` is the gear |
-| `src-tauri/src/companies.rs` | The companies of the Paperclip in front, read through its page so its session stays there; template import |
-| `ui/src/panels/Templates.tsx`, `TemplateDetails.tsx`, `templates.json`, `icons.json` | The template page and the snapshots `npm run catalog` writes: Paperclip's catalog and the avatars of its sources; the page fills the window and runs before a connection, `NeedsPaperclip.tsx` starts the local server once the import needs it |
-| `ui/src/components/data-table.tsx` | The table with search, filters and sorting the template page uses |
+| `src-tauri/src/menu.rs` | What is in the menu bar and what its entries do; `ui/src/shell/MenuBar.tsx` draws it, and its address field also finds what the menus can do by typing, `SettingsMenu.tsx` is the gear |
+| `src-tauri/src/companies.rs` | The companies of the Paperclip in front, read through its page so its session stays there; template preview and import, as a new company or into the one in front, which the catalog page does in its modes `merge`, `add-agents` and `add-skills` |
+| `src-tauri/src/assistant.rs`, `credentials.rs` | The AI assistant: the user's Claude Code CLI, run without tools, settings or project, or a provider with the user's own API key, each with its newest models; `credentials.rs` keeps that key and the GitHub token in the Windows credential store, and `ui/src/panels/Assistant.tsx` is where the user picks the source |
+| `src-tauri/src/github.rs` | The search for company packages on GitHub and its token in the Windows credential store |
+| `ui/src/panels/Templates.tsx`, `templates.json`, `clipmart.ts`, `clipmart.json`, `collections.ts`, `collections.json`, `icons.json` | The template page and the snapshots `npm run catalog` writes: Paperclip's catalog, Clipmart's templates, collections of single agents and skills on GitHub, and Clipmart's icon; `clipmart.ts` builds the package of a Clipmart template the way its download does, so the app never loads anything from clipmart.ai; `collections.ts` fetches the files of a collection's agents and skills for the wizard, pinned to the snapshot's commit and SHA-256, and reads a `live` collection from its default branch once per run, so it always offers the newest agents there, and a repository with skills the GitHub search found when it is picked; `collection-agent.ts` turns an agent file into its entry for both the snapshot and the live read; it and the wizard fill the window and run before a connection, `NeedsPaperclip.tsx` starts the local server once they need it |
+| `ui/src/panels/Team.tsx`, `SkillMatrix.tsx`, `CompanyCheck.tsx`, `company-check.ts` | The team overview: every agent of the company in front with its model, changeable in place, status, skills, instructions and cost, read through Paperclip's page by `team_overview` in `companies.rs`; the matrix gives skills to agents and takes them away; the company check finds by fixed rules what its structure, skills, instructions, status and cost give away, next to its org chart |
+| `ui/src/panels/AgentFinder.tsx`, `agent-finder.ts` | Finding the agent for a task among those of the templates and collections, with Claude's shortlist, and comparing up to four side by side, their instructions and Claude's verdict included; the wizard's team step and the Desk menu's entry for the company in front use it |
+| `ui/src/panels/LoadInstructions.tsx`, `CompanyAssistant.tsx`, `company-assistant.ts` | Replacing an agent's instructions with those of an agent from a template; composing with Claude, which proposes skills, models, capabilities and instructions for the company in front, each applied only once the user accepts it, toward what the user wants or, from the company check, as Claude's review of the company as it is |
+| `ui/src/components/data-table.tsx` | The table with search, filters and sorting the template page and the wizard use |
 | `ui/src/shell/NotificationBell.tsx`, `ui/src/lib/notifications.ts` | The bell: Paperclip's inbox of the company in front, and every toast the app showed; import `toast` from `notifications.ts`, not from sonner |
+| `ui/src/panels/Wizard.tsx`, `wizard/` | The company wizard; `wizard/compose.ts` puts the draft together as a company package, `wizard/assistant.ts` writes the assistant's prompt and reads its proposal |
 | `src-tauri/src/alerts.rs` | Errors and warnings of the app's own log and errors of the server's output, sent to the shell for the bell and, for errors, a toast the user can turn off |
 | `src-tauri/src/tray.rs` | The icon in the notification area and its menu, switched by `show_tray` |
 | `src-tauri/src/shortcuts.rs` | The keys of the actions, caught in every webview before its page sees them |
@@ -88,7 +96,10 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
 | `src-tauri/src/connection/` | Saved connections, the check of a remote, what the Paperclip webview may open |
 | `ui/src/App.tsx` | Which page or panel is shown; pages are in `ui/src/pages`, the settings panels in `ui/src/panels` |
 | `ui/src/lib/client.ts` | Every command and type the shell shares with the host |
+| `ui/playground.html`, `ui/src/playground` | The design playground: the real shell in the browser, a fake host answering its commands, states to switch between and menu variants to compare |
 | `scripts` | Staging and packing the server, the local install script |
+| `e2e` | The end-to-end tests: `app.ts` starts the built app with data of its own and hands the tests its webviews |
+| `templates` | Company packages of PaperclipDesk's own, e.g. `youtube-channel`; `ui/src/panels/own.ts` bundles every folder with a `COMPANY.md` into the app, and the template page lists it under the source PaperclipDesk. A folder whose category is not in `own.ts` shows as Business |
 | `release-notes` | One file per app version; the release workflow publishes it |
 
 ## Hard rules
@@ -101,16 +112,26 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
 3. **The Paperclip webview stays on its origin.** Navigation elsewhere and new windows open in the system browser.
 4. **Nothing is downloaded without a checksum.** A release build fetches the server package for its pinned version and
    checks it against the SHA-256 compiled into the app; a newer version the user picks it checks against the SHA-256 in
-   `server-versions.json`, a list it accepts only with a signature of the key in `server-catalog.pub`.
+   `server-versions.json`, a list it accepts only with a signature of the key in `server-catalog.pub`. A collection's files are checked against the snapshot's SHA-256,
+   or for a `live` collection and a repository with skills the search found against the Git blob SHA its branch named
+   when the app read it.
 5. **The local server must not outlive the app**, and neither may its PostgreSQL. A worker left behind holds the
    database's shared memory and the next start fails; `kill_stale_postgres` ends what belongs to this app's own server.
+   The server runs in a job object that Windows ends with the app, also after a crash or when the session ends; the exit
+   ends that job and starts no process, because a process started while Windows shuts down fails with an error dialog.
 6. **User data is never deleted silently.** A reset asks first and offers a backup. Uninstalling removes all of the app's
    data, the folders below except a Paperclip CLI's `~/.paperclip` (`windows/hooks.nsh`); an update runs the uninstaller
    with `/UPDATE` and keeps everything.
 7. **Third-party licenses ship with the app.** `THIRD_PARTY_LICENSES.txt` is committed, goes into the installer and
    opens from the About box in the Help menu. Run `npm run licenses` after a dependency was added, removed or updated.
-8. **No telemetry.** The app talks to the Paperclip it is connected to and to GitHub for updates, the server package and
-   the list of newer server versions while the updates panel is open.
+8. **No telemetry.** The app talks to the Paperclip it is connected to and to GitHub for updates, the server package, the list of newer
+   server versions while the updates panel is open, and,
+   with the user's token or that of their GitHub CLI, the template search, the search for repositories with a `SKILL.md`,
+   and the avatars of what it found; a found repository with skills it reads from its default branch once the user picks it. When the wizard creates a company
+   with agents or skills of a collection, it fetches their files from raw.githubusercontent.com, at the snapshot's commit and checked
+   against the snapshot's SHA-256. A `live` collection it reads from api.github.com once per run when the template page or the
+   wizard opens: the head of its default branch, and the agent files changed since the snapshot. Only when the user turns the AI assistant on does it ask an AI, through
+   the user's own Claude Code CLI or, with the user's own API key, the provider the user picked: Google AI, Groq, OpenAI, Anthropic or Mistral; and then only with what the user wrote and the template catalog; for composing also what the page shows before each send from the company in front: its agents with their models, skills and capabilities and, unless the user switches it off, their instructions, and for reviewing it also who reports to whom, their status, last run and cost this month and the findings of the company check; for finding an agent for a task the names and short descriptions of the agents of the templates and collections and, to compare some of them, their instructions. Those instructions it reads before anything is created: a collection agent's from raw.githubusercontent.com at the snapshot's commit and checked against its SHA-256, or for a `live` collection its Git blob SHA, a template agent's as its import reads it.
 
 ## The Paperclip server version
 
@@ -151,6 +172,31 @@ Environment variables move the data. **Use them for every test run**, so a test 
 | `PAPERCLIPDESK_USER_DATA_DIR` | Absolute path for settings, connections, logs and browser profiles |
 | `PAPERCLIP_HOME` | Absolute path for the server's data |
 | `PAPERCLIPDESK_REQUIRE_ISOLATED_DATA=1` | Refuses to start unless both paths above are set and neither is a real installation |
+| `PAPERCLIPDESK_REMOTE_DEBUGGING_PORT` | Opens the webviews to the DevTools protocol: the shell on this port, each connection's browser profile on the next ones in the order they open. Only together with `PAPERCLIPDESK_REQUIRE_ISOLATED_DATA=1` |
+
+## End-to-end tests
+
+`npm run e2e` runs Playwright against the real app: `e2e/app.ts` starts `target/release/paperclipdesk.exe` with fresh
+data under `%TEMP%\paperclipdesk-e2e`, German texts and no update check, and connects over the DevTools protocol to the
+shell and, once a connection is open, to its Paperclip webview. The data stays there until the next run. One app serves
+the whole run. A test asks for what it needs as a fixture, `paperclip` for the running local server or `company` for a
+company of its own from the template, and gets it alone as well as in the whole run; it acts through the app where that
+is what it tests and checks the result through Paperclip's API. A failing test attaches
+screenshots of both webviews to the report in `e2e/playwright-report`. `E2E_SHOW_ACTIONS` lets one watch a run in
+the app's window: each action shows a pointer, a frame around its element and its title, and waits a second after
+`1`, or as many milliseconds as a larger number says. The VS Code extension passes it through `playwright.env`.
+
+The Playwright agents for Claude Code (planner, generator, healer in `.claude/agents`, their MCP server in `.mcp.json`)
+start from `e2e/seed.spec.ts`, which leaves the local server running with a company from the template in front, and
+keep their plans in `e2e/specs`. Their browser tools act on one browser, the one the seed connected to last: the seed
+ends by connecting to the shell again, and `e2e/seed-paperclip.spec.ts` to Paperclip's page. Switching seeds starts
+the app anew; `e2e/app.ts` ends the one a stopped run left behind. The seed stays paused after an agent is done and the
+app keeps running; close its window then. `npx playwright init-agents --loop=claude` renews them after a Playwright
+update; it writes a seed and `specs` to the root again and drops `-c e2e` from `.mcp.json`, so both need undoing, and it
+overwrites the planner's section "This project", which tells it about the two seeds and keeps it to a scope.
+
+What lies outside the webviews is out of reach: the tray, Windows dialogs and the system browser. Whether keys sent over
+the protocol reach `shortcuts.rs` is untried. A screenshot shows one webview, never the shell drawn over Paperclip.
 
 ## Translations
 
@@ -163,6 +209,15 @@ Eleven languages, German first because the code is written in it.
   is a list of the same length in the same order, checked by the compiler.
 
 A new text is appended to all eleven files, at the same position.
+
+## The design playground
+
+`npm run playground` opens `playground.html` on port 1450, next to a running `npm run dev`: the real shell, with every design,
+colour scheme and language, against `ui/src/playground/host.ts`, which answers every command with sample data and sends
+snapshots like the host. Its panel switches between states (Paperclip open, welcome, boot, error, log), offers an app
+update and raises alerts; the URL keeps the choice. The menus come from `menus.ts` in the host's own texts, read from
+`src-tauri/src/i18n`. To decide on a menu, add a variant to `MENU_VARIANTS` and compare it with `current`, which
+mirrors `menu.rs`; the chosen one then goes into `menu.rs`. The playground is never part of the app's build.
 
 ## Code style
 

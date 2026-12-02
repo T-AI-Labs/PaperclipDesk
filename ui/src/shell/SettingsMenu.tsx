@@ -17,12 +17,12 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from '@/components/ui/menubar'
-import { type PageProps, errorMessage, exportSettings, importSettings, menuAction, setZoom } from '@/lib/client'
+import { type AssistantSource, type PageProps, assistantSources, errorMessage, exportSettings, importSettings, menuAction, setZoom } from '@/lib/client'
 import { ACCENTS, type ColorScheme, THEMES, type ThemePreset } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { LANGUAGES, t } from '@/i18n'
 
-export type Panel = 'server' | 'remotes' | 'updates' | 'templates' | 'shortcuts'
+export type Panel = 'server' | 'remotes' | 'updates' | 'templates' | 'merge' | 'add-agents' | 'find-agent' | 'add-skills' | 'wizard' | 'team' | 'skill-matrix' | 'company-check' | 'add-instructions' | 'compose' | 'company-review' | 'shortcuts' | 'assistant'
 
 interface Props extends PageProps {
   zoomPercent: number
@@ -120,6 +120,12 @@ function Content({ settings, saving, save, zoomPercent, connected, update, onPan
   useEffect(() => {
     const frame = requestAnimationFrame(() => search.current?.focus())
     return () => cancelAnimationFrame(frame)
+  }, [])
+  const [sources, setSources] = useState<AssistantSource[] | null>(null)
+  useEffect(() => {
+    assistantSources()
+      .then(setSources)
+      .catch(() => setSources([]))
   }, [])
   const set = (next: Partial<typeof settings>) => void save({ ...settings, ...next }, '')
   const command = (id: string) => () => void menuAction(id).catch(failed)
@@ -254,6 +260,15 @@ function Content({ settings, saving, save, zoomPercent, connected, update, onPan
                 </MenubarRadioGroup>
               </MenubarSubContent>
             </MenubarSub>
+          ),
+        },
+        {
+          words: [t('KI-Assistent …'), t('KI-Assistent'), t('Modell'), t('API-Schlüssel für {provider}', { provider: '' })],
+          node: (
+            <MenubarItem inset key="assistant" onSelect={() => onPanel('assistant')}>
+              {t('KI-Assistent …')}
+              <span className="ml-auto pl-3 text-xs text-muted-foreground">{sources?.find((source) => source.id === settings.assistant)?.label ?? t('Aus')}</span>
+            </MenubarItem>
           ),
         },
         {

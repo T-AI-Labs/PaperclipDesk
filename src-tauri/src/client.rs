@@ -39,6 +39,9 @@ const SHORTCUT_EVENT: &str = "launcher:shortcut";
 const RECORDED_EVENT: &str = "launcher:shortcut-recorded";
 const PAGE_LOAD_TIMEOUT: Duration = Duration::from_secs(30);
 const HEALTH_POLL_INTERVAL: Duration = Duration::from_secs(30);
+const UNPACKING_STEPS: u64 = 1 << 40;
+const HEALTH_RETRY_INTERVAL: Duration = Duration::from_secs(5);
+const HEALTH_MISSES: u32 = 3;
 const SERVER_OUTPUT_LINES: usize = 200;
 /// The height of the menu bar, which the shell keeps visible above Paperclip; `MenuBar.tsx` fills it.
 const MENU_BAR_HEIGHT: f64 = 32.0;
@@ -48,6 +51,9 @@ const OPEN_COMPANY_PAGE: &str = "path => fetch('/api/companies').then(r => r.jso
 const COMMAND_PALETTE: &str = "action => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })); if (action) setTimeout(() => document.querySelector(`[cmdk-item][data-value^=\"${action}\"]`)?.click(), 300); }";
 /// Paperclip keeps a light or dark mode chosen in its own menu; without one it follows the colour scheme the app gives the webview.
 const PAPERCLIP_THEME_KEY: &str = "paperclip.theme";
+const SHELL_PROFILE: &str = "launcher";
+/// What wry passes when a webview names no browser arguments of its own: no mini menu and no SmartScreen.
+const WRY_DEFAULT_BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
 const INSECURE_HTTP_NOT_CONFIRMED: &str = "HTTP-Remotes erfordern die Bestätigung, dass du eine unsichere Verbindung zulassen möchtest.";
 /// How long a dev build waits for Vite before it loads the page anyway.
 #[cfg(dev)]
@@ -156,6 +162,8 @@ pub struct Snapshot {
     current_profile_id: Option<String>,
     open_connections: Vec<OpenConnection>,
     menu: Vec<crate::menu::Menu>,
+    /// The companies of the Paperclip in front, for the pages of the app that work on one of them.
+    companies: Vec<crate::menu::CompanyChoice>,
     /// What the connection chip at the right of the menu bar offers.
     connection_menu: Vec<crate::menu::Entry>,
     zoom_percent: u32,
@@ -229,10 +237,13 @@ pub struct Client {
     companies: Mutex<Option<companies::Known>>,
     /// Bumped whenever the app itself moves Paperclip to another company, so a list read before that does not undo it.
     companies_generation: AtomicU64,
+    remote_debugging_port: Option<u16>,
+    /// The browser profiles in the order their ports follow the first one; the shell's comes first.
+    debugged_profiles: Mutex<Vec<String>>,
 }
 
 impl Client {
-    pub fn new(handle: AppHandle, paths: DataPaths) -> Arc<Self> {
+    pub fn new(handle: AppHandle, paths: DataPaths, remote_debugging_port: Option<u16>) -> Arc<Self> {
         let settings = settings::load(&settings::file_path(&paths.user_data));
         i18n::set(&settings.language);
         Arc::new(Self {
@@ -259,7 +270,21 @@ impl Client {
             bar_in_full_screen: AtomicBool::new(false),
             companies: Mutex::default(),
             companies_generation: AtomicU64::new(0),
+            remote_debugging_port,
+            debugged_profiles: Mutex::new(vec![SHELL_PROFILE.into()]),
         })
+    }
+
+    /// A webview of a test run with remote debugging listens on the port of its browser profile. WebView2 refuses a profile
+    /// whose browser still runs with other arguments, so a profile keeps its port when its connection opens again.
+    fn browser_args(&self, profile: &str) -> Option<String> {
+        let first = self.remote_debugging_port?;
+        let mut profiles = self.debugged_profiles.lock().unwrap();
+        let index = profiles.iter().position(|known| known == profile).unwrap_or_else(|| {
+            profiles.push(profile.to_owned());
+            profiles.len() - 1
+        });
+        Some(format!("{WRY_DEFAULT_BROWSER_ARGS} --remote-debugging-port={}", first + index as u16))
     }
 
     pub fn handle(&self) -> &AppHandle {
@@ -334,11 +359,13 @@ impl Client {
         server_package::install(
             &self.paths.server_packages(),
             &package,
-            |done, total| {
-                let (step, detail) = match total {
-                    Some(total) if total > 0 => (done * 100 / total, i18n::f("Paperclip-Server wird heruntergeladen … {} von {} MB", &[&megabytes(done), &megabytes(total)])),
-                    Some(_) => (megabytes(done), i18n::f("Paperclip-Server wird heruntergeladen … {} MB", &[&megabytes(done)])),
-                    None => (0, i18n::t("Paperclip-Server wird entpackt …").to_owned()),
+            |progress| {
+                // The download's and the unpacking's steps must not meet, or the first of the unpacking would not show.
+                let (step, detail) = match progress {
+                    server_package::Progress::Downloading(done, Some(total)) if total > 0 => (done * 100 / total, i18n::f("Paperclip-Server wird heruntergeladen … {} von {} MB", &[&megabytes(done), &megabytes(total)])),
+                    server_package::Progress::Downloading(done, _) => (megabytes(done), i18n::f("Paperclip-Server wird heruntergeladen … {} MB", &[&megabytes(done)])),
+                    server_package::Progress::Unpacking(done, Some(total)) if total > 0 => (UNPACKING_STEPS + done * 100 / total, i18n::f("Paperclip-Server wird entpackt … {} von {} Dateien", &[&done.min(total), &total])),
+                    server_package::Progress::Unpacking(..) => (UNPACKING_STEPS, i18n::t("Paperclip-Server wird entpackt …").to_owned()),
                 };
                 if shown.swap(step, Ordering::SeqCst) != step && !self.superseded(boot_id) {
                     self.boot_status(BootStep::Init, &detail, 5);
@@ -351,6 +378,7 @@ impl Client {
     pub fn snapshot(&self) -> Snapshot {
         let menu = crate::menu::build(self);
         let connection_menu = crate::menu::connection_entries(self);
+        let companies = crate::menu::company_choices(self);
         let paperclip_path = self.paperclip_webview().filter(|_| self.settings.lock().unwrap().show_address_bar).and_then(|webview| webview.url().ok()).map(|address| address[url::Position::BeforePath..].to_owned());
         let launcher = self.launcher.lock().unwrap();
         let store = self.store.lock().unwrap();
@@ -382,6 +410,7 @@ impl Client {
                 })
                 .collect(),
             menu,
+            companies,
             connection_menu,
             zoom_percent: self.zoom_percent(),
             paperclip_path,
@@ -745,8 +774,8 @@ impl Client {
         let config = self.handle.config().app.windows.iter().find(|w| w.label == WINDOW_LABEL).expect("main window in tauri.conf.json");
         let window = WindowBuilder::from_config(&self.handle, config)?.build()?;
         // Its own browser profile under the app's data, so a run with moved data shares nothing with an installed one.
-        let profile = self.paths.webview_data.join("launcher");
-        add_shell(&window, config.url.clone(), profile)?;
+        let profile = self.paths.webview_data.join(SHELL_PROFILE);
+        add_shell(&window, config.url.clone(), profile, self.browser_args(SHELL_PROFILE))?;
         if let Some(shell) = self.handle.get_webview(LAUNCHER_LABEL) {
             shortcuts::watch(&shell, self.handle.clone());
         }
@@ -820,10 +849,65 @@ impl Client {
         let company = known.companies.iter().flatten().find(|company| company.id == id).cloned();
         *self.companies.lock().unwrap() = Some(known);
         if let Some(company) = company {
-            companies::reopen(&webview, &company);
+            companies::reopen(&webview, &company, "dashboard");
             self.mark_current_company(company.issue_prefix);
         }
         Ok(())
+    }
+
+    /// Imports agents or skills of a package into a company that exists and shows them there.
+    pub fn add_to_company(&self, source: &companies::TemplateSource, addition: &companies::Addition, secrets: &HashMap<String, String>, adapters: &HashMap<String, companies::AdapterOverride>) -> Result<(), String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::add(&webview, source, addition, secrets, adapters)?;
+        if let Some(company) = self.known_companies().and_then(|known| known.companies?.into_iter().find(|company| company.id == addition.company())) {
+            companies::reopen(&webview, &company, if addition.skills_only() { "skills" } else { "agents" });
+        }
+        Ok(())
+    }
+
+    /// The company in front with its agents; `None` while Paperclip shows none.
+    pub fn company_in_front(&self) -> Result<Option<companies::Team>, String> {
+        let Some(webview) = self.paperclip_webview() else { return Ok(None) };
+        let Some(company) = self.known_companies().and_then(|known| known.current_company().cloned()) else { return Ok(None) };
+        companies::team(&webview, &company).map(Some)
+    }
+
+    /// The agents of the company in front for the team overview; `None` while Paperclip shows no company.
+    pub fn team_overview(&self) -> Result<Option<companies::Roster>, String> {
+        let Some(webview) = self.paperclip_webview() else { return Ok(None) };
+        let Some(company) = self.known_companies().and_then(|known| known.current_company().cloned()) else { return Ok(None) };
+        companies::roster(&webview, &company).map(Some)
+    }
+
+    pub fn agent_instruction_file(&self, agent: &str, path: &str) -> Result<String, String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::instruction_file(&webview, agent, path)
+    }
+
+    pub fn set_agent_model(&self, agent: &str, model: &str) -> Result<(), String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::set_agent_model(&webview, agent, model)
+    }
+
+    pub fn set_agent_instruction_file(&self, agent: &str, path: &str, content: &str) -> Result<(), String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::set_agent_instruction_file(&webview, agent, path, content)
+    }
+
+    pub fn set_agent_capabilities(&self, agent: &str, capabilities: &str) -> Result<(), String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::set_agent_capabilities(&webview, agent, capabilities)
+    }
+
+    pub fn set_agent_skill(&self, agent: &str, skill: &str, on: bool) -> Result<Vec<String>, String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::set_agent_skill(&webview, agent, skill, on)
+    }
+
+    /// What a template brings, read by the Paperclip in front.
+    pub fn preview_template(&self, source: &companies::TemplateSource) -> Result<companies::Preview, String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::preview(&webview, source)
     }
 
     /// The adapters and models the Paperclip in front offers for a new company's agents.
@@ -833,6 +917,12 @@ impl Client {
         let known = self.known_companies().or_else(|| Some(companies::read(&webview)));
         let company = known.as_ref().and_then(|known| known.current_company().or_else(|| known.companies.as_ref()?.first()));
         companies::adapters(&webview, company)
+    }
+
+    /// The files of a template, read by the Paperclip in front, for the wizard to take agents and skills from.
+    pub fn template_files(&self, source: &companies::TemplateSource) -> Result<serde_json::Map<String, serde_json::Value>, String> {
+        let webview = self.paperclip_webview().ok_or_else(|| i18n::t("Keine Paperclip-Verbindung ist offen.").to_owned())?;
+        companies::files(&webview, source)
     }
 
     /// Switches Paperclip to one of the companies the menu lists.
@@ -914,6 +1004,10 @@ impl Client {
                     webview.state::<Arc<Client>>().follow_route(webview.label());
                 }
             });
+        let builder = match self.browser_args(&connection.partition) {
+            Some(args) => builder.additional_browser_args(&args),
+            None => builder,
+        };
         let size = window.inner_size()?.to_logical::<f64>(window.scale_factor()?);
         let webview = window.add_child(builder, LogicalPosition::new(0.0, 0.0), LogicalSize::new(size.width.max(1.0), size.height.max(1.0)))?;
         let handle = self.handle.clone();
@@ -1035,16 +1129,24 @@ impl Client {
         let client = Arc::clone(self);
         std::thread::spawn(move || {
             let current = |client: &Client| client.monitor_generation.load(Ordering::SeqCst) == generation && !client.quitting.load(Ordering::SeqCst);
+            let mut misses = 0;
             while current(&client) {
                 let watched = client.is_open(|c| c.mode == ConnectionMode::LocalEmbedded && c.allowed_origin == allowed_origin);
-                if watched
-                    && let Err(detail) = server::probe_local_server_health(&probe_origin, &UreqFetch::default())
-                    && current(&client)
-                {
-                    client.prompt_to_recover(i18n::t("Der eingebettete Paperclip-Server antwortet nicht mehr."), &detail);
-                    return;
+                match if watched { server::probe_local_server_health(&probe_origin, &UreqFetch::default()) } else { Ok(()) } {
+                    Ok(()) => misses = 0,
+                    Err(detail) => {
+                        misses += 1;
+                        // The dialog only offers a restart or the end of the app; a busy machine can keep a healthy server from answering for a moment.
+                        if misses >= HEALTH_MISSES {
+                            if current(&client) {
+                                client.prompt_to_recover(i18n::t("Der eingebettete Paperclip-Server antwortet nicht mehr."), &detail);
+                            }
+                            return;
+                        }
+                        tracing::info!(misses, %detail, "the local server missed a health check");
+                    }
                 }
-                let next_check = Instant::now() + HEALTH_POLL_INTERVAL;
+                let next_check = Instant::now() + if misses > 0 { HEALTH_RETRY_INTERVAL } else { HEALTH_POLL_INTERVAL };
                 while Instant::now() < next_check && current(&client) {
                     std::thread::sleep(Duration::from_millis(250));
                 }
@@ -1498,7 +1600,10 @@ impl Client {
     pub fn shutdown(&self) {
         tracing::info!("exiting");
         self.quitting.store(true, Ordering::SeqCst);
-        self.kill_server();
+        self.stop_monitor();
+        self.server_pid.lock().unwrap().take();
+        server::end_server_job();
+        server::write_pid_file(&self.paths.user_data, None);
         if self.settings.lock().unwrap().clear_logs_on_exit {
             crate::logs::clear_all(&self.paths);
         }
@@ -1653,13 +1758,20 @@ fn webview_hwnd(window: &Window) -> isize {
 
 /// The shell webview; see-through, so that only its menu covers Paperclip while one is open. A dev build loads its pages from Vite,
 /// which may still be starting (or answer 500 while it bundles); the webview shows a loading page until Vite answers.
-fn add_shell(window: &Window, url: WebviewUrl, profile: std::path::PathBuf) -> tauri::Result<()> {
+fn add_shell(window: &Window, url: WebviewUrl, profile: std::path::PathBuf, browser_args: Option<String>) -> tauri::Result<()> {
     let size = window.inner_size()?.to_logical::<f64>(window.scale_factor()?);
     let (position, size) = (LogicalPosition::new(0.0, 0.0), LogicalSize::new(size.width, size.height));
+    let builder = |url| {
+        let builder = WebviewBuilder::new(LAUNCHER_LABEL, url).transparent(true).data_directory(profile);
+        match browser_args {
+            Some(args) => builder.additional_browser_args(&args),
+            None => builder,
+        }
+    };
     #[cfg(dev)]
     if let Some(dev_url) = window.app_handle().config().build.dev_url.clone() {
         let waiting = WebviewUrl::External(tauri::Url::parse(LOADING_PAGE).expect("loading page is a valid data URL"));
-        let webview = window.add_child(WebviewBuilder::new(LAUNCHER_LABEL, waiting).transparent(true).data_directory(profile), position, size)?;
+        let webview = window.add_child(builder(waiting), position, size)?;
         std::thread::spawn(move || {
             let deadline = Instant::now() + DEV_SERVER_WAIT;
             while Instant::now() < deadline && ureq::get(dev_url.as_str()).call().is_err() {
@@ -1671,5 +1783,5 @@ fn add_shell(window: &Window, url: WebviewUrl, profile: std::path::PathBuf) -> t
         });
         return Ok(());
     }
-    window.add_child(WebviewBuilder::new(LAUNCHER_LABEL, url).transparent(true).data_directory(profile), position, size).map(|_| ())
+    window.add_child(builder(url), position, size).map(|_| ())
 }

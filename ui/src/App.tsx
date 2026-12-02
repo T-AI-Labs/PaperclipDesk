@@ -1,9 +1,10 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, CircleAlert, Download, LoaderCircle, RefreshCw, ScrollText, X } from 'lucide-react'
 import { record, toast } from '@/lib/notifications'
 
 import { IconTile } from '@/components/icon-tile'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -20,6 +21,7 @@ import type { Panel } from '@/shell/SettingsMenu'
 
 import Connect from './pages/Connect'
 import Logs from './pages/Logs'
+import Assistant from './panels/Assistant'
 import Remotes from './panels/Remotes'
 import Server from './panels/Server'
 import Shortcuts from './panels/Shortcuts'
@@ -27,11 +29,35 @@ import Updates from './panels/Updates'
 
 // The catalog and its snapshot are large and only needed once the panel opens.
 const Templates = lazy(() => import('./panels/Templates'))
+const Wizard = lazy(() => import('./panels/Wizard'))
+const Team = lazy(() => import('./panels/Team'))
+const LoadInstructions = lazy(() => import('./panels/LoadInstructions'))
+const CompanyAssistant = lazy(() => import('./panels/CompanyAssistant'))
+const FindAgent = lazy(() => import('./panels/AgentFinder'))
 
-const PANEL_TITLES: Record<Panel, Message> = { server: 'Paperclip-Server', remotes: 'Verbindungen', updates: 'Updates', templates: 'Firma aus Vorlage', shortcuts: 'Tastenkürzel' }
+const PANEL_TITLES: Record<Panel, Message> = {
+  server: 'Paperclip-Server',
+  remotes: 'Verbindungen',
+  updates: 'Updates',
+  templates: 'Firma aus Vorlage',
+  merge: 'Vorlage übernehmen',
+  'add-agents': 'Agent aus dem Katalog',
+  'find-agent': 'Agent für eine Aufgabe finden',
+  'add-skills': 'Skills hinzufügen',
+  wizard: 'Neue Firma',
+  team: 'Team-Übersicht',
+  'skill-matrix': 'Skill-Matrix',
+  'company-check': 'Firmencheck',
+  'add-instructions': 'Anweisungen laden',
+  compose: 'Mit KI zusammenstellen',
+  'company-review': 'Mit KI bewerten',
+  assistant: 'KI-Assistent',
+  shortcuts: 'Tastenkürzel',
+}
 
 /// Panels with tables wide enough to need the whole window below the menu bar.
-const FULL_VIEW: Panel[] = ['templates']
+const FULL_VIEW = ['templates', 'merge', 'add-agents', 'find-agent', 'add-skills', 'wizard', 'team', 'skill-matrix', 'company-check', 'add-instructions', 'compose', 'company-review'] as const satisfies readonly Panel[]
+const isFullView = (panel: Panel | null): panel is (typeof FULL_VIEW)[number] => FULL_VIEW.some((full) => full === panel)
 
 type Loaded ={ snapshot: Snapshot; settings: Settings } | { error: string }
 
@@ -50,6 +76,10 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [panel, setPanel] = useState<Panel | null>(null)
+  // The wizard's draft exists nowhere else, so leaving the wizard asks first once the user has begun one.
+  const draftBegun = useRef(false)
+  const onDraft = useCallback((begun: boolean) => void (draftBegun.current = begun), [])
+  const [leaving, setLeaving] = useState<(() => void) | null>(null)
   // A page the user opened shows at once; the host's next snapshot confirms it.
   const [pending, setPending] = useState<LauncherPage | null>(null)
   const updater = useUpdater(settings?.check_updates_on_start)
@@ -100,7 +130,8 @@ export default function App() {
   // The room above Paperclip is asked for before the menu that opened the panel gives its own back.
   function openPanel(next: Panel) {
     void holdOverlay('panel', true)
-    setPanel(next)
+    if (next === 'wizard') setPanel(next)
+    else leavePanel(() => setPanel(next))
   }
 
   function closePanel() {
@@ -108,13 +139,18 @@ export default function App() {
     void holdOverlay('panel', false)
   }
 
-  const fullPanel = panel !== null && FULL_VIEW.includes(panel) ? panel : null
+  function leavePanel(leave: () => void) {
+    if (draftBegun.current) setLeaving(() => leave)
+    else leave()
+  }
+
+  const fullPanel = isFullView(panel) ? panel : null
 
   // A page that fills the window has no overlay of its own to close it with Escape, unlike the sheet.
   useEffect(() => {
     if (!fullPanel) return
     const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('[data-state=open][role=dialog], [data-radix-popper-content-wrapper]')) closePanel()
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('[data-state=open][role=dialog], [data-radix-popper-content-wrapper]')) leavePanel(closePanel)
     }
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
@@ -187,6 +223,7 @@ export default function App() {
       {snapshot.menuBarShown && (
         <MenuBar
           menus={snapshot.menu}
+          companies={snapshot.companies}
           connectionMenu={snapshot.connectionMenu}
           connectionName={snapshot.currentConnectionName}
           zoomPercent={snapshot.zoomPercent}
@@ -195,7 +232,7 @@ export default function App() {
           update={updater.available ? updater.version : null}
           onPanel={openPanel}
           // Going elsewhere from the menu leaves the company being planned; the page in front would hide where the user went.
-          onNavigate={() => fullPanel && closePanel()}
+          onNavigate={() => fullPanel && leavePanel(closePanel)}
           {...props}
         />
       )}
@@ -204,13 +241,13 @@ export default function App() {
         <section aria-label={t(PANEL_TITLES[fullPanel])} className="relative z-20 flex min-h-0 min-w-0 flex-1 flex-col bg-background">
           <header className="flex h-12 shrink-0 items-center gap-3 border-b px-6">
             <h1 className="flex-1 truncate font-heading text-base font-semibold tracking-tight">{t(PANEL_TITLES[fullPanel])}</h1>
-            <Button size="icon-sm" variant="ghost" aria-label={t('Schließen')} title={t('Schließen')} onClick={closePanel}>
+            <Button size="icon-sm" variant="ghost" aria-label={t('Schließen')} title={t('Schließen')} onClick={() => leavePanel(closePanel)}>
               <X />
             </Button>
           </header>
           <div className="flex min-h-0 flex-1 flex-col gap-4 px-6 py-4">
             <Suspense fallback={<LoaderCircle className="size-4 animate-spin text-muted-foreground" />}>
-              <Templates snapshot={snapshot} onDone={closePanel} />
+              {fullPanel === 'wizard' ? <Wizard snapshot={snapshot} assistant={settings.assistant !== 'off'} onDone={closePanel} onDraft={onDraft} /> : fullPanel === 'team' || fullPanel === 'skill-matrix' || fullPanel === 'company-check' ? <Team snapshot={snapshot} view={fullPanel} onView={openPanel} onReview={() => openPanel('company-review')} onDone={closePanel} /> : fullPanel === 'add-instructions' ? <LoadInstructions snapshot={snapshot} onDone={closePanel} /> : fullPanel === 'compose' || fullPanel === 'company-review' ? <CompanyAssistant snapshot={snapshot} enabled={settings.assistant !== 'off'} review={fullPanel === 'company-review'} /> : fullPanel === 'find-agent' ? <FindAgent snapshot={snapshot} assistant={settings.assistant !== 'off'} onDone={closePanel} /> : <Templates key={fullPanel} mode={fullPanel} snapshot={snapshot} onDone={closePanel} />}
             </Suspense>
           </div>
         </section>
@@ -258,9 +295,21 @@ export default function App() {
             {panel === 'remotes' && <Remotes snapshot={snapshot} onChanged={setSnapshot} />}
             {panel === 'updates' && <Updates {...props} updater={updater} />}
             {panel === 'shortcuts' && <Shortcuts snapshot={snapshot} {...props} />}
+            {panel === 'assistant' && <Assistant {...props} />}
           </div>
         </SheetContent>
       </Sheet>
+
+      <AlertDialog open={leaving !== null} onOpenChange={(isOpen) => !isOpen && setLeaving(null)}>
+        <AlertDialogContent>
+          <AlertDialogTitle>{t('Entwurf verwerfen?')}</AlertDialogTitle>
+          <AlertDialogDescription>{t('Die Firma ist noch nicht angelegt; Name, Ziele und Team des Entwurfs gehen verloren.')}</AlertDialogDescription>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('Weiter bearbeiten')}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => leaving?.()}>{t('Verwerfen')}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

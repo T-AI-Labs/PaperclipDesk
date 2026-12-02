@@ -34,11 +34,11 @@ export const adapterName = (type: string) => (type === NO_AI ? t('Ohne KI (Befeh
 
 export const declared = (agent: TemplateAgent): Choice | null => (agent.adapterType && agent.adapterType !== NO_AI ? { type: agent.adapterType, model: agent.model ?? '' } : null)
 
-/// Claude Code with a Sonnet model where Paperclip offers it: the user's own subscription, and the middle of its models.
+/// Claude Code with the newest Opus where Paperclip offers it, the user's own subscription; Paperclip lists the newest release of each family first.
 export function standardOf(options: AdapterOption[]): Choice {
   const adapter = options.find((option) => option.type === PREFERRED) ?? options.find((option) => option.type !== NO_AI)
   if (!adapter) return { type: NO_AI, model: '' }
-  return { type: adapter.type, model: adapter.models.find((model) => /sonnet/i.test(model.id))?.id ?? '' }
+  return { type: adapter.type, model: adapter.models.find((model) => /opus/i.test(model.id))?.id ?? '' }
 }
 
 export interface AgentModels {

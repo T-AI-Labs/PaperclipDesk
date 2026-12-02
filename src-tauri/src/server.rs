@@ -142,6 +142,7 @@ pub fn start_server(
         .creation_flags(CREATE_NO_WINDOW)
         .spawn()?;
     let pid = child.id();
+    join_server_job(&child);
 
     fn forward(stream: Option<impl Read + Send + 'static>, on_line: Arc<dyn Fn(&str) + Send + Sync>) {
         let Some(stream) = stream else { return };
@@ -159,6 +160,48 @@ pub fn start_server(
 
     std::thread::spawn(move || on_exit(child.wait().ok().and_then(|status| status.code())));
     Ok(pid)
+}
+
+/// The job every server of this app runs in, with all it starts and the unpacking of its package; Windows ends them when
+/// the app's handle to it closes, also when the app crashes or the session ends. 0 when Windows refused the job.
+fn server_job() -> usize {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::JobObjects::{CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation, SetInformationJobObject};
+    static JOB: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    *JOB.get_or_init(|| unsafe {
+        let job = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+        if job.is_null() {
+            tracing::warn!("creating the server's job: {}", std::io::Error::last_os_error());
+            return 0;
+        }
+        let mut limits: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
+        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if SetInformationJobObject(job, JobObjectExtendedLimitInformation, (&raw const limits).cast(), size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32) == 0 {
+            tracing::warn!("setting up the server's job: {}", std::io::Error::last_os_error());
+            CloseHandle(job);
+            return 0;
+        }
+        job as usize
+    })
+}
+
+pub fn join_server_job(child: &std::process::Child) {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::System::JobObjects::AssignProcessToJobObject;
+    let job = server_job();
+    if job != 0 && unsafe { AssignProcessToJobObject(job as _, child.as_raw_handle()) } == 0 {
+        tracing::warn!("adding the server (pid={}) to its job: {}", child.id(), std::io::Error::last_os_error());
+    }
+}
+
+/// Ends every server of this app and all they started without starting a process: while Windows shuts down, a new process
+/// such as taskkill fails to start and shows the user an error.
+pub fn end_server_job() {
+    use windows_sys::Win32::System::JobObjects::TerminateJobObject;
+    let job = server_job();
+    if job != 0 && unsafe { TerminateJobObject(job as _, 1) } == 0 {
+        tracing::warn!("ending the server's job: {}", std::io::Error::last_os_error());
+    }
 }
 
 /// Ends the process and everything it started (the embedded PostgreSQL), like `taskkill /T /F`.

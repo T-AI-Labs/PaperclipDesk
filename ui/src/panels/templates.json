@@ -1,6 +1,6 @@
 {
  "commit": "514503bf4f0ca88ebf16d5dc648e085d587f268f",
- "date": "2026-10-25",
+ "date": "2026-11-08",
  "committed": "2026-03-23",
  "templates": [
   {
@@ -24,8 +24,8 @@
     }
    ],
    "source": "aeonfun/aeon",
-   "stars": 782,
-   "sourceUpdated": "2026-10-24",
+   "stars": 789,
+   "sourceUpdated": "2026-11-08",
    "agents": [
     {
      "slug": "ceo",
@@ -281,8 +281,8 @@
     }
    ],
    "source": "msitarzewski/agency-agents",
-   "stars": 163765,
-   "sourceUpdated": "2026-10-25",
+   "stars": 167225,
+   "sourceUpdated": "2026-11-07",
    "agents": [
     {
      "slug": "academic-anthropologist",
@@ -2045,8 +2045,8 @@
     }
    ],
    "source": "agent-sh/agentsys",
-   "stars": 1007,
-   "sourceUpdated": "2026-10-20",
+   "stars": 1012,
+   "sourceUpdated": "2026-11-06",
    "agents": [
     {
      "slug": "ceo",
@@ -2218,7 +2218,7 @@
    ],
    "inputs": [],
    "source": "HKUDS/ClawTeam",
-   "stars": 5538,
+   "stars": 5552,
    "sourceUpdated": "2026-05-09",
    "agents": [
     {
@@ -2327,7 +2327,7 @@
    ],
    "inputs": [],
    "source": "HKUDS/ClawTeam",
-   "stars": 5538,
+   "stars": 5552,
    "sourceUpdated": "2026-05-09",
    "agents": [
     {
@@ -2412,7 +2412,7 @@
    ],
    "inputs": [],
    "source": "HKUDS/ClawTeam",
-   "stars": 5538,
+   "stars": 5552,
    "sourceUpdated": "2026-05-09",
    "agents": [
     {
@@ -2490,7 +2490,7 @@
     }
    ],
    "source": "Donchitos/Claude-Code-Game-Studios",
-   "stars": 27460,
+   "stars": 36821,
    "sourceUpdated": "2026-10-19",
    "agents": [
     {
@@ -3270,8 +3270,8 @@
    ],
    "inputs": [],
    "source": "Jeffallan/claude-skills",
-   "stars": 12043,
-   "sourceUpdated": "2026-10-24",
+   "stars": 12275,
+   "sourceUpdated": "2026-10-30",
    "agents": [
     {
      "slug": "ai-engineer",
@@ -4305,8 +4305,8 @@
     }
    ],
    "source": "garrytan/gstack",
-   "stars": 137579,
-   "sourceUpdated": "2026-10-25",
+   "stars": 140733,
+   "sourceUpdated": "2026-11-08",
    "agents": [
     {
      "slug": "ceo",
@@ -4544,8 +4544,8 @@
    ],
    "inputs": [],
    "source": "K-Dense-AI/scientific-agent-skills",
-   "stars": 54469,
-   "sourceUpdated": "2026-10-19",
+   "stars": 56467,
+   "sourceUpdated": "2026-11-02",
    "agents": [
     {
      "slug": "bio-genomics-lead",
@@ -6325,7 +6325,7 @@
     }
    ],
    "source": "MiniMax-AI/skills",
-   "stars": 13729,
+   "stars": 13800,
    "sourceUpdated": "2026-04-18",
    "agents": [
     {
@@ -6454,8 +6454,8 @@
    ],
    "inputs": [],
    "source": "phuryn/pm-skills",
-   "stars": 27357,
-   "sourceUpdated": "2026-10-16",
+   "stars": 27771,
+   "sourceUpdated": "2026-10-29",
    "agents": [
     {
      "slug": "assumption-analyst",
@@ -7527,7 +7527,7 @@
     }
    ],
    "source": "OneRedOak/claude-code-workflows",
-   "stars": 3909,
+   "stars": 3918,
    "sourceUpdated": "2026-10-09",
    "agents": [
     {
@@ -7656,8 +7656,8 @@
     }
    ],
    "source": "obra/superpowers",
-   "stars": 304717,
-   "sourceUpdated": "2026-10-23",
+   "stars": 314407,
+   "sourceUpdated": "2026-11-03",
    "agents": [
     {
      "slug": "ceo",
@@ -8114,8 +8114,8 @@
    ],
    "inputs": [],
    "source": "trailofbits/skills",
-   "stars": 7791,
-   "sourceUpdated": "2026-10-24",
+   "stars": 8070,
+   "sourceUpdated": "2026-11-06",
    "agents": [
     {
      "slug": "audit-lead",
