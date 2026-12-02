@@ -356,6 +356,73 @@ mod tests {
         assert_eq!(answer(Dialect::Chat, &json!({ "choices": [] })), "");
     }
 
+    /// Answers one request on a local port as a provider would and hands back what arrived: head and body.
+    fn provider(status: u16, reply: Value) -> (String, std::thread::JoinHandle<(String, Value)>) {
+        use std::io::BufRead;
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let handle = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut reader = std::io::BufReader::new(stream.try_clone().unwrap());
+            let mut head = String::new();
+            loop {
+                let mut line = String::new();
+                reader.read_line(&mut line).unwrap();
+                if line.trim().is_empty() {
+                    break;
+                }
+                head.push_str(&line.to_ascii_lowercase());
+            }
+            let length = head.lines().find_map(|line| line.strip_prefix("content-length:")).map_or(0, |value| value.trim().parse().unwrap());
+            let mut body = vec![0; length];
+            reader.read_exact(&mut body).unwrap();
+            let text = reply.to_string();
+            write!(stream, "HTTP/1.1 {status} X\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{text}", text.len()).unwrap();
+            (head, serde_json::from_slice(&body).unwrap())
+        });
+        (url, handle)
+    }
+
+    fn local(of: &str, url: &str, path: &str) -> Source {
+        let known = source(of).unwrap();
+        Source { endpoint: Box::leak(format!("{url}{path}").into_boxed_str()), ..*known }
+    }
+
+    #[test]
+    fn each_provider_gets_its_key_model_and_prompt_and_its_answer_is_read() {
+        let cases = [
+            ("groq", "/chat", json!({ "choices": [{ "message": { "content": "{\"ok\":1}" } }] }), "authorization: bearer the-key"),
+            ("openai", "/responses", json!({ "output": [{ "type": "message", "content": [{ "type": "output_text", "text": "{\"ok\":1}" }] }] }), "authorization: bearer the-key"),
+            ("google", "/models/{model}:generateContent", json!({ "candidates": [{ "content": { "parts": [{ "text": "{\"ok\":1}" }] } }] }), "x-goog-api-key: the-key"),
+            ("anthropic", "/messages", json!({ "content": [{ "type": "text", "text": "{\"ok\":1}" }] }), "x-api-key: the-key"),
+        ];
+        for (id, path, reply, auth) in cases {
+            let (url, request) = provider(200, reply);
+            let source = local(id, &url, path);
+            assert_eq!(ask_provider(&source, "the-key", source.default_model, "the prompt").unwrap(), "{\"ok\":1}", "{id}");
+            let (head, body) = request.join().unwrap();
+            assert!(head.contains(auth), "{id}: {head}");
+            assert!(body.to_string().contains("the prompt"), "{id}");
+            if id == "google" {
+                assert!(head.contains(&format!("/models/{}:generatecontent", source.default_model)), "{head}");
+            } else {
+                assert_eq!(body["model"], source.default_model, "{id}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_refusal_names_the_provider_and_never_the_key() {
+        let (url, request) = provider(401, json!({ "error": { "message": "Invalid key sk-secret-1" } }));
+        let error = ask_provider(&local("openai", &url, "/responses"), "sk-secret-1", "gpt-6.2-sol", "hi").unwrap_err();
+        request.join().unwrap();
+        assert!(error.contains("OpenAI") && error.contains("Invalid key ***") && !error.contains("sk-secret-1"), "{error}");
+
+        let (url, request) = provider(200, json!({ "choices": [] }));
+        assert!(ask_provider(&local("mistral", &url, "/chat"), "key", "mistral-large-4-0", "hi").is_err());
+        request.join().unwrap();
+    }
+
     #[test]
     fn a_refusal_is_read_from_each_envelope() {
         assert_eq!(refusal(&json!({ "error": { "message": "bad key" } })), Some("bad key"));
