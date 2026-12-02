@@ -44,6 +44,7 @@ const DEFAULT_SETTINGS: Settings = {
   language: 'System',
   server_version: null,
   assistant: 'off',
+  assistant_model: '',
 }
 
 function storedSettings(): Settings {
@@ -285,7 +286,12 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   set_github_token: () => null,
   search_templates: () => wait(600).then(() => []),
   search_skills: () => wait(600).then(() => []),
-  assistant_available: () => true,
+  assistant_sources: () => [
+    { id: 'claude_code', label: 'Claude Code', models: [{ id: 'claude-opus-5-5', label: 'Claude Opus 5.5', free: false }, { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', free: false }, { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', free: false }], defaultModel: 'claude-sonnet-5-5', needsKey: false, freeKey: false, ready: true },
+    { id: 'google', label: 'Google AI', models: [{ id: 'gemini-4-carbon', label: 'Gemini 4 Carbon', free: false }, { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', free: true }], defaultModel: 'gemini-3.8-flash', needsKey: true, freeKey: true, ready: false },
+    { id: 'openai', label: 'OpenAI', models: [{ id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', free: false }], defaultModel: 'gpt-6.2-sol', needsKey: true, freeKey: false, ready: true },
+  ],
+  set_assistant_key: () => null,
   ask_assistant: ({ prompt }) =>
     String(prompt).includes('fit an existing company') || String(prompt).includes('Review an existing company')
       ? wait(800).then(() =>

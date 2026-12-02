@@ -75,7 +75,7 @@ export default function CompanyCheck({ roster, controls, onOpen, onSkillMatrix, 
             ))}
           </p>
           <Button size="sm" variant="outline" onClick={onReview}>
-            <Sparkles /> {t('Mit Claude bewerten')}
+            <Sparkles /> {t('Mit KI bewerten')}
           </Button>
         </div>
         <div className="flex gap-2">{controls}</div>

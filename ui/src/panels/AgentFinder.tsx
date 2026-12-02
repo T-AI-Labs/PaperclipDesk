@@ -96,29 +96,29 @@ export function AgentFinder({ assistant, ...taking }: { assistant: boolean } & T
         <>
           {assistant ? (
             <div className="flex flex-col gap-2 rounded-md border p-3 text-sm">
-              <span className="font-medium">{t('Das bekommt Claude')}</span>
+              <span className="font-medium">{t('Das bekommt die KI')}</span>
               <ul className="flex list-disc flex-col gap-0.5 pl-5 text-xs text-muted-foreground">
                 <li>{t('deine Aufgabe')}</li>
                 <li>{t('Namen und Kurzbeschreibungen von {count} Agenten, etwa {size} kB', { count: pool.length, size: kilobytes(searchPromptSize(pool)) })}</li>
               </ul>
-              <p className="text-xs text-muted-foreground">{t('Claude Code läuft ohne Werkzeuge und zählt gegen dein Abo.')}</p>
+              <p className="text-xs text-muted-foreground">{t('Die KI arbeitet ohne Werkzeuge und sieht nur, was hier steht.')}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <Button size="sm" disabled={searching || !task.trim()} onClick={() => void search()}>
-                  {searching ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {t('Mit Claude suchen')}
+                  {searching ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {t('Mit KI suchen')}
                 </Button>
-                {searching && <span className="text-xs text-muted-foreground">{t('Claude denkt nach, das dauert bis zu einer Minute …')}</span>}
+                {searching && <span className="text-xs text-muted-foreground">{t('Die KI denkt nach, das dauert bis zu einer Minute …')}</span>}
               </div>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">{t('Mit dem KI-Assistenten sucht Claude die passenden Agenten und vergleicht sie. Einschalten im Zahnrad unter App → KI-Assistent.')}</p>
+            <p className="text-xs text-muted-foreground">{t('Der KI-Assistent sucht die passenden Agenten und vergleicht sie. Einschalten im Zahnrad unter App → KI-Assistent …')}</p>
           )}
 
           {error && <Failure text={error} />}
 
           {shortlist && (
             <section className="flex flex-col gap-2">
-              <span className="text-sm font-medium">{t('Vorschläge von Claude')}</span>
-              {shortlist.candidates.length === 0 && <p className="text-sm text-muted-foreground">{t('Claude fand keinen passenden Agenten.')}</p>}
+              <span className="text-sm font-medium">{t('Vorschläge der KI')}</span>
+              {shortlist.candidates.length === 0 && <p className="text-sm text-muted-foreground">{t('Die KI fand keinen passenden Agenten.')}</p>}
               {shortlist.candidates.map((found) => {
                 const candidate = byKey.get(found.key)
                 if (!candidate) return null
@@ -242,17 +242,17 @@ function Compare({ picked, task, assistant, shortlist, comparison, onComparison,
       {loadError && <Failure text={loadError} />}
       {assistant && texts && (
         <div className="flex flex-col gap-2 rounded-md border p-3 text-sm">
-          <span className="font-medium">{t('Das bekommt Claude')}</span>
+          <span className="font-medium">{t('Das bekommt die KI')}</span>
           <ul className="flex list-disc flex-col gap-0.5 pl-5 text-xs text-muted-foreground">
             <li>{t('deine Aufgabe')}</li>
             <li>{t('die Anweisungen dieser {count} Agenten, etwa {size} kB', { count: picked.length, size: kilobytes(comparePromptSize(texts)) })}</li>
           </ul>
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" disabled={thinking || !task.trim()} onClick={() => void ask()}>
-              {thinking ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {t('Mit Claude vergleichen')}
+              {thinking ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {t('Mit KI vergleichen')}
             </Button>
             {!task.trim() && <span className="text-xs text-muted-foreground">{t('Dafür oben die Aufgabe beschreiben.')}</span>}
-            {thinking && <span className="text-xs text-muted-foreground">{t('Claude denkt nach, das dauert bis zu einer Minute …')}</span>}
+            {thinking && <span className="text-xs text-muted-foreground">{t('Die KI denkt nach, das dauert bis zu einer Minute …')}</span>}
           </div>
         </div>
       )}
@@ -261,7 +261,7 @@ function Compare({ picked, task, assistant, shortlist, comparison, onComparison,
         <Alert>
           <Sparkles />
           <AlertDescription className="flex flex-col gap-1">
-            <span className="font-medium text-foreground">{best ? t('Claude empfiehlt {agent}', { agent: best.agent.name }) : t('Claudes Einschätzung')}</span>
+            <span className="font-medium text-foreground">{best ? t('Die KI empfiehlt {agent}', { agent: best.agent.name }) : t('Einschätzung der KI')}</span>
             {comparison.verdict && <span>{comparison.verdict}</span>}
           </AlertDescription>
         </Alert>
@@ -295,7 +295,7 @@ function Compare({ picked, task, assistant, shortlist, comparison, onComparison,
                 </dl>
                 {assessment ? (
                   <div className="flex flex-col gap-1 text-xs">
-                    <span className="font-medium">{t('Eignung laut Claude: {fit} %', { fit: assessment.fit })}</span>
+                    <span className="font-medium">{t('Eignung laut KI: {fit} %', { fit: assessment.fit })}</span>
                     {assessment.strengths.length > 0 && (
                       <>
                         <span className="mt-1 font-medium">{t('Stärken')}</span>

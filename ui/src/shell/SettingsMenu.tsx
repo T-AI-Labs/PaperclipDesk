@@ -17,12 +17,12 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from '@/components/ui/menubar'
-import { type PageProps, assistantAvailable, errorMessage, exportSettings, importSettings, menuAction, setZoom } from '@/lib/client'
+import { type AssistantSource, type PageProps, assistantSources, errorMessage, exportSettings, importSettings, menuAction, setZoom } from '@/lib/client'
 import { ACCENTS, type ColorScheme, THEMES, type ThemePreset } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { LANGUAGES, t } from '@/i18n'
 
-export type Panel = 'server' | 'remotes' | 'updates' | 'templates' | 'merge' | 'add-agents' | 'find-agent' | 'add-skills' | 'wizard' | 'team' | 'skill-matrix' | 'company-check' | 'add-instructions' | 'compose' | 'company-review' | 'shortcuts'
+export type Panel = 'server' | 'remotes' | 'updates' | 'templates' | 'merge' | 'add-agents' | 'find-agent' | 'add-skills' | 'wizard' | 'team' | 'skill-matrix' | 'company-check' | 'add-instructions' | 'compose' | 'company-review' | 'shortcuts' | 'assistant'
 
 interface Props extends PageProps {
   zoomPercent: number
@@ -121,11 +121,11 @@ function Content({ settings, saving, save, zoomPercent, connected, update, onPan
     const frame = requestAnimationFrame(() => search.current?.focus())
     return () => cancelAnimationFrame(frame)
   }, [])
-  const [claudeCode, setClaudeCode] = useState<boolean | null>(null)
+  const [sources, setSources] = useState<AssistantSource[] | null>(null)
   useEffect(() => {
-    assistantAvailable()
-      .then(setClaudeCode)
-      .catch(() => setClaudeCode(false))
+    assistantSources()
+      .then(setSources)
+      .catch(() => setSources([]))
   }, [])
   const set = (next: Partial<typeof settings>) => void save({ ...settings, ...next }, '')
   const command = (id: string) => () => void menuAction(id).catch(failed)
@@ -263,27 +263,12 @@ function Content({ settings, saving, save, zoomPercent, connected, update, onPan
           ),
         },
         {
-          words: [t('KI-Assistent'), t('Aus'), t('Claude-Abo über Claude Code')],
+          words: [t('KI-Assistent …'), t('KI-Assistent'), t('Modell'), t('API-Schlüssel für {provider}', { provider: '' })],
           node: (
-            <MenubarSub key="assistant">
-              <MenubarSubTrigger inset>
-                {t('KI-Assistent')}
-                <span className="ml-auto pl-3 text-xs text-muted-foreground">{settings.assistant === 'claude_code' ? 'Claude' : t('Aus')}</span>
-              </MenubarSubTrigger>
-              <MenubarSubContent className="max-w-80">
-                <MenubarRadioGroup value={settings.assistant} onValueChange={(assistant) => set({ assistant: assistant as typeof settings.assistant })}>
-                  <MenubarRadioItem value="off" disabled={saving}>
-                    {t('Aus')}
-                  </MenubarRadioItem>
-                  <MenubarRadioItem value="claude_code" disabled={saving || claudeCode === false}>
-                    {t('Claude-Abo über Claude Code')}
-                  </MenubarRadioItem>
-                </MenubarRadioGroup>
-                <p className="px-2 py-1.5 text-xs text-muted-foreground">
-                  {claudeCode === false ? t('Claude Code ist nicht installiert.') : t('Hilft in den Assistenten mit Fragen und Vorschlägen. Die App gibt Claude deine Beschreibung, deine Antworten und den Vorlagenkatalog, beim Zusammenstellen auch, was sie dir vor dem Senden aus der Firma zeigt; es zählt gegen dein Abo.')}
-                </p>
-              </MenubarSubContent>
-            </MenubarSub>
+            <MenubarItem inset key="assistant" onSelect={() => onPanel('assistant')}>
+              {t('KI-Assistent …')}
+              <span className="ml-auto pl-3 text-xs text-muted-foreground">{sources?.find((source) => source.id === settings.assistant)?.label ?? t('Aus')}</span>
+            </MenubarItem>
           ),
         },
         {

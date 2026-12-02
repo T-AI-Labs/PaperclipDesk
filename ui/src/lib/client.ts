@@ -163,8 +163,10 @@ export interface Settings {
   language: string
   /// The newer Paperclip server the user installed, or null for the one this app is tested with; only `upgradeServer` changes it.
   server_version: string | null
-  /// Which AI helps in the wizards; 'claude_code' asks Claude through the user's Claude Code and subscription.
-  assistant: 'off' | 'claude_code'
+  /// Which AI helps in the wizards: 'off', or the id of an `AssistantSource`.
+  assistant: string
+  /// The model of that source; empty or one it no longer offers asks its default.
+  assistant_model: string
 }
 
 /// What the settings menu and its panels get from the shell.
@@ -252,7 +254,7 @@ export const updateSettings = (settings: Settings) => call<Settings>('update_set
 export const getLog = (file: string | null, lines: number) => call<LogTail>('get_log', { file, lines })
 export const clearLog = (file: string) => call<void>('clear_log', { file })
 export const openDataFolder = () => call<void>('open_data_folder')
-export type ProjectLink = 'repository' | 'report_issue' | 'github_tokens' | { template: string } | { clipmart_template: string } | { template_source: string } | { github_search: string } | { server_release: string }
+export type ProjectLink = 'repository' | 'report_issue' | 'github_tokens' | { template: string } | { clipmart_template: string } | { template_source: string } | { github_search: string } | { server_release: string } | { assistant_key: string }
 export const openProjectLink = (link: ProjectLink) => call<void>('open_project_link', { link })
 export const showPage = (page: LauncherPage) => call<void>('show_page', { page })
 export const getAbout = () => call<About>('get_about')
@@ -454,8 +456,28 @@ export interface Attention {
 /// The inbox of the company in front; null while no company is open.
 export const companyAttention = () => call<Attention | null>('company_attention')
 export const openPaperclipPath = (path: string) => call<void>('open_paperclip_path', { path })
-/// Whether Claude Code is installed, which the assistant needs.
-export const assistantAvailable = () => call<boolean>('assistant_available')
+export interface AssistantModel {
+  id: string
+  label: string
+  /// Whether the provider's free tier answers with it.
+  free: boolean
+}
+
+/// Where the assistant's answers come from: the user's Claude Code, or a provider with an API key.
+export interface AssistantSource {
+  id: string
+  label: string
+  models: AssistantModel[]
+  defaultModel: string
+  needsKey: boolean
+  freeKey: boolean
+  /// Claude Code is installed, or the provider's key is stored.
+  ready: boolean
+}
+
+export const assistantSources = () => call<AssistantSource[]>('assistant_sources')
+/// Stores a provider's key in the Windows credential store; an empty key removes it. The key never comes back to the shell.
+export const setAssistantKey = (source: string, key: string) => call<void>('set_assistant_key', { source, key })
 /// Asks the assistant the user turned on and resolves to its answer text.
 export const askAssistant = (prompt: string) => call<string>('ask_assistant', { prompt })
 /// Needs a token stored with `setGithubToken` or a signed-in GitHub CLI; an empty query finds what GitHub lists first.

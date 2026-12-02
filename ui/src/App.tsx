@@ -21,6 +21,7 @@ import type { Panel } from '@/shell/SettingsMenu'
 
 import Connect from './pages/Connect'
 import Logs from './pages/Logs'
+import Assistant from './panels/Assistant'
 import Remotes from './panels/Remotes'
 import Server from './panels/Server'
 import Shortcuts from './panels/Shortcuts'
@@ -48,8 +49,9 @@ const PANEL_TITLES: Record<Panel, Message> = {
   'skill-matrix': 'Skill-Matrix',
   'company-check': 'Firmencheck',
   'add-instructions': 'Anweisungen laden',
-  compose: 'Mit Claude zusammenstellen',
-  'company-review': 'Mit Claude bewerten',
+  compose: 'Mit KI zusammenstellen',
+  'company-review': 'Mit KI bewerten',
+  assistant: 'KI-Assistent',
   shortcuts: 'Tastenkürzel',
 }
 
@@ -245,7 +247,7 @@ export default function App() {
           </header>
           <div className="flex min-h-0 flex-1 flex-col gap-4 px-6 py-4">
             <Suspense fallback={<LoaderCircle className="size-4 animate-spin text-muted-foreground" />}>
-              {fullPanel === 'wizard' ? <Wizard snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} onDraft={onDraft} /> : fullPanel === 'team' || fullPanel === 'skill-matrix' || fullPanel === 'company-check' ? <Team snapshot={snapshot} view={fullPanel} onView={openPanel} onReview={() => openPanel('company-review')} onDone={closePanel} /> : fullPanel === 'add-instructions' ? <LoadInstructions snapshot={snapshot} onDone={closePanel} /> : fullPanel === 'compose' || fullPanel === 'company-review' ? <CompanyAssistant snapshot={snapshot} enabled={settings.assistant === 'claude_code'} review={fullPanel === 'company-review'} /> : fullPanel === 'find-agent' ? <FindAgent snapshot={snapshot} assistant={settings.assistant === 'claude_code'} onDone={closePanel} /> : <Templates key={fullPanel} mode={fullPanel} snapshot={snapshot} onDone={closePanel} />}
+              {fullPanel === 'wizard' ? <Wizard snapshot={snapshot} assistant={settings.assistant !== 'off'} onDone={closePanel} onDraft={onDraft} /> : fullPanel === 'team' || fullPanel === 'skill-matrix' || fullPanel === 'company-check' ? <Team snapshot={snapshot} view={fullPanel} onView={openPanel} onReview={() => openPanel('company-review')} onDone={closePanel} /> : fullPanel === 'add-instructions' ? <LoadInstructions snapshot={snapshot} onDone={closePanel} /> : fullPanel === 'compose' || fullPanel === 'company-review' ? <CompanyAssistant snapshot={snapshot} enabled={settings.assistant !== 'off'} review={fullPanel === 'company-review'} /> : fullPanel === 'find-agent' ? <FindAgent snapshot={snapshot} assistant={settings.assistant !== 'off'} onDone={closePanel} /> : <Templates key={fullPanel} mode={fullPanel} snapshot={snapshot} onDone={closePanel} />}
             </Suspense>
           </div>
         </section>
@@ -293,6 +295,7 @@ export default function App() {
             {panel === 'remotes' && <Remotes snapshot={snapshot} onChanged={setSnapshot} />}
             {panel === 'updates' && <Updates {...props} updater={updater} />}
             {panel === 'shortcuts' && <Shortcuts snapshot={snapshot} {...props} />}
+            {panel === 'assistant' && <Assistant {...props} />}
           </div>
         </SheetContent>
       </Sheet>

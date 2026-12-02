@@ -148,7 +148,7 @@ function Composer({ snapshot, company, review }: { snapshot: Snapshot; company: 
         <CompanyPicker companies={snapshot.companies} />
       </div>
       {review ? (
-        <p className="text-sm">{t('Claude liest {company} als Ganzes und sagt, wo die Firma hakt und was sie besser oder günstiger macht.', { company: name })}</p>
+        <p className="text-sm">{t('Die KI liest {company} als Ganzes und sagt, wo die Firma hakt und was sie besser oder günstiger macht.', { company: name })}</p>
       ) : (
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t('Was soll {company} danach können?', { company: name })}
@@ -157,7 +157,7 @@ function Composer({ snapshot, company, review }: { snapshot: Snapshot; company: 
       )}
 
       <div className="flex flex-col gap-2 rounded-md border p-3 text-sm">
-        <span className="font-medium">{t('Das bekommt Claude')}</span>
+        <span className="font-medium">{t('Das bekommt die KI')}</span>
         <ul className="flex list-disc flex-col gap-0.5 pl-5 text-xs text-muted-foreground">
           {review ? (
             <>
@@ -178,14 +178,14 @@ function Composer({ snapshot, company, review }: { snapshot: Snapshot; company: 
             {t('Auch die Anweisungen der Agenten, etwa {size} kB', { size: kilobytes })}
           </Label>
         </div>
-        <p className="text-xs text-muted-foreground">{withInstructions ? t('Claude Code läuft ohne Werkzeuge und zählt gegen dein Abo.') : t('Ohne die Anweisungen kann Claude keine neuen vorschlagen. Claude Code läuft ohne Werkzeuge und zählt gegen dein Abo.')}</p>
+        <p className="text-xs text-muted-foreground">{withInstructions ? t('Die KI arbeitet ohne Werkzeuge und sieht nur, was hier steht.') : t('Ohne die Anweisungen kann die KI keine neuen vorschlagen. Sie arbeitet ohne Werkzeuge und sieht nur, was hier steht.')}</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" disabled={thinking || applying || (!review && !wish.trim())} onClick={() => void ask()}>
-          {thinking ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {review ? t('Bewerten lassen') : t('An Claude senden')}
+          {thinking ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {review ? t('Bewerten lassen') : t('An die KI senden')}
         </Button>
-        {thinking && <span className="text-xs text-muted-foreground">{t('Claude denkt nach, das dauert bis zu einer Minute …')}</span>}
+        {thinking && <span className="text-xs text-muted-foreground">{t('Die KI denkt nach, das dauert bis zu einer Minute …')}</span>}
       </div>
 
       {error && (
@@ -199,7 +199,7 @@ function Composer({ snapshot, company, review }: { snapshot: Snapshot; company: 
         <div className="flex flex-col gap-2">
           {advice.verdict && (
             <div className="flex flex-col gap-1 rounded-md bg-muted/40 p-3 text-sm">
-              <span className="font-medium">{t('Urteil von Claude')}</span>
+              <span className="font-medium">{t('Urteil der KI')}</span>
               <p className="whitespace-pre-wrap">{advice.verdict}</p>
             </div>
           )}
@@ -207,7 +207,7 @@ function Composer({ snapshot, company, review }: { snapshot: Snapshot; company: 
             <FindingCard key={finding.key} finding={finding} />
           ))}
           {review && <h3 className="mt-2 text-sm font-medium">{t('Vorschläge')}</h3>}
-          {advice.suggestions.length === 0 &&<p className="text-sm text-muted-foreground">{t('Claude schlägt keine Änderung vor.')}</p>}
+          {advice.suggestions.length === 0 &&<p className="text-sm text-muted-foreground">{t('Die KI schlägt keine Änderung vor.')}</p>}
           {advice.suggestions.map((suggestion, index) => {
             const outcome = outcomes[index]
             const agent = 'agent' in suggestion ? ready.agents.find((known) => known.id === suggestion.agent) : undefined
@@ -236,10 +236,10 @@ function Composer({ snapshot, company, review }: { snapshot: Snapshot; company: 
                     {suggestion.why && <span className="text-xs text-muted-foreground">{suggestion.why}</span>}
                   </span>
                 </label>
-                {!outcome?.done && suggestion.kind === 'capabilities' && <InstructionsCompare before={agent?.capabilities ?? null} after={suggestion.text} label={t('Vorschlag von Claude')} />}
+                {!outcome?.done && suggestion.kind === 'capabilities' && <InstructionsCompare before={agent?.capabilities ?? null} after={suggestion.text} label={t('Vorschlag der KI')} />}
                 {!outcome?.done && suggestion.kind === 'instructions' && (
                   <>
-                    <InstructionsCompare before={files[suggestion.agent] ?? null} after={suggestion.content} label={t('Vorschlag von Claude')} />
+                    <InstructionsCompare before={files[suggestion.agent] ?? null} after={suggestion.content} label={t('Vorschlag der KI')} />
                     <p className="text-xs text-muted-foreground">{t('Das ersetzt die Datei {file} von {agent}. Der bisherige Text lässt sich hier nicht wiederherstellen.', { file: agent?.entryFile ?? 'AGENTS.md', agent: agent?.name ?? '' })}</p>
                   </>
                 )}
@@ -249,7 +249,7 @@ function Composer({ snapshot, company, review }: { snapshot: Snapshot; company: 
           })}
           {advice.notes.length > 0 && (
             <div className="flex flex-col gap-1 rounded-md bg-muted/40 p-3 text-xs">
-              <span className="font-medium">{t('Außerdem rät Claude')}</span>
+              <span className="font-medium">{t('Außerdem rät die KI')}</span>
               {advice.notes.map((note) => (
                 <span key={note} className="text-muted-foreground">
                   {note}

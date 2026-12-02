@@ -30,7 +30,7 @@ test('compares agents side by side with their instructions', async ({ company, s
     await expect(column.getByText(/^\d+ Wörter$/)).toBeVisible({ timeout: GITHUB_TIMEOUT })
     await expect(column.locator('pre')).not.toBeEmpty()
   }
-  await expect(shell.getByRole('button', { name: 'Mit Claude vergleichen' })).toBeHidden()
+  await expect(shell.getByRole('button', { name: 'Mit KI vergleichen' })).toBeHidden()
 
   await shell.getByRole('button', { name: 'Zurück zur Auswahl' }).click()
   await expect(shell.getByText('2 von höchstens 4 zum Vergleich ausgewählt')).toBeVisible()

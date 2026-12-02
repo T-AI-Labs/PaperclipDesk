@@ -47,8 +47,8 @@ function parts({ language, connected, companies, agents }: MenuContext) {
     companyList: companies.length > 0 ? [...companies.map((company) => check(`company.${company.id}`, company.name, company.current)), separator] : [],
     manage: [page('companies', 'Firmen verwalten …'), page('company/settings', 'Firmeneinstellungen')],
     build: [item('shell.wizard', text('Neue Firma …')), item('shell.templates', text('Neue Firma aus Vorlage …'))],
-    overview: [intoCurrent('shell.team', 'Team-Übersicht'), intoCurrent('shell.skill_matrix', 'Skill-Matrix'), intoCurrent('shell.company_check', 'Firmencheck'), intoCurrent('shell.company_review', 'Mit Claude bewerten …')],
-    load: [intoCurrent('shell.merge', 'Vorlage …'), intoCurrent('shell.add_agents', 'Agent aus dem Katalog …'), intoCurrent('shell.find_agent', 'Agent für eine Aufgabe finden …'), intoCurrent('shell.add_skills', 'Skills hinzufügen …'), intoCurrent('shell.add_instructions', 'Anweisungen …'), intoCurrent('shell.compose', 'Mit Claude zusammenstellen …')],
+    overview: [intoCurrent('shell.team', 'Team-Übersicht'), intoCurrent('shell.skill_matrix', 'Skill-Matrix'), intoCurrent('shell.company_check', 'Firmencheck'), intoCurrent('shell.company_review', 'Mit KI bewerten …')],
+    load: [intoCurrent('shell.merge', 'Vorlage …'), intoCurrent('shell.add_agents', 'Agent aus dem Katalog …'), intoCurrent('shell.find_agent', 'Agent für eine Aufgabe finden …'), intoCurrent('shell.add_skills', 'Skills hinzufügen …'), intoCurrent('shell.add_instructions', 'Anweisungen …'), intoCurrent('shell.compose', 'Mit KI zusammenstellen …')],
     work: [label('Arbeit'), page('dashboard', 'Dashboard'), page('inbox', 'Posteingang'), page('issues', 'Aufgaben'), page('goals', 'Ziele')],
     team: [label('Team'), agentsEntry, page('approvals', 'Genehmigungen'), page('costs', 'Kosten')],
     help: [

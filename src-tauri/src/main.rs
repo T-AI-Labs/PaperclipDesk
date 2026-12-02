@@ -5,6 +5,7 @@ mod assistant;
 mod client;
 mod companies;
 mod connection;
+mod credentials;
 mod github;
 mod i18n;
 mod instance;
@@ -280,20 +281,31 @@ async fn open_paperclip_path(client: Shared<'_>, path: String) -> Result<(), Str
     tauri::async_runtime::spawn_blocking(move || client.open_paperclip_path(&path)).await.map_err(|e| e.to_string())?
 }
 
-/// Whether Claude Code is installed, so the assistant can be turned on.
+/// The sources the assistant can ask, with their models and whether each is ready: Claude Code installed or the key stored.
 #[tauri::command]
-async fn assistant_available() -> Result<bool, String> {
-    Ok(assistant::find().is_some())
+async fn assistant_sources(client: Shared<'_>) -> Result<Vec<assistant::SourceInfo>, String> {
+    let user_data = client.paths.user_data.clone();
+    tauri::async_runtime::spawn_blocking(move || assistant::sources(&user_data)).await.map_err(|e| e.to_string())
+}
+
+/// Stores the API key of a provider in the Windows credential store, or removes it when `key` is empty.
+#[tauri::command]
+async fn set_assistant_key(client: Shared<'_>, source: String, key: String) -> Result<(), String> {
+    assistant::set_key(&client.paths.user_data, &source, &key)
 }
 
 /// Asks the assistant the user turned on; the shell writes the prompt and reads the JSON in the answer.
 #[tauri::command]
 async fn ask_assistant(client: Shared<'_>, prompt: String) -> Result<String, String> {
-    if client.settings.lock().unwrap().assistant != assistant::CLAUDE_CODE {
+    let (source, model) = {
+        let settings = client.settings.lock().unwrap();
+        (settings.assistant.clone(), settings.assistant_model.clone())
+    };
+    if source == assistant::OFF {
         return Err(i18n::t("Der KI-Assistent ist in den Einstellungen ausgeschaltet.").to_owned());
     }
-    let claude = assistant::find().ok_or_else(|| i18n::t("Claude Code wurde nicht gefunden. Installiere es und melde dich mit deinem Claude-Abo an.").to_owned())?;
-    tauri::async_runtime::spawn_blocking(move || assistant::ask(&claude, &prompt)).await.map_err(|e| e.to_string())?
+    let user_data = client.paths.user_data.clone();
+    tauri::async_runtime::spawn_blocking(move || assistant::ask(&user_data, &source, &model, &prompt)).await.map_err(|e| e.to_string())?
 }
 
 /// Searches GitHub for company packages beyond the catalog, with the token the user stored or that of the GitHub CLI.
@@ -329,13 +341,7 @@ async fn github_access(client: Shared<'_>) -> Result<Option<github::Access>, Str
 /// Stores the token for GitHub's search in the Windows credential store, or removes it when `token` is empty.
 #[tauri::command]
 async fn set_github_token(client: Shared<'_>, token: String) -> Result<(), String> {
-    match token.trim() {
-        "" => {
-            github::token::delete(&client.paths.user_data);
-            Ok(())
-        }
-        token => github::token::write(&client.paths.user_data, token),
-    }
+    credentials::write(&client.paths.user_data, github::TOKEN, &token)
 }
 
 #[tauri::command]
@@ -719,7 +725,8 @@ fn main() -> anyhow::Result<()> {
             set_agent_capabilities,
             read_company_package,
             open_paperclip_path,
-            assistant_available,
+            assistant_sources,
+            set_assistant_key,
             ask_assistant,
             search_templates,
             search_skills,

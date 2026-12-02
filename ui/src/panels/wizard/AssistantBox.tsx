@@ -78,7 +78,7 @@ export default function AssistantBox({ enabled, draft, onApply }: { enabled: boo
             {thinking ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {proposal ? t('Neuer Vorschlag') : t('Vorschlag holen')}
           </Button>
         )}
-        {thinking && <span className="text-xs text-muted-foreground">{t('Claude denkt nach, das dauert bis zu einer Minute …')}</span>}
+        {thinking && <span className="text-xs text-muted-foreground">{t('Die KI denkt nach, das dauert bis zu einer Minute …')}</span>}
       </div>
 
       {error && (

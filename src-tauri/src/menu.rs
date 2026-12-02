@@ -53,6 +53,8 @@ pub enum ProjectLink {
     GithubSearch(String),
     /// What changed in a version of the Paperclip server, before the user installs it.
     ServerRelease(String),
+    /// Where the user makes a key for a provider of the AI assistant, by its id.
+    AssistantKey(String),
 }
 
 /// A GitHub repository as owner/name, with nothing in it that leaves the repository's page.
@@ -79,6 +81,7 @@ pub fn open_project_link(client: &Client, link: ProjectLink) -> Result<(), Strin
         ProjectLink::TemplateSource(repository) => github_repository(&repository)?,
         ProjectLink::GithubSearch(words) => github::search_page(&words),
         ProjectLink::ServerRelease(version) if crate::server_package::is_version(&version) => format!("https://github.com/paperclipai/paperclip/releases/tag/v{version}"),
+        ProjectLink::AssistantKey(source) => crate::assistant::key_url(&source)?,
         ProjectLink::ServerRelease(version) => return Err(i18n::f("Die Server-Version {} ist nicht verfügbar.", &[&version])),
     };
     tauri_plugin_opener::open_url(url, None::<&str>).map_err(|e| e.to_string())
@@ -150,14 +153,14 @@ pub fn build(client: &Client) -> Vec<Menu> {
         into_current(SHELL_TEAM, i18n::t("Team-Übersicht").to_owned()),
         into_current(SHELL_SKILL_MATRIX, i18n::t("Skill-Matrix").to_owned()),
         into_current(SHELL_COMPANY_CHECK, i18n::t("Firmencheck").to_owned()),
-        into_current(SHELL_COMPANY_REVIEW, i18n::t("Mit Claude bewerten …").to_owned()),
+        into_current(SHELL_COMPANY_REVIEW, i18n::t("Mit KI bewerten …").to_owned()),
         label(i18n::t("In diese Firma laden")),
         into_current(SHELL_MERGE, i18n::t("Vorlage …").to_owned()),
         into_current(SHELL_ADD_AGENTS, i18n::t("Agent aus dem Katalog …").to_owned()),
         into_current(SHELL_FIND_AGENT, i18n::t("Agent für eine Aufgabe finden …").to_owned()),
         into_current(SHELL_ADD_SKILLS, i18n::t("Skills hinzufügen …").to_owned()),
         into_current(SHELL_ADD_INSTRUCTIONS, i18n::t("Anweisungen …").to_owned()),
-        into_current(SHELL_COMPOSE, i18n::t("Mit Claude zusammenstellen …").to_owned()),
+        into_current(SHELL_COMPOSE, i18n::t("Mit KI zusammenstellen …").to_owned()),
     ];
 
     // Paperclip's page of an agent links only some of its sections, its instructions not at all.
