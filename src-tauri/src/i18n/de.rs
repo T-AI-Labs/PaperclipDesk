@@ -1,5 +1,5 @@
 /// The texts as they stand in the code. Every other language lists its translations in this order.
-pub const MESSAGES: [&str; 173] = [
+pub const MESSAGES: [&str; 174] = [
     "Paperclip-Server wird heruntergeladen … {} von {} MB",
     "Paperclip-Server wird heruntergeladen … {} MB",
     "Paperclip-Server wird entpackt …",
@@ -124,9 +124,10 @@ pub const MESSAGES: [&str; 173] = [
     "GitHub lässt gerade keine weiteren Suchen zu; bitte später erneut versuchen.",
     "GitHub antwortet nicht: {}",
     "Für die Suche auf GitHub braucht es ein Token.",
-    "{} wurde nicht gefunden. Installiere die CLI und melde dich dort an.",
-    "{} hat nicht rechtzeitig geantwortet.",
+    "Claude Code antwortet nicht: {}",
+    "Claude Code hat nicht rechtzeitig geantwortet.",
     "Der KI-Assistent ist in den Einstellungen ausgeschaltet.",
+    "Claude Code wurde nicht gefunden. Installiere es und melde dich mit deinem Claude-Abo an.",
     "Diese Seite gibt es in Paperclip nicht.",
     "Darin ist kein Firmenpaket: Es fehlt eine COMPANY.md.",
     "Das Firmenpaket ist größer als 50 MB.",

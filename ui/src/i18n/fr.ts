@@ -362,7 +362,7 @@ export const fr: Catalogue = [
   'Remplace les {count} agents du brouillon.',
   'Désactivé',
   'Abonnement Claude via Claude Code',
-  '{name} n’est pas installé.',
+  'Claude Code n’est pas installé.',
   'Aide dans les assistants avec des questions et des propositions. L’application donne à l’IA votre description, vos réponses et le catalogue de modèles et, pour composer ou évaluer, aussi ce qu’elle vous montre de l’entreprise avant l’envoi.',
   'Nouvelle entreprise',
   'Fermer',
@@ -664,8 +664,4 @@ export const fr: Catalogue = [
   'Avec l’offre gratuite, Google peut utiliser ce que vous envoyez pour améliorer ses produits ; pour composer et évaluer, cela inclut les instructions de vos agents.',
   'D’où viennent les réponses',
   'Clé manquante',
-  'Abonnement ChatGPT ou compte OpenAI via la CLI Codex',
-  'Compte Google via la CLI Gemini',
-  'Compte dans votre abonnement ChatGPT ou votre crédit OpenAI.',
-  'Un compte Google inclut un quota gratuit.',
 ]

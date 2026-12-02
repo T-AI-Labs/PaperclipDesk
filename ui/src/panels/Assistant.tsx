@@ -9,18 +9,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { type AssistantSource, type PageProps, assistantSources, errorMessage, openProjectLink, setAssistantKey } from '@/lib/client'
-import { type Message, t } from '@/i18n'
+import { t } from '@/i18n'
 
 const failed = (e: unknown) => toast.error(errorMessage(e))
 
-/// The CLIs bring the user's own sign-in, so they are named by what pays for them.
-const CLI_LABELS: Record<string, Message> = { claude_code: 'Claude-Abo über Claude Code', codex_cli: 'ChatGPT-Abo oder OpenAI-Konto über die Codex CLI', gemini_cli: 'Google-Konto über die Gemini CLI' }
-const CLI_HINTS: Record<string, Message> = { claude_code: 'Zählt gegen dein Claude-Abo.', codex_cli: 'Zählt gegen dein ChatGPT-Abo oder dein OpenAI-Guthaben.', gemini_cli: 'Mit einem Google-Konto gibt es ein kostenloses Kontingent.' }
-
-const label = (source: AssistantSource) => (source.needsKey ? source.label : t(CLI_LABELS[source.id] ?? 'Claude-Abo über Claude Code'))
-
 function hint(source: AssistantSource) {
-  if (!source.needsKey) return source.ready ? t(CLI_HINTS[source.id] ?? 'Zählt gegen dein Claude-Abo.') : t('{name} ist nicht installiert.', { name: source.label })
+  if (!source.needsKey) return source.ready ? t('Zählt gegen dein Claude-Abo.') : t('Claude Code ist nicht installiert.')
   return source.freeKey ? t('Kostenloser API-Schlüssel') : t('Mit eigenem API-Schlüssel, nach Verbrauch bezahlt')
 }
 
@@ -102,7 +96,7 @@ export default function Assistant({ settings, saving, save }: PageProps) {
                 onChange={() => void save({ ...settings, assistant: source?.id ?? 'off', assistant_model: '' }, '')}
               />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-sm">{source ? label(source) : t('Aus')}</span>
+                <span className="text-sm">{source ? (source.needsKey ? source.label : t('Claude-Abo über Claude Code')) : t('Aus')}</span>
                 {source && <span className="text-xs text-muted-foreground">{hint(source)}</span>}
               </span>
               {source?.needsKey && !source.ready && <Badge variant="outline">{t('Schlüssel fehlt')}</Badge>}
