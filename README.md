@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/T-AI-Labs/PaperclipDesk/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/T-AI-Labs/PaperclipDesk/ci.yml?branch=main&style=flat-square&label=ci" alt="CI"></a>
   <a href="https://github.com/T-AI-Labs/PaperclipDesk/releases"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FT-AI-Labs%2FPaperclipDesk%2Fmain%2Fsrc-tauri%2Ftauri.conf.json&query=%24.version&style=flat-square&label=version" alt="Version"></a>
-  <a href="https://docs.paperclip.ing/"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FT-AI-Labs%2FPaperclipDesk%2Fmain%2Fpackage.json&query=%24.paperclip.server&style=flat-square&label=paperclip%20server" alt="Paperclip server version"></a>
+  <a href="https://github.com/paperclipai/paperclip"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FT-AI-Labs%2FPaperclipDesk%2Fmain%2Fpackage.json&query=%24.paperclip.server&style=flat-square&label=paperclip%20server" alt="Paperclip server version"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?style=flat-square" alt="Platform: Windows 10 and 11">
   <img src="https://img.shields.io/badge/languages-11-4c9a2a?style=flat-square" alt="11 languages">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-8a2be2?style=flat-square" alt="License: MIT"></a>
@@ -22,7 +22,7 @@
 
 ## What Paperclip does
 
-[Paperclip](https://docs.paperclip.ing/) runs a company whose employees are AI agents. You set the goal and act as its board; the agents plan, split and do the work, and come to you for the decisions that matter.
+[Paperclip](https://github.com/paperclipai/paperclip) runs a company whose employees are AI agents. You set the goal and act as its board; the agents plan, split and do the work, and come to you for the decisions that matter.
 
 | | |
 | --- | --- |
@@ -47,7 +47,7 @@ PaperclipDesk is there to set up AI companies quickly and to run them well. Pape
 
 Above the table, **All · Companies · Agents · Skills** switches between ready-made companies and collections of single agents and skills on GitHub, chosen by their stars; a collection's agents and skills are offered in the wizard. The free templates of [Clipmart](https://www.clipmart.ai/) are in the same table, with Clipmart's estimate of their monthly AI costs and an evaluation of what their packages hold; the app builds such a package itself and imports it like any other. A package of your own, a ZIP or a folder, opens from **Own package** above the table. With a GitHub token or a signed-in GitHub CLI, the **GitHub** button searches GitHub for company packages outside the catalog and for any repository with skills.
 
-Before the company is created, you choose which AI its agents work with: a standard for all, e.g. Claude Code with your subscription and the newest Opus model, and any agent set apart; an agent whose template names no adapter would otherwise come in as a plain command without AI. A Claude Code agent that ends up without a model gets the newest Opus at medium effort, and every new agent runs one task at a time instead of Paperclip's twenty in parallel. Only then does the app start the local server, and Paperclip creates the company and switches to it.
+Before the company is created, you choose which AI its agents work with: a standard for all, e.g. Claude Code with your subscription and the newest Opus model, and any agent set apart; an agent whose template names no adapter would otherwise come in as a plain command without AI. A Claude Code agent that ends up without a model gets the newest Opus at medium effort, and every new agent runs one task at a time instead of Paperclip's twenty in parallel. Only then does the app start the local server, and Paperclip creates the company and switches to it. Projects and tasks the template brings come along: a task lands in the backlog unless the template gives it another status, and a recurring routine runs on its schedule from then on.
 
 <p align="center"><img src="assets/templates.png" alt="The template page with the table of ready-made companies, their category, agents, skills, teams, levels, stars and last update" width="100%"></p>
 
@@ -130,7 +130,7 @@ The icon in the system tray, on by default, brings the window forward with a cli
 
 <p align="center"><img src="assets/settings.png" alt="The gear menu open over Paperclip, with zoom, colour scheme, accent colour, design, language and the entry for the local server" width="100%"></p>
 
-**Updates …** opens one panel for every update. It shows the version of PaperclipDesk, searches for a newer one and has the switch for the search at launch; below, it offers newer versions of the Paperclip server from a list the project signs and copies the data first if you keep the backup on. Once a new version of the app is out, a dot on the gear says so.
+**Updates …** opens one panel for every update. It shows the version of PaperclipDesk, searches for a newer one and has the switch for the search at launch; below, it offers newer versions of the Paperclip server from a list the project signs, with Paperclip's release notes of each, and copies the data first if you keep the backup on. Once a new version of the app is out, a dot on the gear says so.
 
 **Local server …** opens the **Paperclip server** panel over Paperclip. It shows the version of the local server, restarts or reinstalls the server, has an editor for its `config.json` and `.env`, and resets it. The first time the app starts a local server, it turns Paperclip's experimental **Streamlined UI** off; you can turn it on again in Paperclip's instance settings, and the app leaves it so.
 

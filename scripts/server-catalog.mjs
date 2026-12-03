@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Writes the list of server packages the app may install (build/server-versions.json) from the
+ * Writes the list of server packages the app may install (build/server-versions.json), with Paperclip's release notes, from the
  * server-v<version> releases of this repository, signs it and publishes both in the release
  * "server-catalog". The app installs a version only from a list whose signature matches
  * src-tauri/server-catalog.pub.
@@ -32,6 +32,16 @@ const versions = releases
   .filter((release) => !release.isDraft && /^server-v\d+(\.\d+)*$/.test(release.tagName))
   .map((release) => release.tagName.slice("server-v".length));
 
+// Signed with the list, so the updates panel shows them without asking GitHub for anything else.
+function paperclipNotes(version) {
+  try {
+    return gh("release", "view", `v${version}`, "--repo", "paperclipai/paperclip", "--json", "body", "--jq", ".body").trim() || undefined;
+  } catch {
+    console.warn(`[server-catalog] Paperclip ${version} has no release notes.`);
+    return undefined;
+  }
+}
+
 const downloads = path.join(buildDir, "server-catalog");
 rmSync(downloads, { recursive: true, force: true });
 const packages = versions.map((version) => {
@@ -40,7 +50,7 @@ const packages = versions.map((version) => {
   gh("release", "download", `server-v${version}`, "--pattern", "*.sha256", "--dir", dir);
   const sha256 = readFileSync(path.join(dir, `paperclip-server-${version}-win-x64.zip.sha256`), "utf8").trim();
   if (!/^[0-9a-f]{64}$/.test(sha256)) throw new Error(`server-v${version} has no valid checksum`);
-  return { version, sha256 };
+  return { version, sha256, notes: paperclipNotes(version) };
 });
 rmSync(downloads, { recursive: true, force: true });
 

@@ -262,7 +262,8 @@ export const getServerInfo = () => call<ServerInfo>('server_info')
 export const restartLocalServer = () => call<void>('restart_local_server')
 export const reinstallServer = () => call<void>('reinstall_server')
 /// The server versions newer than the local one, newest first, from the list the project signs.
-export const serverVersions = () => call<string[]>('server_versions')
+export const serverVersions = () => call<ServerRelease[]>('server_versions')
+export type ServerRelease = { version: string; notes: string | null }
 /// Installs a newer server and starts it; resolves to where the data was copied, or null without a backup.
 export const upgradeServer = (version: string, backup: boolean) => call<string | null>('upgrade_server', { version, backup })
 export const readServerConfig = () => call<ServerConfig>('read_server_config')

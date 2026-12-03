@@ -117,6 +117,8 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
    when the app read it.
 5. **The local server must not outlive the app**, and neither may its PostgreSQL. A worker left behind holds the
    database's shared memory and the next start fails; `kill_stale_postgres` ends what belongs to this app's own server.
+   A `postmaster.pid` whose PID no longer runs PostgreSQL is removed before each start (`remove_stale_postgres_lock`):
+   Paperclip only checks that the PID exists, and once Windows has given it to another program it refuses to start.
    The server runs in a job object that Windows ends with the app, also after a crash or when the session ends; the exit
    ends that job and starts no process, because a process started while Windows shuts down fails with an error dialog.
 6. **User data is never deleted silently.** A reset asks first and offers a backup. Uninstalling removes all of the app's
@@ -139,7 +141,7 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
 release build has no server inside: it downloads the package for its pinned version on the first local start.
 
 A newer server the user can install from the updates panel, from the list `npm run server-catalog` publishes in the
-release `server-catalog`: `server-versions.json` with each packaged version and its SHA-256, and `.sig` with its
+release `server-catalog`: `server-versions.json` with each packaged version, its SHA-256 and Paperclip's release notes, and `.sig` with its
 signature, which the app checks with the public key in `src-tauri/server-catalog.pub`. That key is not the
 updater's: the list is signed next to packages built from Paperclip's code, and a key stolen there must not sign app
 updates. The private key is the secret `SERVER_CATALOG_SIGNING_KEY` of the environment `server-catalog`, and its
@@ -251,7 +253,7 @@ latest release; the daily check runs on Linux and only a missing package starts 
 away from secrets: `build` runs Paperclip's install scripts on Windows without any secret or write token and hands the
 package on as an artifact, `publish` creates the `server-v<version>` release from it, and `sign` writes and signs the
 list of server versions. `sign` runs in the environment `server-catalog`, which holds `SERVER_CATALOG_SIGNING_KEY`
-and waits 24 hours before it signs: a Paperclip release that turns out to be compromised can be caught and the run
+and waits 24 hours before it signs, with no reviewer to approve it: a Paperclip release that turns out to be compromised can be caught and the run
 cancelled in that time, before the version reaches the users. A manual dispatch for a version that is packaged already
 signs the list again.
 

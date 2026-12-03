@@ -58,14 +58,29 @@ if (!serverVersion) {
 
 // ── Try to install @paperclipai/ui from npm first (future-proofing) ─────────
 
+// A registry hiccup must not send the build down the clone path, which needs pnpm and upstream's whole install.
+async function findUiVersion() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      // npm and pnpm are .cmd files on Windows, which Node only starts through a shell.
+      return execFileSync("npm", ["view", `@paperclipai/ui@${serverVersion}`, "version"], {
+        shell: true,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        timeout: 60000,
+      }).trim();
+    } catch (error) {
+      const output = `${error.stderr ?? ""}${error.message}`;
+      if (output.includes("E404")) return "";
+      console.log(`[build-ui] npm view failed (attempt ${attempt} of 3): ${output.trim().split("\n")[0]}`);
+      if (attempt === 3) return "";
+      await new Promise((resolve) => setTimeout(resolve, 10000));
+    }
+  }
+}
+
 try {
-  // npm and pnpm are .cmd files on Windows, which Node only starts through a shell.
-  const uiVersion = execFileSync("npm", ["view", `@paperclipai/ui@${serverVersion}`, "version"], {
-    shell: true,
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-    timeout: 15000,
-  }).trim();
+  const uiVersion = await findUiVersion();
 
   if (uiVersion) {
     console.log(`[build-ui] Found @paperclipai/ui@${uiVersion} on npm, installing...`);
@@ -95,8 +110,8 @@ try {
     rmSync(uiStagingDir, { recursive: true, force: true });
     console.log("[build-ui] npm package didn't contain usable UI dist, falling back to clone.");
   }
-} catch {
-  // @paperclipai/ui not on npm yet — expected, fall through to clone approach
+} catch (error) {
+  console.log(`[build-ui] Installing the UI from npm failed, falling back to clone: ${error.message.split("\n")[0]}`);
 }
 
 // ── Clone upstream and build UI ─────────────────────────────────────────────

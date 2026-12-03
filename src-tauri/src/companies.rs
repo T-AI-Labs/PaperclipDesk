@@ -282,16 +282,22 @@ fn run_import(webview: &Webview, body: &serde_json::Value) -> Result<Imported, S
 /// Imports a template as a new company and returns its id. `secrets` fills the template's environment inputs;
 /// Paperclip stores them as secrets, the app keeps nothing of them.
 pub fn import(webview: &Webview, source: &TemplateSource, name: Option<&str>, secrets: &HashMap<String, String>, adapters: &HashMap<String, AdapterOverride>) -> Result<String, String> {
-    let body = serde_json::json!({
-        "source": source.body()?,
-        "target": { "mode": "new_company", "newCompanyName": name.map(str::trim).filter(|name| !name.is_empty()) },
-        "secretValues": secrets,
-        "adapterOverrides": adapters,
-    });
-    let company = run_import(webview, &body)?.company.id;
+    let company = run_import(webview, &new_company(source, name, secrets, adapters)?)?.company.id;
     let agents = request(webview, "GET", &format!("/api/companies/{company}/agents"), serde_json::Value::Null)?;
     give_run_defaults(webview, &company, serde_json::from_value(agents).unwrap_or_default())?;
     Ok(company)
+}
+
+/// The import of a template as a new company, with the projects and tasks it brings, as Paperclip's own import page asks for it.
+fn new_company(source: &TemplateSource, name: Option<&str>, secrets: &HashMap<String, String>, adapters: &HashMap<String, AdapterOverride>) -> Result<serde_json::Value, String> {
+    Ok(serde_json::json!({
+        "source": source.body()?,
+        "target": { "mode": "new_company", "newCompanyName": name.map(str::trim).filter(|name| !name.is_empty()) },
+        // Without it Paperclip leaves out a package's projects and tasks, and with the tasks its routines.
+        "include": { "company": true, "agents": true, "projects": true, "issues": true },
+        "secretValues": secrets,
+        "adapterOverrides": adapters,
+    }))
 }
 
 /// What goes into a company that exists: some agents of a package with their skills, or only its skills.
@@ -797,6 +803,14 @@ mod tests {
     fn another_adapter_only_runs_one_at_a_time() {
         let agent = serde_json::json!({ "adapterType": "codex_local", "adapterConfig": {} });
         assert_eq!(run_defaults(&agent, Some("claude-opus-5-5")), serde_json::json!({ "runtimeConfig": { "heartbeat": { "maxConcurrentRuns": 1 } } }));
+    }
+
+    #[test]
+    fn a_new_company_brings_the_projects_and_tasks_of_its_template() {
+        let source = TemplateSource::Inline(serde_json::Map::from_iter([("COMPANY.md".to_owned(), serde_json::json!("---\nname: Acme\n---\n"))]));
+        let body = new_company(&source, Some(" Acme "), &HashMap::new(), &HashMap::new()).unwrap();
+        assert_eq!(body["include"], serde_json::json!({ "company": true, "agents": true, "projects": true, "issues": true }));
+        assert_eq!(body["target"], serde_json::json!({ "mode": "new_company", "newCompanyName": "Acme" }));
     }
 
     #[test]

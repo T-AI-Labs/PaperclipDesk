@@ -249,7 +249,11 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   install_update: () => Promise.reject(new Error('Im Playground wird nichts installiert.')),
   get_about: () => ({ version: 'playground', server_version: '2026.1001.0', user_data: 'C:\\Users\\you\\AppData\\Roaming\\Paperclip', paperclip_home: 'C:\\Users\\you\\AppData\\Roaming\\Paperclip' }),
   server_info: () => ({ version: '2026.1001.0', pinned_version: '2026.1001.0', can_reinstall: true, running: state.connected, instance_dir: 'C:\\Users\\you\\AppData\\Roaming\\Paperclip\\instances\\default' }),
-  server_versions: () => wait(600).then(() => ['2026.1023.0']),
+  server_versions: () =>
+    wait(600).then(() => [
+      { version: '2026.1023.0', notes: '# Paperclip v2026.1023.0\n\n> Released: 2026-10-23\n\n## Highlights\n\n- Tasks that were cut off continue in a fresh run.\n- Retry and queue position say what will happen.' },
+      { version: '2026.1006.0', notes: null },
+    ]),
   upgrade_server: () => wait(800).then(() => null),
   restart_local_server: () => void bootLocal(),
   reinstall_server: () => void bootLocal(),

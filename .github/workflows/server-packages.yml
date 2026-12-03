@@ -69,6 +69,12 @@ jobs:
         with:
           node-version: 24
 
+      # pnpm for the fallback that builds Paperclip's UI from its source, in the version Paperclip pins.
+      - name: Enable pnpm
+        run: |
+          corepack enable pnpm
+          echo "COREPACK_ENABLE_DOWNLOAD_PROMPT=0" >> "$GITHUB_ENV"
+
       # prepare-server starts the staged server once; the embedded PostgreSQL refuses the runner's administrator account,
       # so that test runs against the PostgreSQL service of the runner image.
       - name: Start PostgreSQL for the start test

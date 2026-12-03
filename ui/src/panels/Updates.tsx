@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowUpCircle, Download, ExternalLink, LoaderCircle, RefreshCw } from 'lucide-react'
+import { ArrowUpCircle, ChevronDown, Download, ExternalLink, LoaderCircle, RefreshCw } from 'lucide-react'
 import { toast } from '@/lib/notifications'
 
 import { SwitchRow } from '@/components/setting-row'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { type PageProps, type ServerInfo, errorMessage, getAbout, getServerInfo, openProjectLink, serverVersions, upgradeServer } from '@/lib/client'
+import { type PageProps, type ServerInfo, type ServerRelease, errorMessage, getAbout, getServerInfo, openProjectLink, serverVersions, upgradeServer } from '@/lib/client'
 import type { Updater } from '@/lib/updater'
 import { t } from '@/i18n'
 
@@ -71,7 +71,8 @@ function App({ updater, version, settings, saving, save }: PageProps & { updater
 }
 
 function ServerVersions({ info, onDone }: { info: ServerInfo | null; onDone: () => void }) {
-  const [versions, setVersions] = useState<string[] | null>(null)
+  const [versions, setVersions] = useState<ServerRelease[] | null>(null)
+  const [reading, setReading] = useState<string | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
   const [backup, setBackup] = useState(true)
   const [confirming, setConfirming] = useState<string | null>(null)
@@ -79,7 +80,10 @@ function ServerVersions({ info, onDone }: { info: ServerInfo | null; onDone: () 
 
   useEffect(() => {
     serverVersions()
-      .then(setVersions)
+      .then((versions) => {
+        setVersions(versions)
+        setReading(versions.find((release) => release.notes)?.version ?? null)
+      })
       .catch((e: unknown) => setFailed(errorMessage(e)))
   }, [])
 
@@ -88,7 +92,7 @@ function ServerVersions({ info, onDone }: { info: ServerInfo | null; onDone: () 
     upgradeServer(version, backup)
       .then((copy) => {
         toast.success(copy ? t('Paperclip {version} wird installiert. Sicherung: {path}', { version, path: copy }) : t('Paperclip {version} wird installiert.', { version }))
-        setVersions((current) => current?.filter((newer) => newer.localeCompare(version, undefined, { numeric: true }) > 0) ?? null)
+        setVersions((current) => current?.filter((newer) => newer.version.localeCompare(version, undefined, { numeric: true }) > 0) ?? null)
       })
       .catch((e: unknown) => toast.error(errorMessage(e)))
       .finally(() => {
@@ -117,17 +121,26 @@ function ServerVersions({ info, onDone }: { info: ServerInfo | null; onDone: () 
         ) : versions.length === 0 ? (
           <p className="pb-3.5 text-xs text-muted-foreground">{t('Es gibt keine neuere Version.')}</p>
         ) : (
-          versions.map((version) => (
-            <div key={version} className="flex items-center justify-between gap-4 py-2.5 first:pt-0">
-              <span className="font-mono text-sm">{version}</span>
-              <div className="flex gap-2">
-                <Button variant="ghost" size="sm" onClick={() => void openProjectLink({ server_release: version }).catch((e: unknown) => toast.error(errorMessage(e)))}>
-                  <ExternalLink /> {t('Was ist neu')}
-                </Button>
-                <Button size="sm" disabled={running || info === null} onClick={() => setConfirming(version)}>
-                  {running ? <LoaderCircle className="animate-spin" /> : <Download />} {t('Installieren')}
-                </Button>
+          versions.map(({ version, notes }) => (
+            <div key={version} className="flex flex-col gap-2 py-2.5 first:pt-0">
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-mono text-sm">{version}</span>
+                <div className="flex gap-2">
+                  {notes ? (
+                    <Button variant="ghost" size="sm" aria-expanded={reading === version} onClick={() => setReading(reading === version ? null : version)}>
+                      <ChevronDown className={reading === version ? 'rotate-180 transition-transform' : 'transition-transform'} /> {t('Was ist neu')}
+                    </Button>
+                  ) : (
+                    <Button variant="ghost" size="sm" onClick={() => void openProjectLink({ server_release: version }).catch((e: unknown) => toast.error(errorMessage(e)))}>
+                      <ExternalLink /> {t('Was ist neu')}
+                    </Button>
+                  )}
+                  <Button size="sm" disabled={running || info === null} onClick={() => setConfirming(version)}>
+                    {running ? <LoaderCircle className="animate-spin" /> : <Download />} {t('Installieren')}
+                  </Button>
+                </div>
               </div>
+              {notes && reading === version && <p className="max-h-72 overflow-y-auto rounded-lg border bg-card/60 px-3 py-2 text-xs whitespace-pre-wrap text-muted-foreground">{notes}</p>}
             </div>
           ))
         )}

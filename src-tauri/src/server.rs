@@ -213,14 +213,34 @@ pub fn kill_process_tree(pid: u32) {
     }
 }
 
-fn is_node_process(pid: u32) -> bool {
+/// Whether the process with this PID runs `image`, e.g. `node.exe`.
+fn runs_image(pid: u32, image: &str) -> bool {
     Command::new("tasklist")
         .args(["/FI", &format!("PID eq {pid}"), "/FO", "CSV", "/NH"])
         .stdin(Stdio::null())
         .stderr(Stdio::null())
         .creation_flags(CREATE_NO_WINDOW)
         .output()
-        .is_ok_and(|output| String::from_utf8_lossy(&output.stdout).trim_start().to_ascii_lowercase().starts_with("\"node.exe\""))
+        .is_ok_and(|output| String::from_utf8_lossy(&output.stdout).trim_start().to_ascii_lowercase().starts_with(&format!("\"{image}\"")))
+}
+
+/// A PostgreSQL ended hard leaves its lock file behind. Once Windows has given its PID to another program, Paperclip
+/// takes the database for one that runs elsewhere and refuses to start; PostgreSQL itself never ran under that PID again.
+pub fn remove_stale_postgres_lock(instance: &Path) {
+    let lock = instance.join("db").join("postmaster.pid");
+    let Some(pid) = std::fs::read_to_string(&lock).ok().as_deref().and_then(lock_pid) else { return };
+    if runs_image(pid, "postgres.exe") {
+        return;
+    }
+    match std::fs::remove_file(&lock) {
+        Ok(()) => tracing::info!(pid, "removed the lock file of a PostgreSQL that no longer runs"),
+        Err(e) => tracing::warn!("removing {}: {e}", lock.display()),
+    }
+}
+
+/// The PID on the first line of PostgreSQL's `postmaster.pid`.
+fn lock_pid(lock: &str) -> Option<u32> {
+    lock.lines().next()?.trim().parse().ok().filter(|pid| *pid > 0)
 }
 
 fn pid_file(user_data: &Path) -> PathBuf {
@@ -266,7 +286,7 @@ pub fn kill_stale_postgres(layout: &ServerLayout) {
 pub fn kill_orphaned_server(user_data: &Path) {
     let orphan = std::fs::read_to_string(pid_file(user_data)).ok().and_then(|raw| raw.trim().parse::<u32>().ok()).filter(|pid| *pid > 0);
     // Windows reuses PIDs, so only a Node.js process is taken for the old server.
-    if let Some(pid) = orphan.filter(|pid| is_node_process(*pid)) {
+    if let Some(pid) = orphan.filter(|pid| runs_image(*pid, "node.exe")) {
         kill_process_tree(pid);
         tracing::info!("killed orphaned server process (pid={pid})");
     }
@@ -357,7 +377,6 @@ mod tests {
         let _ = std::fs::remove_dir_all(&server_dir);
     }
 
-
     #[test]
     fn processes_are_matched_by_pid() {
         assert!(is_same_process(Some(101), Some(101)));
@@ -414,6 +433,31 @@ mod tests {
         drop(open_server_log(&log).unwrap());
         assert!(std::fs::read_dir(archive_dir(&log)).unwrap().flatten().any(|entry| entry.file_name().to_string_lossy().starts_with(LOG_UNSAFE_PREFIX)));
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_pid_of_a_postgres_lock_is_its_first_line() {
+        assert_eq!(lock_pid("16084\nC:/Users/x/instances/default/db\n1794720891\n54329\n"), Some(16084));
+        assert_eq!(lock_pid(" 42 \r\n"), Some(42));
+        assert_eq!(lock_pid("0\n"), None);
+        assert_eq!(lock_pid("not a pid\n"), None);
+        assert_eq!(lock_pid(""), None);
+    }
+
+    #[test]
+    fn a_postgres_lock_whose_pid_runs_something_else_is_removed() {
+        let instance = std::env::temp_dir().join(format!("paperclipdesk-instance-{}", uuid::Uuid::new_v4()));
+        let db = instance.join("db");
+        std::fs::create_dir_all(&db).unwrap();
+        // The test itself runs under this PID, and it is no PostgreSQL.
+        std::fs::write(db.join("postmaster.pid"), format!("{}\n{}\n", std::process::id(), db.display())).unwrap();
+        std::fs::write(db.join("PG_VERSION"), "17").unwrap();
+
+        remove_stale_postgres_lock(&instance);
+        assert!(!db.join("postmaster.pid").exists());
+        assert!(db.join("PG_VERSION").is_file());
+        remove_stale_postgres_lock(&instance);
+        std::fs::remove_dir_all(&instance).unwrap();
     }
 
     #[test]
