@@ -664,4 +664,9 @@ export const en: Catalogue = [
   'On the free tier Google may use what you send to improve its products; when composing and reviewing, that includes your agents’ instructions.',
   'Where the answers come from',
   'Key missing',
+  'About PaperclipDesk',
+  'Third-party licenses',
+  'Local Paperclip unavailable',
+  'Restart local',
+  'Restart the local server to continue.',
 ]

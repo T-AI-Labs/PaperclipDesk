@@ -18,4 +18,5 @@ export const SHELL_PANELS: Record<string, Panel> = {
   'shell.company_review': 'company-review',
   'shell.server': 'server',
   'shell.shortcuts': 'shortcuts',
+  'shell.about': 'about',
 }

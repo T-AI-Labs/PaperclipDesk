@@ -3,7 +3,7 @@ import { ChevronDown, ChevronUp, FlaskConical } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { MENU_VARIANTS } from './menus'
-import { SCENARIOS, type Scenario, options, raise } from './host'
+import { SCENARIOS, type Scenario, failServer, options, raise } from './host'
 
 const OPEN_KEY = 'playground.controls-open'
 
@@ -75,6 +75,9 @@ export default function Controls() {
               Warnung
             </Button>
           </div>
+          <Button size="sm" variant="outline" className="h-7 text-xs" onClick={failServer}>
+            Server fällt aus
+          </Button>
           <p className="text-[11px] leading-snug text-muted-foreground">Design, Farbe und Sprache stellst du im Zahnrad der App ein.</p>
         </div>
       )}

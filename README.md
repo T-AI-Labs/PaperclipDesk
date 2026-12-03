@@ -111,7 +111,7 @@ The menus at the left are about the Paperclip in front; Paperclip's own pages op
 | **New** | **New issue …**, **New agent …**, **Search …** |
 | **Go to** | **Dashboard**, **Inbox**, **Issues**, **Goals**, **Agents** with each agent's pages, **Approvals**, **Costs** |
 | **Desk** | The app's pages for the company in front, see [Running a company](#running-a-company): **Team overview**, **Skill matrix**, **Company check**, **Review with AI …**, and to load into it **Template …**, **Agent from the catalog …**, **Find an agent for a task …**, **Add skills …**, **Instructions …**, **Compose with AI …** |
-| **Help** | **Paperclip documentation**, **Report a problem …**, **Troubleshooting** with **Log**, **Open data folder** and **Developer tools**, **About PaperclipDesk** with the project page and the third-party licenses |
+| **Help** | **Paperclip documentation**, **Report a problem …**, **Troubleshooting** with **Log**, **Open data folder** and **Developer tools**, **About PaperclipDesk** with the versions, the data folder, the project page and the third-party licenses |
 
 At the right sit the connection button, the bell and the gear. The bell lists what waits in Paperclip's inbox for the company in front, read once a minute and opening the entry in Paperclip on a click, and the app's own recent messages, its errors and warnings and those of the local server among them. An error also pops up at the top right with its cause and a button to the log, unless **Show errors as notifications** in the gear is off.
 

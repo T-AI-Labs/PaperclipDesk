@@ -64,6 +64,8 @@ fn main() {
         "clear_log",
         "open_data_folder",
         "open_project_link",
+        "open_licenses",
+        "answer_recovery",
         "get_about",
         "show_page",
         "server_info",

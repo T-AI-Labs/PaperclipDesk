@@ -663,6 +663,11 @@ export const de = [
   'Im kostenlosen Tarif darf Google nutzen, was du sendest, um seine Produkte zu verbessern; beim Zusammenstellen und Bewerten gehören die Anweisungen deiner Agenten dazu.',
   'Woher die Antworten kommen',
   'Schlüssel fehlt',
+  'Über PaperclipDesk',
+  'Lizenzen Dritter',
+  'Lokales Paperclip nicht verfügbar',
+  'Lokal neu starten',
+  'Starte den lokalen Server neu, um fortzufahren.',
 ] as const
 
 export type Message = (typeof de)[number]

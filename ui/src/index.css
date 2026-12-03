@@ -2265,6 +2265,11 @@ html.see-through body {
     background: transparent;
 }
 
+/* Nothing of Paperclip lies below the menu bar, so a translucent sidebar colour would show whatever Windows left there. */
+html.see-through [data-slot="menubar"] {
+    background: linear-gradient(var(--sidebar), var(--sidebar)), var(--background);
+}
+
 /* A blur reaches only this webview's own pixels: it would smear the menu bar and leave Paperclip below sharp. */
 html.see-through [data-slot="sheet-overlay"] {
     backdrop-filter: none;

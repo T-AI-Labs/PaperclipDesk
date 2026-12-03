@@ -467,6 +467,17 @@ async fn open_project_link(client: Shared<'_>, link: menu::ProjectLink) -> Resul
 }
 
 #[tauri::command]
+async fn answer_recovery(client: Shared<'_>, restart: bool) -> Result<(), String> {
+    client.answer_recovery(restart);
+    Ok(())
+}
+
+#[tauri::command]
+async fn open_licenses(client: Shared<'_>) -> Result<(), String> {
+    menu::open_licenses(&client)
+}
+
+#[tauri::command]
 async fn show_page(client: Shared<'_>, page: client::LauncherPage) -> Result<(), String> {
     client.show_page(page);
     Ok(())
@@ -748,6 +759,8 @@ fn main() -> anyhow::Result<()> {
             clear_log,
             open_data_folder,
             open_project_link,
+            open_licenses,
+            answer_recovery,
             get_about,
             show_page,
             server_info,

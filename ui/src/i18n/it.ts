@@ -664,4 +664,9 @@ export const it: Catalogue = [
   'Con il piano gratuito Google può usare ciò che invii per migliorare i suoi prodotti; nella composizione e nella valutazione questo include le istruzioni dei tuoi agenti.',
   'Da dove arrivano le risposte',
   'Chiave mancante',
+  'Informazioni su PaperclipDesk',
+  'Licenze di terze parti',
+  'Paperclip locale non disponibile',
+  'Riavvia in locale',
+  'Riavvia il server locale per continuare.',
 ]

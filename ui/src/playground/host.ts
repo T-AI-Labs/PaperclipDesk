@@ -98,7 +98,7 @@ const scene: Record<Scenario, { page: LauncherPage; view: LauncherView; connecte
   logs: { page: 'logs', view: 'welcome', connected: true },
 }
 
-const state = { ...scene[options.scenario], viewSeq: 1, zoom: 100, profiles: [REMOTE] }
+const state = { ...scene[options.scenario], viewSeq: 1, zoom: 100, profiles: [REMOTE], recovery: null as Snapshot['recovery'] }
 
 function language() {
   if (settings.language !== 'System') return settings.language
@@ -133,6 +133,7 @@ function snapshot(): Snapshot {
     localServerVersion: '2026.1001.0',
     localServerInstalled: true,
     language: language(),
+    recovery: state.recovery,
   }
 }
 
@@ -151,6 +152,15 @@ async function bootLocal() {
   await wait(1500)
   state.connected = true
   show('paperclip')
+}
+
+/// The local server stops answering, as the host's health check reports it.
+export function failServer() {
+  state.recovery = {
+    message: 'Der eingebettete Paperclip-Server wurde unerwartet beendet.',
+    detail: 'Exit-Code: 1\n\nProtokoll: C:\\Users\\you\\AppData\\Roaming\\Paperclip\\logs\\server.log\n\n' + LOG_LINES.join('\n'),
+  }
+  send()
 }
 
 /// Raises an alert the way the host does, for the toast and the bell.
@@ -249,6 +259,13 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   install_update: () => Promise.reject(new Error('Im Playground wird nichts installiert.')),
   get_about: () => ({ version: 'playground', server_version: '2026.1001.0', user_data: 'C:\\Users\\you\\AppData\\Roaming\\Paperclip', paperclip_home: 'C:\\Users\\you\\AppData\\Roaming\\Paperclip' }),
   server_info: () => ({ version: '2026.1001.0', pinned_version: '2026.1001.0', can_reinstall: true, running: state.connected, instance_dir: 'C:\\Users\\you\\AppData\\Roaming\\Paperclip\\instances\\default' }),
+  open_licenses: () => null,
+  answer_recovery: ({ restart }) => {
+    state.recovery = null
+    send()
+    if (restart) void bootLocal()
+    return null
+  },
   server_versions: () =>
     wait(600).then(() => [
       { version: '2026.1023.0', notes: '# Paperclip v2026.1023.0\n\n> Released: 2026-10-23\n\n## Highlights\n\n- Tasks that were cut off continue in a fresh run.\n- Retry and queue position say what will happen.' },

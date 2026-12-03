@@ -10,7 +10,7 @@ use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
 use tauri::webview::{Webview, WebviewBuilder};
 use tauri::window::{Window, WindowBuilder};
 use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, WebviewUrl};
-use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+use tauri_plugin_dialog::DialogExt;
 
 use crate::companies;
 use crate::connection::http::UreqFetch;
@@ -147,6 +147,15 @@ pub struct OpenConnection {
     front: bool,
 }
 
+/// The local server stopped working; the shell asks whether to start it again or end the app.
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct Recovery {
+    message: String,
+    /// The server's last output or the failed health check.
+    detail: String,
+}
+
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
@@ -177,6 +186,7 @@ pub struct Snapshot {
     local_server_installed: bool,
     /// The language the app speaks, after "System" has been resolved.
     language: &'static str,
+    recovery: Option<Recovery>,
 }
 
 #[derive(Deserialize, Debug)]
@@ -223,7 +233,7 @@ pub struct Client {
     window_counter: AtomicU32,
     boot_sequence: AtomicU64,
     monitor_generation: AtomicU64,
-    failure_dialog_open: AtomicBool,
+    recovery: Mutex<Option<Recovery>>,
     quitting: AtomicBool,
     zoom: Mutex<f64>,
     /// Whether a menu of the shell's menu bar is open and needs room below the bar.
@@ -260,7 +270,7 @@ impl Client {
             window_counter: AtomicU32::new(0),
             boot_sequence: AtomicU64::new(0),
             monitor_generation: AtomicU64::new(0),
-            failure_dialog_open: AtomicBool::new(false),
+            recovery: Mutex::new(None),
             quitting: AtomicBool::new(false),
             zoom: Mutex::new(1.0),
             menu_open: AtomicBool::new(false),
@@ -420,6 +430,7 @@ impl Client {
             local_server_version: self.local_server_version(),
             local_server_installed: self.layout().is_ok(),
             language: i18n::current(),
+            recovery: self.recovery.lock().unwrap().clone(),
         }
     }
 
@@ -1155,26 +1166,34 @@ impl Client {
     }
 
     fn prompt_to_recover(self: &Arc<Self>, message: &str, detail: &str) {
-        if self.quitting.load(Ordering::SeqCst) || !self.local_connected() || self.failure_dialog_open.swap(true, Ordering::SeqCst) {
+        if self.quitting.load(Ordering::SeqCst) || !self.local_connected() {
             return;
+        }
+        {
+            let mut recovery = self.recovery.lock().unwrap();
+            if recovery.is_some() {
+                return;
+            }
+            *recovery = Some(Recovery { message: message.to_owned(), detail: detail.to_owned() });
         }
         self.stop_monitor();
         tracing::warn!("{message} {detail}");
+        self.send_state();
+        // From the tray the window comes back, but it takes no focus away from what the user is doing.
+        if let Some(window) = self.window() {
+            let _ = window.unminimize();
+            let _ = window.show();
+            let _ = window.request_user_attention(Some(tauri::UserAttentionType::Critical));
+        }
+    }
 
-        let dialog = self
-            .handle
-            .dialog()
-            .message(format!("{message}\n\n{detail}\n\n{}", i18n::t("Starte den lokalen Server neu, um fortzufahren.")))
-            .title(i18n::t("Lokales Paperclip nicht verfügbar"))
-            .kind(MessageDialogKind::Error)
-            .buttons(MessageDialogButtons::OkCancelCustom(i18n::t("Lokal neu starten").into(), i18n::t("Beenden").into()));
-        let restart = match self.window() {
-            Some(window) => dialog.parent(&window).blocking_show(),
-            None => dialog.blocking_show(),
-        };
-        self.failure_dialog_open.store(false, Ordering::SeqCst);
-        tracing::info!(restart, "recovery dialog answered");
-
+    /// The user's answer to the shell's question after the local server stopped working.
+    pub fn answer_recovery(self: &Arc<Self>, restart: bool) {
+        if self.recovery.lock().unwrap().take().is_none() {
+            return;
+        }
+        tracing::info!(restart, "recovery answered");
+        self.send_state();
         if restart {
             self.boot_local(true);
         } else {
