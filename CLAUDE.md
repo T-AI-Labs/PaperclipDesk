@@ -149,10 +149,12 @@ if the user keeps the backup switched on. The choice is `server_version` in `cli
 upgrade itself; an app update whose pinned version is newer runs that one instead. `PAPERCLIP_SERVER_VERSION` makes
 `prepare-server`, `prepare-server-ui` and `pack-server` build another version than the pinned one.
 
-`prepare-server` also bundles the server into `dist/index.bundle.mjs` and the chunks of its dynamic imports in
+`prepare-server` also bundles the server into `dist/server.bundle.mjs` and the chunks of its dynamic imports in
 `dist/bundle-chunks`, which start several seconds sooner than its thousands of modules; the app starts it when it is
-there and `dist/index.js` otherwise. A package that was published
-before the bundle existed keeps starting from `dist/index.js` until the next server version.
+there and `dist/index.js` otherwise. The bundle finds every file of the server from where it lies, since the app unpacks
+the package elsewhere than it was built: `bundle-server` fails when an output still names the folder it was built in, and
+`prepare-server` starts it from a renamed folder before it may ship. Packages published before 1.5.1 carry an
+`index.bundle.mjs` that only starts where it was built; the app never starts that name, so they start from `dist/index.js`.
 
 ## Where data lives
 
