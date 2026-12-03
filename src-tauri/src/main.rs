@@ -526,7 +526,7 @@ async fn reinstall_server(client: Shared<'_>) -> Result<(), String> {
 
 /// The server versions newer than the local one, newest first, from the signed list.
 #[tauri::command]
-async fn server_versions(client: Shared<'_>) -> Result<Vec<String>, String> {
+async fn server_versions(client: Shared<'_>) -> Result<Vec<server_package::Package>, String> {
     let client = Arc::clone(&client);
     tauri::async_runtime::spawn_blocking(move || client.newer_server_versions()).await.map_err(|e| e.to_string())?
 }

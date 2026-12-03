@@ -314,11 +314,11 @@ impl Client {
     }
 
     /// The server versions newer than the one the local start runs, newest first.
-    pub fn newer_server_versions(&self) -> Result<Vec<String>, String> {
+    pub fn newer_server_versions(&self) -> Result<Vec<server_package::Package>, String> {
         let current = self.server_version();
-        let mut newer: Vec<String> = server_package::catalog()?.into_iter().map(|package| package.version).filter(|version| server_package::is_newer(version, &current)).collect();
-        newer.sort_by(|left, right| if server_package::is_newer(left, right) { std::cmp::Ordering::Less } else { std::cmp::Ordering::Greater });
-        newer.dedup();
+        let mut newer: Vec<_> = server_package::catalog()?.into_iter().filter(|package| server_package::is_newer(&package.version, &current)).collect();
+        newer.sort_by(|left, right| if server_package::is_newer(&left.version, &right.version) { std::cmp::Ordering::Less } else { std::cmp::Ordering::Greater });
+        newer.dedup_by(|left, right| left.version == right.version);
         Ok(newer)
     }
 

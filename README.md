@@ -130,7 +130,7 @@ The icon in the system tray, on by default, brings the window forward with a cli
 
 <p align="center"><img src="assets/settings.png" alt="The gear menu open over Paperclip, with zoom, colour scheme, accent colour, design, language and the entry for the local server" width="100%"></p>
 
-**Updates …** opens one panel for every update. It shows the version of PaperclipDesk, searches for a newer one and has the switch for the search at launch; below, it offers newer versions of the Paperclip server from a list the project signs and copies the data first if you keep the backup on. Once a new version of the app is out, a dot on the gear says so.
+**Updates …** opens one panel for every update. It shows the version of PaperclipDesk, searches for a newer one and has the switch for the search at launch; below, it offers newer versions of the Paperclip server from a list the project signs, with Paperclip's release notes of each, and copies the data first if you keep the backup on. Once a new version of the app is out, a dot on the gear says so.
 
 **Local server …** opens the **Paperclip server** panel over Paperclip. It shows the version of the local server, restarts or reinstalls the server, has an editor for its `config.json` and `.env`, and resets it. The first time the app starts a local server, it turns Paperclip's experimental **Streamlined UI** off; you can turn it on again in Paperclip's instance settings, and the app leaves it so.
 

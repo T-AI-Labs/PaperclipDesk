@@ -141,7 +141,7 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
 release build has no server inside: it downloads the package for its pinned version on the first local start.
 
 A newer server the user can install from the updates panel, from the list `npm run server-catalog` publishes in the
-release `server-catalog`: `server-versions.json` with each packaged version and its SHA-256, and `.sig` with its
+release `server-catalog`: `server-versions.json` with each packaged version, its SHA-256 and Paperclip's release notes, and `.sig` with its
 signature, which the app checks with the public key in `src-tauri/server-catalog.pub`. That key is not the
 updater's: the list is signed next to packages built from Paperclip's code, and a key stolen there must not sign app
 updates. The private key is the secret `SERVER_CATALOG_SIGNING_KEY` of the environment `server-catalog`, and its

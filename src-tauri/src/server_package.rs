@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use base64::Engine;
 use minisign_verify::{PublicKey, Signature};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 /// The Paperclip server this build of the app is tested with, as pinned in package.json.
@@ -22,10 +22,13 @@ const CATALOG: &str = "server-catalog/server-versions.json";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 /// A server package the app may download, with the SHA-256 the download must have.
-#[derive(Deserialize, Clone, Debug, PartialEq)]
+#[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
 pub struct Package {
     pub version: String,
     pub sha256: String,
+    /// Paperclip's release notes of this version, signed with the list that carries them.
+    #[serde(default)]
+    pub notes: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -56,7 +59,7 @@ pub fn is_version(version: &str) -> bool {
 
 /// The pinned package, which a release build can fetch without asking GitHub for its checksum.
 pub fn pinned_package() -> Option<Package> {
-    SHA256.map(|sha256| Package { version: VERSION.to_owned(), sha256: sha256.to_owned() })
+    SHA256.map(|sha256| Package { version: VERSION.to_owned(), sha256: sha256.to_owned(), notes: None })
 }
 
 /// The server versions published for the app, from the list signed with the key in `server-catalog.pub`.
