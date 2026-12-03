@@ -125,7 +125,7 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
    data, the folders below except a Paperclip CLI's `~/.paperclip` (`windows/hooks.nsh`); an update runs the uninstaller
    with `/UPDATE` and keeps everything.
 7. **Third-party licenses ship with the app.** `THIRD_PARTY_LICENSES.txt` is committed, goes into the installer and
-   opens from the About box in the Help menu. Run `npm run licenses` after a dependency was added, removed or updated.
+   opens from the About page in the Help menu. Run `npm run licenses` after a dependency was added, removed or updated.
 8. **No telemetry.** The app talks to the Paperclip it is connected to and to GitHub for updates, the server package, the list of newer
    server versions while the updates panel is open, and,
    with the user's token or that of their GitHub CLI, the template search, the search for repositories with a `SKILL.md`,

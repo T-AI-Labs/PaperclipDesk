@@ -16,11 +16,13 @@ import { type Message, setLanguage, t } from '@/i18n'
 import { useUpdater } from '@/lib/updater'
 import LoadingPanel from '@/LoadingPanel'
 import MenuBar from '@/shell/MenuBar'
+import RecoveryDialog from '@/shell/RecoveryDialog'
 import { SHELL_PANELS } from '@/shell/panels'
 import type { Panel } from '@/shell/SettingsMenu'
 
 import Connect from './pages/Connect'
 import Logs from './pages/Logs'
+import About from './panels/About'
 import Assistant from './panels/Assistant'
 import Remotes from './panels/Remotes'
 import Server from './panels/Server'
@@ -53,6 +55,7 @@ const PANEL_TITLES: Record<Panel, Message> = {
   'company-review': 'Mit KI bewerten',
   assistant: 'KI-Assistent',
   shortcuts: 'Tastenkürzel',
+  about: 'Über PaperclipDesk',
 }
 
 /// Panels with tables wide enough to need the whole window below the menu bar.
@@ -296,9 +299,12 @@ export default function App() {
             {panel === 'updates' && <Updates {...props} updater={updater} />}
             {panel === 'shortcuts' && <Shortcuts snapshot={snapshot} {...props} />}
             {panel === 'assistant' && <Assistant {...props} />}
+            {panel === 'about' && <About />}
           </div>
         </SheetContent>
       </Sheet>
+
+      <RecoveryDialog recovery={snapshot.recovery} />
 
       <AlertDialog open={leaving !== null} onOpenChange={(isOpen) => !isOpen && setLeaving(null)}>
         <AlertDialogContent>

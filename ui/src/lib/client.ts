@@ -122,6 +122,8 @@ export interface Snapshot {
   localServerInstalled: boolean
   /// The language the app speaks, after 'System' has been resolved.
   language: string
+  /// Set while the local server has stopped working and the user has not yet said what to do.
+  recovery: Recovery | null
 }
 
 export interface RemoteConnect {
@@ -256,6 +258,10 @@ export const clearLog = (file: string) => call<void>('clear_log', { file })
 export const openDataFolder = () => call<void>('open_data_folder')
 export type ProjectLink = 'repository' | 'report_issue' | 'github_tokens' | { template: string } | { clipmart_template: string } | { template_source: string } | { github_search: string } | { server_release: string } | { assistant_key: string }
 export const openProjectLink = (link: ProjectLink) => call<void>('open_project_link', { link })
+export const openLicenses = () => call<void>('open_licenses')
+export type Recovery = { message: string; detail: string }
+/// Starts the local server again, or ends the app.
+export const answerRecovery = (restart: boolean) => call<void>('answer_recovery', { restart })
 export const showPage = (page: LauncherPage) => call<void>('show_page', { page })
 export const getAbout = () => call<About>('get_about')
 export const getServerInfo = () => call<ServerInfo>('server_info')

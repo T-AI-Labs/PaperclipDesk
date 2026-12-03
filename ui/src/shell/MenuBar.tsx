@@ -17,7 +17,7 @@ const ADDRESS_HOLDER = 'address'
 const COMMANDS_SHOWN = 12
 
 /// Entries that leave the view as it is: they open the browser, a folder, a dialog or the developer tools.
-const STAYS = new Set(['help.docs', 'help.report_issue', 'help.data_folder', 'help.about', 'view.devtools'])
+const STAYS = new Set(['help.docs', 'help.report_issue', 'help.data_folder', 'view.devtools'])
 
 const TRIGGER = 'rounded-md px-2.5 py-1 text-xs font-normal hover:bg-sidebar-accent aria-expanded:bg-sidebar-accent'
 

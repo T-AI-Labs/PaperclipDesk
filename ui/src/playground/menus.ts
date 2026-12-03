@@ -57,7 +57,7 @@ function parts({ language, connected, companies, agents }: MenuContext) {
       separator,
       { kind: 'submenu', label: text('Fehlersuche'), entries: [item('help.logs', text('Protokoll')), item('help.data_folder', text('Datenordner öffnen')), item('view.devtools', text('Entwicklertools'))] },
       separator,
-      item('help.about', text('Über PaperclipDesk')),
+      item('shell.about', text('Über PaperclipDesk')),
     ] satisfies MenuEntry[],
   }
 }

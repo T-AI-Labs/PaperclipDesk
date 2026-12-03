@@ -3,7 +3,6 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use tauri::Manager;
-use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult};
 
 use crate::client::{Client, LauncherPage, LauncherView};
 use crate::{companies, github};
@@ -28,6 +27,7 @@ const SHELL_MERGE: &str = "shell.merge";
 const SHELL_ADD_AGENTS: &str = "shell.add_agents";
 const SHELL_FIND_AGENT: &str = "shell.find_agent";
 const SHELL_ADD_SKILLS: &str = "shell.add_skills";
+const SHELL_ABOUT: &str = "shell.about";
 pub const RECENT_CONNECTIONS: usize = 5;
 const ZOOM_STEP: f64 = 0.1;
 const DOCS_URL: &str = "https://docs.paperclip.ing/";
@@ -202,7 +202,7 @@ pub fn build(client: &Client) -> Vec<Menu> {
         page("costs", i18n::t("Kosten")),
     ];
 
-    // Reading first, then everything for looking into a problem, then the app itself; the project page and the licenses are in its About box.
+    // Reading first, then everything for looking into a problem, then the app itself; the project page and the licenses are on its About page.
     // Updates live in the gear with the rest of the app's own upkeep.
     let help = vec![
         item("help.docs", i18n::t("Paperclip-Dokumentation")),
@@ -213,7 +213,7 @@ pub fn build(client: &Client) -> Vec<Menu> {
             entries: vec![item("help.logs", i18n::t("Protokoll")), item("help.data_folder", i18n::t("Datenordner öffnen")), item("view.devtools", i18n::t("Entwicklertools"))],
         },
         Entry::Separator,
-        item("help.about", i18n::t("Über PaperclipDesk")),
+        item(SHELL_ABOUT, i18n::t("Über PaperclipDesk")),
     ];
 
     [(i18n::t("Firma"), company), (i18n::t("Neu"), new), (i18n::t("Gehe zu"), go), (i18n::t("Desk"), desk), (i18n::t("Hilfe"), help)].into_iter().map(|(label, entries)| Menu { label: label.to_owned(), entries }).collect()
@@ -296,7 +296,6 @@ pub fn handle(client: &Arc<Client>, id: &str) {
                 tracing::warn!("opening a project page: {e}");
             }
         }
-        "help.about" => show_about(&client),
         "help.docs" => {
             if let Err(e) = tauri_plugin_opener::open_url(DOCS_URL, None::<&str>) {
                 tracing::warn!("opening the documentation: {e}");
@@ -331,30 +330,10 @@ pub fn handle(client: &Arc<Client>, id: &str) {
     });
 }
 
-/// The versions, and the way to the project page and to the licenses that ship with the app.
-fn show_about(client: &Client) {
-    let (repository, licenses) = (i18n::t("Projekt auf GitHub"), i18n::t("Lizenzen Dritter"));
-    let description = i18n::t("PaperclipDesk macht Paperclip zu einem Windows-Programm: Es startet den Server samt Datenbank selbst oder verbindet sich mit einem Remote – ohne Terminal und ohne Browser-Tab. Open Source unter der MIT-Lizenz, ohne Telemetrie.");
-    let versions = i18n::f("PaperclipDesk {}\nPaperclip-Server: {}\n\nDaten: {}", &[&env!("CARGO_PKG_VERSION"), &client.local_server_version().as_deref().unwrap_or("–"), &client.paths.user_data.display()]);
-    let dialog = client
-        .handle()
-        .dialog()
-        .message(format!("{description}\n\n{versions}"))
-        .title(i18n::t("Über PaperclipDesk"))
-        .kind(MessageDialogKind::Info)
-        .buttons(MessageDialogButtons::YesNoCancelCustom(repository.into(), licenses.into(), "OK".into()));
-    let picked = match client.window() {
-        Some(window) => dialog.parent(&window).blocking_show_with_result(),
-        None => dialog.blocking_show_with_result(),
-    };
-    let opened = match picked {
-        MessageDialogResult::Custom(label) if label == repository => open_project_link(client, ProjectLink::Repository),
-        MessageDialogResult::Custom(label) if label == licenses => client.handle().path().resource_dir().map_err(|e| e.to_string()).and_then(|dir| tauri_plugin_opener::open_path(dir.join(LICENSES_FILE), None::<&str>).map_err(|e| e.to_string())),
-        _ => Ok(()),
-    };
-    if let Err(e) = opened {
-        tracing::warn!("opening from the About box: {e}");
-    }
+/// Opens the licenses of the third-party code that ships with the app.
+pub fn open_licenses(client: &Client) -> Result<(), String> {
+    let dir = client.handle().path().resource_dir().map_err(|e| e.to_string())?;
+    tauri_plugin_opener::open_path(dir.join(LICENSES_FILE), None::<&str>).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

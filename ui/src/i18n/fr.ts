@@ -664,4 +664,9 @@ export const fr: Catalogue = [
   'Avec l’offre gratuite, Google peut utiliser ce que vous envoyez pour améliorer ses produits ; pour composer et évaluer, cela inclut les instructions de vos agents.',
   'D’où viennent les réponses',
   'Clé manquante',
+  'À propos de PaperclipDesk',
+  'Licences tierces',
+  'Paperclip local indisponible',
+  'Redémarrer en local',
+  'Redémarrez le serveur local pour continuer.',
 ]
