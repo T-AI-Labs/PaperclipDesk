@@ -117,6 +117,8 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
    when the app read it.
 5. **The local server must not outlive the app**, and neither may its PostgreSQL. A worker left behind holds the
    database's shared memory and the next start fails; `kill_stale_postgres` ends what belongs to this app's own server.
+   A `postmaster.pid` whose PID no longer runs PostgreSQL is removed before each start (`remove_stale_postgres_lock`):
+   Paperclip only checks that the PID exists, and once Windows has given it to another program it refuses to start.
    The server runs in a job object that Windows ends with the app, also after a crash or when the session ends; the exit
    ends that job and starts no process, because a process started while Windows shuts down fails with an error dialog.
 6. **User data is never deleted silently.** A reset asks first and offers a backup. Uninstalling removes all of the app's

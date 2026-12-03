@@ -1237,6 +1237,7 @@ impl Client {
             }
         };
         server::kill_stale_postgres(&layout);
+        server::remove_stale_postgres_lock(&instance::instance_dir(&self.paths.paperclip_home));
         let port = server::find_free_port(server::PREFERRED_PORT)?;
         if self.superseded(boot_id) {
             return Ok(());
