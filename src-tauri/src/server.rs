@@ -57,9 +57,10 @@ impl ServerLayout {
     }
 
     /// The single-file bundle `prepare-server` writes starts several seconds sooner; a package without one starts from its modules.
+    /// Packages built before 1.5.1 have `index.bundle.mjs` instead, which names the folder it was built in and starts only there.
     fn entry(&self) -> PathBuf {
         let dist = self.server_dir.join("dist");
-        let bundle = dist.join("index.bundle.mjs");
+        let bundle = dist.join("server.bundle.mjs");
         if bundle.is_file() { bundle } else { dist.join("index.js") }
     }
 
@@ -342,6 +343,20 @@ mod tests {
         let packages = std::env::temp_dir().join(format!("paperclipdesk-packages-{}", uuid::Uuid::new_v4()));
         assert!(ServerLayout::find(&packages, "9999.1.0").is_err());
     }
+
+    #[test]
+    fn a_package_starts_from_its_bundle_but_never_from_the_bundle_of_a_package_before_1_5_1() {
+        let server_dir = std::env::temp_dir().join(format!("paperclipdesk-entry-{}", uuid::Uuid::new_v4()));
+        let dist = server_dir.join("dist");
+        std::fs::create_dir_all(&dist).unwrap();
+        let layout = ServerLayout { node: "node".into(), server_dir: server_dir.clone(), cwd: server_dir.clone() };
+        std::fs::write(dist.join("index.bundle.mjs"), "").unwrap();
+        assert_eq!(layout.entry(), dist.join("index.js"));
+        std::fs::write(dist.join("server.bundle.mjs"), "").unwrap();
+        assert_eq!(layout.entry(), dist.join("server.bundle.mjs"));
+        let _ = std::fs::remove_dir_all(&server_dir);
+    }
+
 
     #[test]
     fn processes_are_matched_by_pid() {

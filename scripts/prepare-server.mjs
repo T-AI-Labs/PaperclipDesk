@@ -17,6 +17,7 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -277,7 +278,7 @@ promoteServerRuntimeDependencies(serverPkgDir, bundleServerDir);
 
 validateMigrations(bundleServerDir);
 verifyResolutions(stagingDir, bundleServerDir, serverBundleOverrides);
-const { chunksDir } = await import("./bundle-server.mjs");
+const { bundleName, chunksDir } = await import("./bundle-server.mjs");
 
 const NODE_VERSION = "v24.21.0";
 const nodeBinDir = path.join(projectRoot, "build", "node-bin");
@@ -329,8 +330,8 @@ if (existsSync(destBin) && existsSync(destLicense) && cachedVersion === NODE_VER
   console.log(`[prepare-server] Node ${NODE_VERSION} ${arch} ready at ${destBin}`);
 }
 
-/** Starts the server from `entry` as the app does, with data of its own, and tells whether it answered its health check. */
-async function startsUp(entry) {
+/** Starts the server in `serverDir` from `entry` as the app does, with data of its own, and tells whether it answered its health check. */
+async function startsUp(serverDir, entry) {
   const home = mkdtempSync(path.join(os.tmpdir(), "pc-start-"));
   const port = await new Promise((resolve) => {
     const probe = net.createServer().listen(0, "127.0.0.1", () => {
@@ -339,14 +340,14 @@ async function startsUp(entry) {
     });
   });
   const child = spawn(destBin, [entry], {
-    cwd: bundleServerDir,
+    cwd: serverDir,
     stdio: ["ignore", "pipe", "pipe"],
     env: {
       ...process.env,
       NODE_ENV: "production",
       PORT: String(port),
       PAPERCLIP_HOME: home,
-      PAPERCLIP_TEAMS_CATALOG_DIR: path.join(bundleServerDir, "node_modules", "@paperclipai", "teams-catalog"),
+      PAPERCLIP_TEAMS_CATALOG_DIR: path.join(serverDir, "node_modules", "@paperclipai", "teams-catalog"),
       PAPERCLIP_MIGRATION_AUTO_APPLY: "true",
       // The embedded PostgreSQL refuses to run as an administrator, which a CI runner's account is; there the test
       // uses the PostgreSQL of the runner image instead.
@@ -371,21 +372,41 @@ async function startsUp(entry) {
   execFileSync(
     "powershell",
     ["-NoProfile", "-Command", "Get-CimInstance Win32_Process -Filter \"Name='postgres.exe'\" | Where-Object { $_.CommandLine -like \"*$env:SERVER_DIR*\" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"],
-    { stdio: "ignore", env: { ...process.env, SERVER_DIR: bundleServerDir.replaceAll(path.sep, "/") } },
+    { stdio: "ignore", env: { ...process.env, SERVER_DIR: serverDir.replaceAll(path.sep, "/") } },
   );
   rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
   if (!answered) console.error(`[prepare-server] ${path.basename(entry)} did not start:\n${errors}`);
   return answered;
 }
 
-const bundle = path.join(bundleServerDir, "dist", "index.bundle.mjs");
+/** Starts the bundle from another folder than it was built in, as the app does from the package it unpacked. */
+async function bundleStartsElsewhere() {
+  const moved = `${bundleServerDir}-moved`;
+  renameSync(bundleServerDir, moved);
+  try {
+    return await startsUp(moved, path.join(moved, "dist", bundleName));
+  } finally {
+    // Windows can hold the folder a moment after the server's processes ended.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        renameSync(moved, bundleServerDir);
+        break;
+      } catch (error) {
+        if (attempt === 10) throw error;
+        await new Promise((done) => setTimeout(done, 1000));
+      }
+    }
+  }
+}
+
+const bundle = path.join(bundleServerDir, "dist", bundleName);
 // The app starts the bundle when it is there and dist/index.js otherwise, so a bundle that does not start must not ship.
-if (existsSync(bundle) && !(await startsUp(bundle))) {
+if (existsSync(bundle) && !(await bundleStartsElsewhere())) {
   console.warn("[prepare-server] Dropping the bundle; the app starts dist/index.js instead.");
   rmSync(bundle);
   rmSync(chunksDir, { recursive: true, force: true });
 }
-if (!existsSync(bundle) && !(await startsUp(path.join(bundleServerDir, "dist", "index.js")))) {
+if (!existsSync(bundle) && !(await startsUp(bundleServerDir, path.join(bundleServerDir, "dist", "index.js")))) {
   throw new Error("The staged server does not start.");
 }
 console.log("[prepare-server] The staged server starts and answers its health check.");
