@@ -30,8 +30,9 @@ const REQUEST: &str = "async (method, path, body) => { const response = await fe
 /// Closes Paperclip's open dialogs the way Escape does, one layer at a time; a dialog left open would cover the page the
 /// menu goes to. The wait lets each layer close before the next Escape, so it never reaches the page below.
 pub const CLOSE_DIALOGS: &str = "async () => { for (let left = 5; left > 0 && document.querySelector('[role=dialog][data-state=open], [role=alertdialog][data-state=open]'); left--) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); await new Promise(done => setTimeout(done, 80)); } }";
-// Paperclip's onboarding wizard survives a route change and offers no way to close it, so only a fresh page leaves it.
-const SWITCH: &str ="(id, prefix) => { let path = '/dashboard'; try { path = JSON.parse(localStorage.getItem('paperclip.companyPaths') ?? '{}')[id] ?? path; } catch {} const first = path.split('/').filter(Boolean)[0] ?? ''; const target = first.toLowerCase() === prefix.toLowerCase() ? path : `/${prefix}${path.startsWith('/') ? '' : '/'}${path}`; if (document.querySelector('[data-testid=onboarding-wizard]')) { setTimeout(() => location.assign(target)); return; } history.pushState(null, '', target); dispatchEvent(new PopStateEvent('popstate')); }";
+// Paperclip keeps a company picked in its own switcher over the route and its onboarding wizard survives a route change,
+// so only a fresh page with the company stored as its selection switches for good.
+const SWITCH: &str ="(id, prefix) => { let path = '/dashboard'; try { path = JSON.parse(localStorage.getItem('paperclip.companyPaths') ?? '{}')[id] ?? path; } catch {} const first = path.split('/').filter(Boolean)[0] ?? ''; const target = first.toLowerCase() === prefix.toLowerCase() ? path : `/${prefix}${path.startsWith('/') ? '' : '/'}${path}`; localStorage.setItem('paperclip.selectedCompanyId', id); setTimeout(() => location.assign(target)); }";
 
 #[derive(Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -121,7 +122,7 @@ pub fn watch_routes(webview: &Webview, changed: impl Fn() + Send + 'static) {
     });
 }
 
-/// Switches the page to the company and waits until Paperclip has taken the route, so a list read afterwards sees it in front.
+/// Switches the page to the company: stores it as Paperclip's selection and loads the page anew on it.
 pub fn switch(webview: &Webview, company: &Company) -> bool {
     let expression = format!("({CLOSE_DIALOGS})().then(() => ({SWITCH})({}, {})).then(() => 'ok')", serde_json::Value::from(company.id.as_str()), serde_json::Value::from(company.issue_prefix.as_str()));
     evaluate(webview, &expression, ANSWER_TIMEOUT).is_some()
