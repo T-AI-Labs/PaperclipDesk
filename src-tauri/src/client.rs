@@ -47,6 +47,9 @@ const SERVER_OUTPUT_LINES: usize = 200;
 const MENU_BAR_HEIGHT: f64 = 32.0;
 /// Paperclip's routes start with the company's prefix, and its UI keeps the selected company in local storage.
 const OPEN_COMPANY_PAGE: &str = "path => fetch('/api/companies').then(r => r.json()).then(companies => { const company = companies.find(c => c.id === localStorage.getItem('paperclip.selectedCompanyId')) ?? companies[0]; if (company) { history.pushState(null, '', `/${company.issuePrefix}/${path}`); dispatchEvent(new PopStateEvent('popstate')); } })";
+/// Paperclip opens its first company at `/` before it reads the one it stored, and then stores that first one; the
+/// request is synchronous so the route names the stored company before Paperclip's own scripts read it.
+const OPEN_SELECTED_COMPANY: &str = "if (location.pathname === '/') try { const id = localStorage.getItem('paperclip.selectedCompanyId'); if (id) { const request = new XMLHttpRequest(); request.open('GET', '/api/companies', false); request.send(); const company = request.status === 200 && JSON.parse(request.responseText).find(c => c.id === id); if (company) history.replaceState(null, '', `/${company.issuePrefix}`); } } catch {}";
 /// Paperclip opens its command palette on Ctrl+K at the document; its actions are told apart only by their English labels.
 const COMMAND_PALETTE: &str = "action => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })); if (action) setTimeout(() => document.querySelector(`[cmdk-item][data-value^=\"${action}\"]`)?.click(), 300); }";
 /// Paperclip keeps a light or dark mode chosen in its own menu; without one it follows the colour scheme the app gives the webview.
@@ -997,6 +1000,7 @@ impl Client {
             .zoom_hotkeys_enabled(true)
             // Before Paperclip reads it, so the colour scheme from the gear holds for Paperclip as well.
             .initialization_script(format!("try {{ localStorage.removeItem('{PAPERCLIP_THEME_KEY}') }} catch {{}}"))
+            .initialization_script(OPEN_SELECTED_COMPANY)
             .on_navigation(move |target| {
                 if is_navigation_allowed(target.as_str(), &navigation_origin) {
                     return true;
