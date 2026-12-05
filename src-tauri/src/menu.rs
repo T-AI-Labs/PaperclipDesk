@@ -31,7 +31,7 @@ const SHELL_ABOUT: &str = "shell.about";
 pub const RECENT_CONNECTIONS: usize = 5;
 const ZOOM_STEP: f64 = 0.1;
 const DOCS_URL: &str = "https://docs.paperclip.ing/";
-const REPOSITORY_URL: &str = "https://github.com/T-AI-Labs/PaperclipDesk";
+const REPOSITORY_URL: &str = "https://github.com/T-AI-Labs/PaperclipStudio";
 /// Written by `npm run licenses` and shipped as a resource next to the app.
 const LICENSES_FILE: &str = "THIRD_PARTY_LICENSES.txt";
 
@@ -71,7 +71,7 @@ pub fn open_project_link(client: &Client, link: ProjectLink) -> Result<(), Strin
     let url = match link {
         ProjectLink::Repository => REPOSITORY_URL.to_owned(),
         ProjectLink::ReportIssue => {
-            let versions = format!("\n\n---\nPaperclipDesk {}, Paperclip server {}", env!("CARGO_PKG_VERSION"), client.local_server_version().as_deref().unwrap_or("–"));
+            let versions = format!("\n\n---\nPaperclip Studio {},Paperclip server {}", env!("CARGO_PKG_VERSION"), client.local_server_version().as_deref().unwrap_or("–"));
             tauri::Url::parse_with_params(&format!("{REPOSITORY_URL}/issues/new"), [("body", versions)]).map_err(|e| e.to_string())?.into()
         }
         ProjectLink::ClipmartTemplate(slug) if !slug.is_empty() && slug.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-') => format!("https://www.clipmart.ai/templates/{slug}"),
@@ -147,8 +147,8 @@ pub fn build(client: &Client) -> Vec<Menu> {
         action("paperclip.search".into(), i18n::t("Suchen …")),
     ];
 
-    // The app's own pages; Paperclip's menus around them lead to Paperclip's.
-    let desk = vec![
+    // The app's own pages on the company chosen in Firma; the menus after them lead to Paperclip's.
+    let studio = vec![
         label(i18n::t("Firma im Blick")),
         into_current(SHELL_TEAM, i18n::t("Team-Übersicht").to_owned()),
         into_current(SHELL_SKILL_MATRIX, i18n::t("Skill-Matrix").to_owned()),
@@ -213,10 +213,10 @@ pub fn build(client: &Client) -> Vec<Menu> {
             entries: vec![item("help.logs", i18n::t("Protokoll")), item("help.data_folder", i18n::t("Datenordner öffnen")), item("view.devtools", i18n::t("Entwicklertools"))],
         },
         Entry::Separator,
-        item(SHELL_ABOUT, i18n::t("Über PaperclipDesk")),
+        item(SHELL_ABOUT, i18n::t("Über Paperclip Studio")),
     ];
 
-    [(i18n::t("Firma"), company), (i18n::t("Neu"), new), (i18n::t("Gehe zu"), go), (i18n::t("Desk"), desk), (i18n::t("Hilfe"), help)].into_iter().map(|(label, entries)| Menu { label: label.to_owned(), entries }).collect()
+    [(i18n::t("Firma"), company), (i18n::t("Studio"), studio), (i18n::t("Neu"), new), (i18n::t("Gehe zu"), go), (i18n::t("Hilfe"), help)].into_iter().map(|(label, entries)| Menu { label: label.to_owned(), entries }).collect()
 }
 
 /// A company of the Paperclip in front; its id goes after `company.` to switch to it.

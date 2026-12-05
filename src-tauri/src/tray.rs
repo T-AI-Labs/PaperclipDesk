@@ -73,7 +73,7 @@ fn submenu(handle: &AppHandle, label: &str, entries: &[Entry]) -> tauri::Result<
 
 fn build(handle: &AppHandle) -> tauri::Result<()> {
     let menus = crate::menu::build(&handle.state::<Arc<Client>>());
-    let mut tray = TrayIconBuilder::with_id(ID).tooltip("PaperclipDesk").menu(&menu(handle, &menus)?).show_menu_on_left_click(false);
+    let mut tray = TrayIconBuilder::with_id(ID).tooltip("Paperclip Studio").menu(&menu(handle, &menus)?).show_menu_on_left_click(false);
     if let Some(icon) = handle.default_window_icon() {
         tray = tray.icon(icon.clone());
     }

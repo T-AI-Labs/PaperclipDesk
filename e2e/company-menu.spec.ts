@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import type { Page } from '@playwright/test'
 import { TEMPLATE_AGENTS, api, createCompany, expect, test } from './app'
 
-// PaperclipDesk's own template only: nothing is read from GitHub, so these run offline.
+// Paperclip Studio's own template only: nothing is read from GitHub, so these run offline.
 
 interface Agent {
   id: string
@@ -16,7 +16,7 @@ const agentsOf = async (paperclip: Page, company: string) => (await api<Agent[]>
 const prefixOf = async (paperclip: Page, company: string) => (await api<{ id: string; issuePrefix: string }[]>(paperclip, '/api/companies')).find((known) => known.id === company)!.issuePrefix
 
 async function loadIntoCompany(shell: Page, entry: string) {
-  await shell.getByRole('menuitem', { name: 'Desk' }).click()
+  await shell.getByRole('menuitem', { name: 'Studio', exact: true }).click()
   await shell.getByRole('menuitem', { name: entry, exact: true }).click()
 }
 

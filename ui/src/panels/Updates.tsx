@@ -25,7 +25,7 @@ function App({ updater, version, settings, saving, save }: PageProps & { updater
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Download className="size-4 text-primary" /> PaperclipDesk
+          <Download className="size-4 text-primary" /> Paperclip Studio
         </CardTitle>
         <CardDescription>{t('Installierte Version {version}.', { version: version ?? '–' })}</CardDescription>
         <CardAction>
@@ -45,7 +45,7 @@ function App({ updater, version, settings, saving, save }: PageProps & { updater
       </CardContent>
       {(updater.available || checked) && (
         <CardContent className="flex flex-col gap-3 text-sm">
-          {!updater.available && checked === 'current' && <p className="text-muted-foreground">{t('PaperclipDesk ist aktuell.')}</p>}
+          {!updater.available && checked === 'current' && <p className="text-muted-foreground">{t('Paperclip Studio ist aktuell.')}</p>}
           {!updater.available && checked && checked !== 'current' && <p className="text-destructive">{t('Die Suche ist fehlgeschlagen: {error}', { error: checked })}</p>}
           {updater.available && (
             <>
@@ -108,7 +108,7 @@ function ServerVersions({ info, onDone }: { info: ServerInfo | null; onDone: () 
           <ArrowUpCircle className="size-4 text-primary" /> {t('Paperclip-Server')}
         </CardTitle>
         <CardDescription>
-          {t('Installierte Version {version}.', { version: info?.version ?? '–' })} {t('Neuere Versionen von Paperclip, signiert vom PaperclipDesk-Projekt. Die Daten des lokalen Servers kommen mit.')}
+          {t('Installierte Version {version}.', { version: info?.version ?? '–' })} {t('Neuere Versionen von Paperclip, signiert vom Paperclip-Studio-Projekt. Die Daten des lokalen Servers kommen mit.')}
         </CardDescription>
       </CardHeader>
       <CardContent className="divide-y">

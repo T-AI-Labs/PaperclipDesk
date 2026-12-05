@@ -119,7 +119,7 @@ jobs:
           archive="paperclip-server-$VERSION-win-x64.zip"
           gh release create "server-v$VERSION" "$archive" "$archive.sha256" --repo "$GITHUB_REPOSITORY" --latest=false \
             --title "Paperclip server $VERSION" \
-            --notes "A Paperclip server package PaperclipDesk can install from its updates panel."
+            --notes "A Paperclip server package Paperclip Studio can install from its updates panel."
 
   sign:
     needs: [check, publish]

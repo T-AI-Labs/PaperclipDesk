@@ -6,7 +6,7 @@ schema: agentcompanies/v1
 version: 1.0.0
 license: MIT
 authors:
-  - name: PaperclipDesk
+  - name: Paperclip Studio
 goals:
   - Publish one in-depth video a week on the most important AI product or feature of that week
   - Rate every product with the same published rubric and reproducible hands-on tests, so verdicts can be compared across episodes

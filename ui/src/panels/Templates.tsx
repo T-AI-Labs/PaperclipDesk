@@ -47,7 +47,7 @@ interface Row {
 
 const CATALOG_REPOSITORY = 'paperclipai/companies'
 const CLIPMART_SITE = 'clipmart.ai'
-const OWN_SOURCE = 'PaperclipDesk'
+const OWN_SOURCE = 'Paperclip Studio'
 
 /// What the search looks into for a company whose agents, teams and skills are known with their descriptions.
 const companyText = (template: Template | OwnTemplate) =>

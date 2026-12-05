@@ -7,7 +7,7 @@ import { api, expect, test } from './app'
 const GITHUB_TIMEOUT = 60_000
 
 async function openFinder(shell: Page) {
-  await shell.getByRole('menuitem', { name: 'Desk' }).click()
+  await shell.getByRole('menuitem', { name: 'Studio', exact: true }).click()
   await shell.getByRole('menuitem', { name: 'Agent für eine Aufgabe finden …', exact: true }).click()
 }
 

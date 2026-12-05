@@ -53,7 +53,7 @@ professional formatting suitable for sharing with development and QA teams.
 
 ## This project
 
-- The app under test is PaperclipDesk, a desktop app: a menu bar and pages of its own (the shell, on
+- The app under test is Paperclip Studio, a desktop app: a menu bar and pages of its own (the shell, on
   `http://tauri.localhost`) over Paperclip's web UI (on `http://localhost:3100`), in two separate browsers. Your browser
   tools reach one of them at a time, chosen by the seed you pass to `planner_setup_page`. Both seeds start the built app
   (`target/release/paperclipdesk.exe`, from `npm run build`) with a company from a template in front:

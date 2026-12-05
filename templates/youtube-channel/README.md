@@ -28,6 +28,6 @@ The quality of the channel lives in its skills: `weekly-cycle`, `topic-scoring`,
 
 ## Inputs
 
-All agents run on Claude Code (`claude_local`); pick the model per agent at the import. `GH_TOKEN` is optional, for the Trend Scout to read GitHub releases; PaperclipDesk can take it from a signed-in GitHub CLI. Accounts for the products under test and for the YouTube channel are connected by the board, never created by the agents.
+All agents run on Claude Code (`claude_local`); pick the model per agent at the import. `GH_TOKEN` is optional, for the Trend Scout to read GitHub releases; Paperclip Studio can take it from a signed-in GitHub CLI. Accounts for the products under test and for the YouTube channel are connected by the board, never created by the agents.
 
-Made with [PaperclipDesk](https://github.com/T-AI-Labs/PaperclipDesk). MIT licence.
+Made with [Paperclip Studio](https://github.com/T-AI-Labs/PaperclipStudio). MIT licence.

@@ -228,7 +228,7 @@ fn ask_provider(source: &Source, key: &str, model: &str, prompt: &str) -> Result
     // The key must never reach a message the shell shows or the log keeps.
     let failed = |e: &dyn std::fmt::Display| i18n::f("{} antwortet nicht: {}", &[&source.label, &e.to_string().replace(key, "***")]);
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(TIMEOUT)).http_status_as_error(false).build().into();
-    let request = agent.post(source.endpoint.replace("{model}", model)).header("User-Agent", "PaperclipDesk");
+    let request = agent.post(source.endpoint.replace("{model}", model)).header("User-Agent", "PaperclipStudio");
     let request = match source.dialect {
         Dialect::Gemini => request.header("x-goog-api-key", key),
         Dialect::Anthropic => request.header("x-api-key", key).header("anthropic-version", "2023-06-01"),

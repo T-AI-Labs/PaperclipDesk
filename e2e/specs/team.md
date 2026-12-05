@@ -105,9 +105,9 @@ The Team overview is opened by the button "Team" in the menu bar. It lists the a
 **File:** `e2e/team.spec.ts`
 
 **Steps:**
-  1. Open the Desk menu
+  1. Open the Studio menu
     - expect: With a company in front "Team-Übersicht" and "Skill-Matrix" are enabled (they are disabled when no company is current; not reproduced here)
-  2. Choose Desk > Team-Übersicht
+  2. Choose Studio > Team-Übersicht
     - expect: Same page as the button "Team"
 
 ## Observed while planning

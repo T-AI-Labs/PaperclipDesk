@@ -57,7 +57,7 @@ function parts({ language, connected, companies, agents }: MenuContext) {
       separator,
       { kind: 'submenu', label: text('Fehlersuche'), entries: [item('help.logs', text('Protokoll')), item('help.data_folder', text('Datenordner öffnen')), item('view.devtools', text('Entwicklertools'))] },
       separator,
-      item('shell.about', text('Über PaperclipDesk')),
+      item('shell.about', text('Über Paperclip Studio')),
     ] satisfies MenuEntry[],
   }
 }
@@ -77,9 +77,9 @@ const current: MenuVariant = {
     const p = parts(context)
     return [
       { label: p.text('Firma'), entries: [...p.companyList, ...p.manage, separator, ...p.build] },
+      { label: p.text('Studio'), entries: [p.label('Firma im Blick'), ...p.overview, p.label('In diese Firma laden'), ...p.load] },
       { label: p.text('Neu'), entries: [...p.newIssue, separator, p.search] },
       { label: p.text('Gehe zu'), entries: [...p.work, ...p.team] },
-      { label: p.text('Desk'), entries: [p.label('Firma im Blick'), ...p.overview, p.label('In diese Firma laden'), ...p.load] },
       { label: p.text('Hilfe'), entries: p.help },
     ]
   },
