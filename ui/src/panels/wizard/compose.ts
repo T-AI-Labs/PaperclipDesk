@@ -242,7 +242,7 @@ export function compose(draft: Draft, files: Record<string, Files>, templates: r
     draft.description,
     '',
     ...(sources.length
-      ? ['Put together with PaperclipDesk from these templates of https://github.com/paperclipai/companies (MIT):', '', ...sources.map((template) => `- ${template.name} (${template.id}), based on https://github.com/${template.source}`)]
+      ? ['Put together with Paperclip Studio from these templates of https://github.com/paperclipai/companies (MIT):', '', ...sources.map((template) => `- ${template.name} (${template.id}), based on https://github.com/${template.source}`)]
       : []),
     ...(taken.length ? ['', 'Agents and skills taken from these collections:', '', ...taken.map((collection) => `- ${collection.name}, https://github.com/${collection.id} at ${collection.commit} (${collection.license ?? 'no licence named'})`)] : []),
     '',

@@ -1,8 +1,8 @@
 ﻿# Builds the release binary and copies it, with the bundled Paperclip server and its Node.js runtime,
-# to %LOCALAPPDATA%\PaperclipDesk (target\release stays free for rebuilds).
+# to %LOCALAPPDATA%\Paperclip Studio (target\release stays free for rebuilds).
 # Usage from the repository root:  .\scripts\install.ps1   (Windows PowerShell 5.1 or later)
 param(
-    [string]$Destination = (Join-Path $env:LOCALAPPDATA 'PaperclipDesk'),
+    [string]$Destination = (Join-Path $env:LOCALAPPDATA 'Paperclip Studio'),
     [switch]$SkipBuild
 )
 
@@ -14,7 +14,7 @@ $node = Join-Path $root 'build\node-bin\win-x64\node.exe'
 
 $running = Get-Process paperclipdesk -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($Destination, [StringComparison]::OrdinalIgnoreCase) }
 if ($running) {
-    throw "PaperclipDesk läuft noch aus $Destination. Bitte zuerst beenden."
+    throw "Paperclip Studio läuft noch aus $Destination. Bitte zuerst beenden."
 }
 
 if (-not $SkipBuild) {
@@ -47,10 +47,10 @@ Copy-Item -Path (Join-Path $root 'THIRD_PARTY_LICENSES.txt') -Destination $Desti
 robocopy $server (Join-Path $appServer 'server') /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "Kopieren des Servers fehlgeschlagen (robocopy $LASTEXITCODE)" }
 
-$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\ProgramsgentDesk.lnk'))
+$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Paperclip Studio.lnk'))
 $shortcut.TargetPath = Join-Path $Destination 'paperclipdesk.exe'
 $shortcut.WorkingDirectory = $Destination
 $shortcut.Save()
 
 Write-Host "Installiert nach $Destination"
-Write-Host 'Starten: Startmenü → „PaperclipDesk“'
+Write-Host 'Starten: Startmenü → „Paperclip Studio“'

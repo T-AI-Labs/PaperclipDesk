@@ -55,7 +55,7 @@ const PANEL_TITLES: Record<Panel, Message> = {
   'company-review': 'Mit KI bewerten',
   assistant: 'KI-Assistent',
   shortcuts: 'Tastenkürzel',
-  about: 'Über PaperclipDesk',
+  about: 'Über Paperclip Studio',
 }
 
 /// Panels with tables wide enough to need the whole window below the menu bar.

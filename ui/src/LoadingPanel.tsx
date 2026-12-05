@@ -10,7 +10,7 @@ export default function LoadingPanel({ detail }: { detail: string }) {
       <div className="flex flex-col items-center gap-4 text-center">
         <AppMark className="size-14" />
         <div className="flex flex-col gap-1">
-          <p className="font-heading text-lg font-semibold tracking-tight">{t('PaperclipDesk startet …')}</p>
+          <p className="font-heading text-lg font-semibold tracking-tight">{t('Paperclip Studio startet …')}</p>
           <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
             <LoaderCircle className="size-4 animate-spin" /> {detail}
           </p>

@@ -1,11 +1,16 @@
-# PaperclipDesk
+# Paperclip Studio
 
 A Windows desktop client for [Paperclip](https://docs.paperclip.ing/). It starts the Paperclip server on this machine
 or connects to a remote one, and shows Paperclip's own web UI in a native window.
 
+Up to 1.6.2 it was called PaperclipDesk; 2.0.0 is the first version under the new name, and 1.x installs update to it. The repository moved to
+`T-AI-Labs/PaperclipStudio`; GitHub sends the old URLs there, which the 1.x apps still use, so no new repository may take
+the old name. The crate and its binary `paperclipdesk`, the `PAPERCLIPDESK_*` variables, the marker of the settings
+export and the names in the credential store keep the old name, so nothing a user has stops working.
+
 ## The goal
 
-PaperclipDesk exists to **create AI companies quickly and to run them professionally**. A feature belongs here when it
+Paperclip Studio exists to **create AI companies quickly and to run them professionally**. A feature belongs here when it
 serves one of the two: setting a company up (templates, the wizard, the assistant) or running it day to day
 (connections, the server, oversight, automation). An integration of another tool passes the same test, and Paperclip
 stays the one place where companies, agents and tasks live; other tools connect to it instead of keeping a second copy.
@@ -23,7 +28,7 @@ stays the one place where companies, agents and tasks live; other tools connect 
 
 Several remotes can be open at once, next to the one local server. One connection is in front; the others stay open
 with their webviews hidden; the connection chip at the right of the menu bar switches between them. The shell draws the
-menu bar: at the left the menus, the companies to switch between in Firma, Paperclip's pages and the app's own in Desk; the connection, the bell and the gear at the
+menu bar: at the left the menus, the companies to switch between in Firma, the app's own pages on the company in front in Studio, Paperclip's pages in the menus after them; the connection, the bell and the gear at the
 right. The menu Firma switches companies like Paperclip's own switcher, and the app's pages that work on one company name it at their top. While Paperclip is the main view, the shell is only that bar and the connection in front fills the window below
 it; while a menu or a panel is open, the shell lies over Paperclip, see-through wherever it draws nothing. For the app's own pages the shell fills the
 window. The host owns all state, the entries of the menu bar included. It sends the shell a snapshot whenever something
@@ -55,7 +60,7 @@ npm run check               # clippy, Rust tests, UI build, lint: run it before 
 npm run e2e                 # the end-to-end tests against target/release/paperclipdesk.exe; run npm run build first, see below
 npm run build               # release build without an installer
 npm run dist                # release build with the NSIS installer
-npm run app:install         # build and copy to %LOCALAPPDATA%\PaperclipDesk, with a Start menu entry
+npm run app:install         # build and copy to %LOCALAPPDATA%\Paperclip Studio, with a Start menu entry
 npm run prepare-server      # stage the pinned Paperclip server and Node.js under build/
 npm run bundle-server       # bundle the staged server into one file again; prepare-server does it too
 npm run prepare-server-ui   # build Paperclip's web UI into the staged server
@@ -83,7 +88,7 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
 | `src-tauri/src/github.rs` | The search for company packages on GitHub and its token in the Windows credential store |
 | `ui/src/panels/Templates.tsx`, `templates.json`, `clipmart.ts`, `clipmart.json`, `collections.ts`, `collections.json`, `icons.json` | The template page and the snapshots `npm run catalog` writes: Paperclip's catalog, Clipmart's templates, collections of single agents and skills on GitHub, and Clipmart's icon; `clipmart.ts` builds the package of a Clipmart template the way its download does, so the app never loads anything from clipmart.ai; `collections.ts` fetches the files of a collection's agents and skills for the wizard, pinned to the snapshot's commit and SHA-256, and reads a `live` collection from its default branch once per run, so it always offers the newest agents there, and a repository with skills the GitHub search found when it is picked; `collection-agent.ts` turns an agent file into its entry for both the snapshot and the live read; it and the wizard fill the window and run before a connection, `NeedsPaperclip.tsx` starts the local server once they need it |
 | `ui/src/panels/Team.tsx`, `SkillMatrix.tsx`, `CompanyCheck.tsx`, `company-check.ts` | The team overview: every agent of the company in front with its model, changeable in place, status, skills, instructions and cost, read through Paperclip's page by `team_overview` in `companies.rs`; the matrix gives skills to agents and takes them away; the company check finds by fixed rules what its structure, skills, instructions, status and cost give away, next to its org chart |
-| `ui/src/panels/AgentFinder.tsx`, `agent-finder.ts` | Finding the agent for a task among those of the templates and collections, with Claude's shortlist, and comparing up to four side by side, their instructions and Claude's verdict included; the wizard's team step and the Desk menu's entry for the company in front use it |
+| `ui/src/panels/AgentFinder.tsx`, `agent-finder.ts` | Finding the agent for a task among those of the templates and collections, with Claude's shortlist, and comparing up to four side by side, their instructions and Claude's verdict included; the wizard's team step and the Studio menu's entry for the company in front use it |
 | `ui/src/panels/LoadInstructions.tsx`, `CompanyAssistant.tsx`, `company-assistant.ts` | Replacing an agent's instructions with those of an agent from a template; composing with Claude, which proposes skills, models, capabilities and instructions for the company in front, each applied only once the user accepts it, toward what the user wants or, from the company check, as Claude's review of the company as it is |
 | `ui/src/components/data-table.tsx` | The table with search, filters and sorting the template page and the wizard use |
 | `ui/src/shell/NotificationBell.tsx`, `ui/src/lib/notifications.ts` | The bell: Paperclip's inbox of the company in front, and every toast the app showed; import `toast` from `notifications.ts`, not from sonner |
@@ -99,7 +104,7 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
 | `ui/playground.html`, `ui/src/playground` | The design playground: the real shell in the browser, a fake host answering its commands, states to switch between and menu variants to compare |
 | `scripts` | Staging and packing the server, the local install script |
 | `e2e` | The end-to-end tests: `app.ts` starts the built app with data of its own and hands the tests its webviews |
-| `templates` | Company packages of PaperclipDesk's own, e.g. `youtube-channel`; `ui/src/panels/own.ts` bundles every folder with a `COMPANY.md` into the app, and the template page lists it under the source PaperclipDesk. A folder whose category is not in `own.ts` shows as Business |
+| `templates` | Company packages of Paperclip Studio's own, e.g. `youtube-channel`; `ui/src/panels/own.ts` bundles every folder with a `COMPANY.md` into the app, and the template page lists it under the source Paperclip Studio. A folder whose category is not in `own.ts` shows as Business |
 | `release-notes` | One file per app version; the release workflow publishes it |
 
 ## Hard rules
@@ -123,7 +128,8 @@ Tauri build script fails on the stale ones with "failed to read plugin permissio
    ends that job and starts no process, because a process started while Windows shuts down fails with an error dialog.
 6. **User data is never deleted silently.** A reset asks first and offers a backup. Uninstalling removes all of the app's
    data, the folders below except a Paperclip CLI's `~/.paperclip` (`windows/hooks.nsh`); an update runs the uninstaller
-   with `/UPDATE` and keeps everything.
+   with `/UPDATE` and keeps everything. The installer removes a PaperclipDesk installation without running its
+   uninstaller, which would delete the data Paperclip Studio goes on using.
 7. **Third-party licenses ship with the app.** `THIRD_PARTY_LICENSES.txt` is committed, goes into the installer and
    opens from the About page in the Help menu. Run `npm run licenses` after a dependency was added, removed or updated.
 8. **No telemetry.** The app talks to the Paperclip it is connected to and to GitHub for updates, the server package, the list of newer

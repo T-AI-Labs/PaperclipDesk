@@ -79,7 +79,7 @@ The shell's menu "Gehe zu" lists Paperclip's pages; choosing one navigates the P
 
 **Steps:**
   1. Click the field without typing and read listbox "Befehle"
-    - expect: Non-submenu entries are listed with their menu as group: Dashboard ... Firmen verwalten … (Gehe zu), Neue Aufgabe …, Neuer Agent …, Suchen … (Neu), Neue Firma … (Desk) ...
+    - expect: Non-submenu entries are listed with their menu as group: Dashboard ... Firmen verwalten … (Gehe zu), Neue Aufgabe …, Neuer Agent …, Suchen … (Neu), Neue Firma … (Studio) ...
     - expect: Agent submenu entries are not listed before typing
   2. Type kost
     - expect: Exactly one option, Kosten with group Gehe zu

@@ -189,7 +189,7 @@ struct TreeEntry {
 }
 
 fn rest<T: DeserializeOwned>(agent: &ureq::Agent, token: Option<&str>, path: &str) -> Result<T, String> {
-    let request = agent.get(format!("{API}/{path}")).header("User-Agent", "PaperclipDesk").header("Accept", "application/vnd.github+json");
+    let request = agent.get(format!("{API}/{path}")).header("User-Agent", "PaperclipStudio").header("Accept", "application/vnd.github+json");
     let request = match token {
         Some(token) => request.header("Authorization", format!("Bearer {token}")),
         None => request,
@@ -247,7 +247,7 @@ pub fn pinned_files(repository: &str, commit: &str, files: &[PinnedFile]) -> Res
     }
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(60))).build().into();
     let fetch = |file: &PinnedFile| -> Result<(String, serde_json::Value), String> {
-        let bytes = agent.get(format!("https://raw.githubusercontent.com/{repository}/{commit}/{}", file.path)).header("User-Agent", "PaperclipDesk").call().map_err(failed)?.body_mut().with_config().limit(10 * 1024 * 1024).read_to_vec().map_err(failed)?;
+        let bytes = agent.get(format!("https://raw.githubusercontent.com/{repository}/{commit}/{}", file.path)).header("User-Agent", "PaperclipStudio").call().map_err(failed)?.body_mut().with_config().limit(10 * 1024 * 1024).read_to_vec().map_err(failed)?;
         if !file.checksum.matches(&bytes) {
             return Err(i18n::f("{} von GitHub stimmt nicht mit seiner Prüfsumme überein.", &[&file.path]));
         }
@@ -311,7 +311,7 @@ fn graphql(agent: &ureq::Agent, token: &str, parts: &[String], batch: usize) -> 
             .map(|batch| {
                 let body = serde_json::json!({ "query": format!("{{ {} }}", batch.join(" ")) });
                 scope.spawn(move || -> Result<serde_json::Value, String> {
-                    let mut answer: serde_json::Value = agent.post(format!("{API}/graphql")).header("Authorization", format!("Bearer {token}")).header("User-Agent", "PaperclipDesk").send_json(body).map_err(failed)?.body_mut().read_json().map_err(failed)?;
+                    let mut answer: serde_json::Value = agent.post(format!("{API}/graphql")).header("Authorization", format!("Bearer {token}")).header("User-Agent", "PaperclipStudio").send_json(body).map_err(failed)?.body_mut().read_json().map_err(failed)?;
                     Ok(answer["data"].take())
                 })
             })
@@ -360,7 +360,7 @@ fn code_search(agent: &ureq::Agent, token: &str, q: &str, pages: usize) -> Resul
             .get(format!("{API}/search/code"))
             .header("Authorization", format!("Bearer {token}"))
             .header("Accept", "application/vnd.github+json")
-            .header("User-Agent", "PaperclipDesk")
+            .header("User-Agent", "PaperclipStudio")
             .query("q", q.trim())
             .query("per_page", "100")
             .query("page", page.to_string())

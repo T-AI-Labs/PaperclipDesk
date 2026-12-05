@@ -45,19 +45,19 @@ export default function AboutPanel() {
       <div className="flex flex-col items-center gap-3 pt-2 text-center">
         <AppMark className="size-20 drop-shadow-md" />
         <div className="flex flex-col items-center gap-1.5">
-          <h2 className="font-heading text-2xl font-semibold tracking-tight">PaperclipDesk</h2>
+          <h2 className="font-heading text-2xl font-semibold tracking-tight">Paperclip Studio</h2>
           <Badge variant="secondary" className="font-mono">
             {about ? t('Version {version}', { version: about.version }) : '…'}
           </Badge>
         </div>
         <p className="max-w-md text-sm text-balance text-muted-foreground">
-          {t('PaperclipDesk macht Paperclip zu einem Windows-Programm: Es startet den Server samt Datenbank selbst oder verbindet sich mit einem Remote – ohne Terminal und ohne Browser-Tab. Open Source unter der MIT-Lizenz, ohne Telemetrie.')}
+          {t('Paperclip Studio macht Paperclip zu einem Windows-Programm: Es startet den Server samt Datenbank selbst oder verbindet sich mit einem Remote – ohne Terminal und ohne Browser-Tab. Open Source unter der MIT-Lizenz, ohne Telemetrie.')}
         </p>
       </div>
 
       <Card className="py-4">
         <CardContent className="divide-y">
-          <Row label="PaperclipDesk">
+          <Row label="Paperclip Studio">
             <span className="font-mono text-sm">{about?.version ?? '–'}</span>
           </Row>
           <Row label={t('Paperclip-Server')}>

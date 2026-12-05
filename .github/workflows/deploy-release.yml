@@ -113,7 +113,7 @@ jobs:
             npm run prepare-server
             npm run prepare-server-ui
             npm run pack-server
-            gh release create $tag "build/$archive" "build/$archive.sha256" --latest=false --title "Paperclip server ${{ env.SERVER_VERSION }}" --notes "The Paperclip server package PaperclipDesk downloads on its first local start."
+            gh release create $tag "build/$archive" "build/$archive.sha256" --latest=false --title "Paperclip server ${{ env.SERVER_VERSION }}" --notes "The Paperclip server package Paperclip Studio downloads on its first local start."
           }
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $sha256 = (Get-Content "build/$archive.sha256" -Raw).Trim()
@@ -136,6 +136,8 @@ jobs:
           New-Item -ItemType Directory -Force artifacts | Out-Null
           Copy-Item "$bundle/*-setup.exe" artifacts/
           Copy-Item "$bundle/*-setup.exe.sig" artifacts/
+          # GitHub turns spaces in asset names into dots, and latest.json must name the asset as it is published.
+          Get-ChildItem artifacts | Rename-Item -NewName { $_.Name -replace ' ', '-' }
           Get-ChildItem artifacts | Format-Table Name, Length
 
       # `tauri build` does not emit latest.json itself; the endpoint in tauri.conf.json
@@ -178,7 +180,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: 'v${{ env.VERSION }}'
-          name: 'PaperclipDesk ${{ env.VERSION }}'
+          name: 'Paperclip Studio ${{ env.VERSION }}'
           body_path: ./release-notes/v${{ env.VERSION }}.md
           files: |
             artifacts/*-setup.exe

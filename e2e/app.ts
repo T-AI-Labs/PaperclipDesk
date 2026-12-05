@@ -237,10 +237,10 @@ export async function openLocal(app: App) {
   return app.paperclip()
 }
 
-/// The 9 agents of PaperclipDesk's own template "AI Review Studio".
+/// The 9 agents of Paperclip Studio's own template "AI Review Studio".
 export const TEMPLATE_AGENTS = 9
 
-/// Creates a company from PaperclipDesk's own template on the template page and answers with its id once Paperclip has all its agents.
+/// Creates a company from Paperclip Studio's own template on the template page and answers with its id once Paperclip has all its agents.
 export async function createCompany(app: App, paperclip: Page, name: string) {
   const { shell } = app
   await shell.getByRole('menuitem', { name: 'Firma', exact: true }).click()

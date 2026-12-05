@@ -3,7 +3,7 @@ import { load } from 'js-yaml'
 import type { TemplateAgent, TemplateInput, TemplateSkill } from '@/lib/client'
 import type { TemplateCategory, TemplateTeam } from './catalog'
 
-/// A company package of PaperclipDesk's own, from the repository's `templates` folder; the app carries all of its files.
+/// A company package of Paperclip Studio's own, from the repository's `templates` folder; the app carries all of its files.
 export interface OwnTemplate {
   id: string
   name: string

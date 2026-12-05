@@ -17,7 +17,7 @@ pub const VERSION: &str = env!("PAPERCLIP_SERVER_VERSION");
 const SHA256: Option<&str> = option_env!("PAPERCLIP_SERVER_SHA256");
 /// The public half of the key that signs the list of server versions, from `server-catalog.pub`.
 const PUBLIC_KEY: &str = env!("PAPERCLIPDESK_SERVER_CATALOG_PUBKEY");
-const RELEASES: &str = "https://github.com/T-AI-Labs/PaperclipDesk/releases/download";
+const RELEASES: &str = "https://github.com/T-AI-Labs/PaperclipStudio/releases/download";
 const CATALOG: &str = "server-catalog/server-versions.json";
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 

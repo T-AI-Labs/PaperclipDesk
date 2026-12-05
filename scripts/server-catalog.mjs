@@ -72,7 +72,7 @@ try {
   gh("release", "view", catalogTag);
 } catch {
   // Never "latest": the updater's endpoint follows the latest release and must find the app there.
-  gh("release", "create", catalogTag, "--latest=false", "--title", "Paperclip server versions", "--notes", "The signed list of Paperclip server packages PaperclipDesk can install.");
+  gh("release", "create", catalogTag, "--latest=false", "--title", "Paperclip server versions", "--notes", "The signed list of Paperclip server packages Paperclip Studio can install.");
 }
 gh("release", "upload", catalogTag, listPath, `${listPath}.sig`, "--clobber");
 console.log(`[server-catalog] Published ${path.basename(listPath)} and its signature in ${catalogTag}.`);

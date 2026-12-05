@@ -57,7 +57,7 @@ export default function Welcome({
     <div className="mx-auto flex min-h-[calc(100svh-7rem)] w-full max-w-3xl flex-col items-center justify-center gap-8 pb-10">
       <div className="flex flex-col items-center gap-3 text-center">
         <AppMark className="size-16" />
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">{t('Willkommen bei PaperclipDesk')}</h1>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight">{t('Willkommen bei Paperclip Studio')}</h1>
         <p className="max-w-xl text-muted-foreground">{t('Führe deine KI-Firma hier auf diesem PC oder verbinde dich mit einem Paperclip, das schon läuft.')}</p>
       </div>
 

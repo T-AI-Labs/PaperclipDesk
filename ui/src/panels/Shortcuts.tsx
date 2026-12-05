@@ -111,7 +111,7 @@ export default function Shortcuts({ snapshot, settings, saving, save }: PageProp
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">{t('Kürzel wirken, solange das Fenster von PaperclipDesk den Fokus hat.')}</p>
+      <p className="text-sm text-muted-foreground">{t('Kürzel wirken, solange das Fenster von Paperclip Studio den Fokus hat.')}</p>
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />

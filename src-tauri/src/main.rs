@@ -232,7 +232,7 @@ async fn read_company_package(client: Shared<'_>, archive: bool) -> Result<Optio
             return companies::read_package(&folder.into_path().map_err(|e| e.to_string())?).map(Some);
         }
         let Some(file) = dialog.add_filter("ZIP", &["zip"]).blocking_pick_file() else { return Ok(None) };
-        let unpacked = std::env::temp_dir().join(format!("PaperclipDesk-package-{}", uuid::Uuid::new_v4()));
+        let unpacked = std::env::temp_dir().join(format!("PaperclipStudio-package-{}", uuid::Uuid::new_v4()));
         let read = server_package::unpack(&file.into_path().map_err(|e| e.to_string())?, &unpacked)
             .map_err(|e| i18n::f("Die ZIP-Datei ließ sich nicht entpacken: {}", &[&e]))
             .and_then(|()| companies::read_package(&unpacked));
@@ -624,7 +624,7 @@ async fn import_settings(client: Shared<'_>) -> Result<Option<Settings>, String>
         let Some(source) = file_dialog(&client).blocking_pick_file() else { return Ok(None) };
         let path = source.into_path().map_err(|e| e.to_string())?;
         let raw = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let mut import: SettingsExport = serde_json::from_str(&raw).map_err(|_| i18n::t("Diese Datei enthält keine PaperclipDesk-Einstellungen.").to_owned())?;
+        let mut import: SettingsExport = serde_json::from_str(&raw).map_err(|_| i18n::t("Diese Datei enthält keine Paperclip-Studio-Einstellungen.").to_owned())?;
         // Another machine's server version would migrate this machine's data without asking.
         import.settings.server_version = client.settings.lock().unwrap().server_version.clone();
 
